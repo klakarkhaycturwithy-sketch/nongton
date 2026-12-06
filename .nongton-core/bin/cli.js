@@ -560,19 +560,22 @@ function printHelpBanner() {
   console.log(`
 nongton v${PACKAGE_META.version} — Personal Assistant AI Agent & Multi-Domain Expert Hub
 
-Single-Command Usage (Recommended):
-  npx st-orchestrator                     Auto-backup & install nongton Core (agents, domains, lessons, evals) without 3rd-party bloat
+GitHub Direct Install (Recommended in any new project folder):
+  npx --yes github:klakarkhaycturwithy-sketch/nongton init
 
-Optional Subcommands & Flags (also supports npx nongton):
-  npx st-orchestrator init                Install selective nongton Core without overwriting existing files
-  npx st-orchestrator update              Back up existing files to .storage/.backups/ and update Core templates
-  npx st-orchestrator bundle              Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
-  npx st-orchestrator --bundle            Install/update nongton Core AND generate lossless compiled bundles
-  npx st-orchestrator --with-external-skills  Include installed 3rd-party skills in .agents/skills/ when present
-  npx st-orchestrator status              Check installed rules, sub-agents, supervisors, domains, and memory files
-  npx st-orchestrator doctor              Verify AGENTS.md byte budget, registry, evals, bundles, and stale paths
-  npx st-orchestrator eval                Run 76 Multi-Agent routing, specialist, and invariant eval benchmarks
-  npx st-orchestrator --version           Print version
+Local Global Link (Run "npm link" once in nongton repo, then use "st-orchestrator" without "npx"):
+  st-orchestrator init                    Install selective nongton Core (agents, domains, lessons, evals, .gitignore)
+  st-orchestrator                         Auto-backup & update Core files, then verify readiness status
+  st-orchestrator update                  Back up existing files to .storage/.backups/ and update Core templates
+  st-orchestrator bundle                  Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
+  st-orchestrator --bundle                Install/update Core AND generate 9 lossless compiled bundles
+  st-orchestrator --with-external-skills  Include installed 3rd-party skills in .agents/skills/ when present
+  st-orchestrator status                  Check installed rules, sub-agents, supervisors, domains, and memory files
+  st-orchestrator doctor                  Verify AGENTS.md byte budget, registry, evals, bundles, and stale paths
+  st-orchestrator eval                    Run 76 Multi-Agent routing, specialist, and invariant eval benchmarks
+  st-orchestrator --version               Print version
+
+Note: Bare "npx st-orchestrator" hits registry.npmjs.org (404 until published to npm); use the GitHub URL or "st-orchestrator" after "npm link".
 `);
 }
 

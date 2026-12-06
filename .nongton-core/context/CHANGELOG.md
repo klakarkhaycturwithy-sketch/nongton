@@ -1,5 +1,9 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-07] ปรับคู่มือ CLI และ `README.md` แก้ปัญหา `npx st-orchestrator` ขึ้น E404 บนเครื่องอื่น
+- สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261207-0302/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
+- อัปเดต `printHelpBanner()` ใน `.nongton-core/bin/cli.js` และ `README.md` ให้ระบุคำสั่งติดตั้งจริงผ่าน GitHub (`npx --yes github:klakarkhaycturwithy-sketch/nongton init`) และวิธีใช้งาน `st-orchestrator` หลัง `npm link` แทน `npx st-orchestrator` เปล่าๆ ที่ติด npm registry E404 พร้อมอัปเดตรายละเอียดระบบ 72+9 Agents / 76 Evals / Selective Core
+
 ## [2026-12-07] ปรับระบบติดตั้ง `npx st-orchestrator` เป็น Selective Core + Lossless Bundler (`B-22`, `Q1:C, Q2:A, Q3:A`)
 - สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261207-0235/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
 - **กรองแพ็กเกจเฉพาะแกนสำคัญ (Zero External Bloat):** อัปเดต `package.json` `"files"` และสร้าง `.nongton-core/lib/bundle-packager.js` (`copySelectedAgentsFolder`) ให้ `npx st-orchestrator` ส่งเฉพาะสกิลและเอเจนต์ที่คุณ `nongton` พัฒนาเอง (`st-orchestrator` + 4 pointer skills, `81` agent roles, `7` domains, `3` workflows, `LESSONS_LEARNED.md` บทเรียน `LL-01..LL-07`, และ `evals/` 76 เคส) โดยตัดสกิลภายนอก 135 ไฟล์ออก (รองรับ `--with-external-skills` เผื่อต้องการ)
