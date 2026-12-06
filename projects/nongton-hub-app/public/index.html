@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nongton Hub Dashboard — ศูนย์บัญชาการผู้ช่วยส่วนตัว</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/dashboard.css">
+</head>
+<body>
+  <a class="skip-link" href="#chat-workspace" data-i18n="skipLink">ข้ามไปยังพื้นที่แชทหลัก</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">NT</span>
+        <h1 class="brand-title" data-i18n="brandTitle">nongton Hub</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="runtime-mode-badge" class="mode-badge" role="status">Demo / Offline Mode</span>
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang-choice="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container hub-layout">
+    <aside class="sidebar-stack" aria-label="Specialist controls and context status">
+      <section class="card-panel">
+        <h2 class="panel-heading" data-i18n="settingsHeading">ตั้งค่าผู้เชี่ยวชาญ</h2>
+
+        <div class="field-group">
+          <label class="field-label" for="hub-domain-select" data-i18n="domainLabel">โดเมนที่ใช้งาน</label>
+          <select id="hub-domain-select" class="field-control"></select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="hub-depth-select" data-i18n="depthLabel">ระดับการตรวจสอบ (Claim Ledger)</label>
+          <select id="hub-depth-select" class="field-control">
+            <option value="light" data-i18n="depthLight">เบา — คำถามทั่วไป</option>
+            <option value="normal" selected data-i18n="depthNormal">ปกติ — งานทั่วไปและเว็บ</option>
+            <option value="strict" data-i18n="depthStrict">เข้ม — ตัดสินใจสำคัญ + Red-Team</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="hub-model-select" data-i18n="modelLabel">เลือกโมเดล (ระดับ High เท่านั้น)</label>
+          <select id="hub-model-select" class="field-control">
+            <option value="auto" selected data-i18n="modelAuto">Auto — เลือกตามงานอัตโนมัติ (High)</option>
+            <option value="gemini-4-neon" data-i18n="modelNeon">Gemini 4 Neon (High)</option>
+            <option value="gemini-4-hydrogen" data-i18n="modelHydrogen">Gemini 4 Hydrogen (High)</option>
+          </select>
+        </div>
+
+        <div class="setup-note">
+          <strong data-i18n="setupHeading">วิธีเปิดโหมด Live (Gemini API)</strong>
+          <p style="margin: var(--space-1) 0 0;" data-i18n="setupNote">
+            คัดลอก .env.example ที่โฟลเดอร์หลักเป็น .env แล้วใส่ GEMINI_API_KEY จาก Google AI Studio (ai.google.dev) จากนั้นรีสตาร์ต npm run dev
+          </p>
+        </div>
+      </section>
+
+      <section class="card-panel">
+        <h2 class="panel-heading" data-i18n="memoryHeading">สถานะคลังความจำ (.nongton-core)</h2>
+        <ul id="context-status-list" class="context-list"></ul>
+      </section>
+    </aside>
+
+    <section id="chat-workspace" class="card-panel chat-workspace">
+      <div class="chat-header">
+        <h2 class="panel-heading" style="margin: 0;" data-i18n="chatHeading">ห้องสนทนากับผู้ช่วย Nongton</h2>
+        <button type="button" id="clear-chat-btn" class="btn btn-secondary" data-i18n="clearChatBtn">ล้างประวัติแชท</button>
+      </div>
+
+      <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+      <div class="quick-prompts">
+        <button type="button" class="chip-btn" data-quick-prompt="web-design-development" data-i18n="quickWeb">วางแผนเว็บแอป 2 ภาษา</button>
+        <button type="button" class="chip-btn" data-quick-prompt="research-and-analysis" data-i18n="quickResearch">เทียบทางเลือกเทคโนโลยี</button>
+        <button type="button" class="chip-btn" data-quick-prompt="academic-and-writing" data-i18n="quickStudy">สรุปบทเรียนเข้าใจง่าย</button>
+      </div>
+
+      <form id="hub-chat-form" class="chat-form" novalidate>
+        <label class="field-label" for="hub-chat-input" data-i18n="inputLabel">พิมพ์ข้อความหรือคำสั่ง</label>
+        <textarea
+          id="hub-chat-input"
+          class="chat-textarea"
+          data-i18n-placeholder="inputPlaceholder"
+          placeholder="เช่น ช่วยวางโครงสร้างหน้าเว็บหรืออธิบายหลักการทำงานของ REST API..."
+        ></textarea>
+
+        <div id="hub-chat-error" class="alert-box alert-error hidden" role="alert"></div>
+
+        <div class="chat-form-actions">
+          <span id="active-model-label" class="context-meta"></span>
+          <button type="submit" id="hub-send-btn" class="btn btn-primary" data-i18n="sendBtn">ส่งคำสั่ง</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

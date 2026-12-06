@@ -27,6 +27,8 @@ description: >-
    - `references/deploy-security.md` — มาตรฐานความปลอดภัย ลิขสิทธิ์ และการนำงานขึ้น GitHub / Vercel
    - `references/session-manager.md` — มาตรฐานการดูแลความจำใน `.nongton-core/context/` (`PROJECT_MEMORY.md`, `DECISIONS.md`, `BACKLOG.md`, `CHANGELOG.md`, `SOURCES.md`) และการสำรองไฟล์ลง `.storage/.backups/`
    - `references/game-dev-hub.md` — คู่มือศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม (Roblox Luau+Rojo, Godot GDScript, Web Games)
+   - `references/model-routing.md` — นโยบายเลือกโมเดลระดับ `High Only` เฉพาะ 2 ตัว (`Gemini 4 Neon` และ `Gemini 4 Hydrogen`) ตามลักษณะงาน
+   - `references/global-rules-guide.md` — คู่มือวิเคราะห์และจัดระเบียบกฎ Global ที่ขัดกันโดยไม่แตะไฟล์นอกโปรเจกต์
 
 2. **คลังความเชี่ยวชาญเชิงลึกรายโดเมน (`.nongton-core/domains/*.md` — พื้นที่เก็บข้อมูลไร้เพดาน):**
    - `.nongton-core/domains/web-design-development.md` — **Web Design & Development Specialist Pack (v1.0 — คู่มือหลักระดับ Senior Lead สำหรับออกแบบและพัฒนาเว็บไซต์/เว็บแอปขนาดใหญ่ 8 เฟส, Design Tokens, Quality Gates CWV/WCAG 2.2, Page Spec, Copy Gate, PR Checklist)** *(ต้องอ่านทุกครั้งเมื่อมีงานออกแบบหรือพัฒนาเว็บไซต์)*

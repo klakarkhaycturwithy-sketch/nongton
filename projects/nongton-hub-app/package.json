@@ -1,0 +1,14 @@
+{
+  "name": "nongton-hub-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Phase 5A Shared Brain Backend and Blue & White bilingual Web Dashboard for nongton.",
+  "scripts": {
+    "dev": "node ./server/app-server.js",
+    "test": "node --test tests/hub.test.js tests/line-webhook.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

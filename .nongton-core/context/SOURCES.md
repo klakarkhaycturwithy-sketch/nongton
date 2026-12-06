@@ -15,3 +15,5 @@
 | พจนานุกรมราชบัณฑิตยสภา (legacy.orst.go.th/dictionary/) | งานเรียนและการเขียน | ระดับ 1 (แหล่งต้นทางทางการ) | 2026-12-06 | มาตรฐานคำศัพท์และการสะกดคำภาษาไทยทางการ |
 | Semantic Versioning (semver.org) & Conventional Commits (conventionalcommits.org) | การวางแผนและจัดการงาน | ระดับ 1 (แหล่งต้นทางทางการ) | 2026-12-06 | มาตรฐานเลขเวอร์ชันซอฟต์แวร์และรูปแบบข้อความ Commit |
 | Architecture Decision Records — ADR (adr.github.io) | การวางแผนและจัดการงาน | ระดับ 1 (แหล่งต้นทางทางการ) | 2026-12-06 | แนวทางบันทึกการตัดสินใจเชิงสถาปัตยกรรม (Context / Decision / Consequences) |
+| Google Gemini API Docs (ai.google.dev/gemini-api/docs/pricing) | พัฒนาเว็บและซอฟต์แวร์ / AI API | ระดับ 1 (แหล่งต้นทางทางการ) | 2026-12-06 | เอกสารทางการสำหรับ Gemini Free/Paid Tier, Interactions API (`v1`), และโมเดล `gemini-4-hydrogen` |
+| LINE Developers — Messaging API (developers.line.biz) | พัฒนาเว็บและซอฟต์แวร์ / บอตแชท | ระดับ 1 (แหล่งต้นทางทางการ) | 2026-12-06 | เอกสารทางการสำหรับ Reply Message API, Webhook, และโควตาข้อความ |

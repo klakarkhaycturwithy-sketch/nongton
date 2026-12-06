@@ -1,0 +1,248 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { buildPublicRuntimeStatus, loadWorkspaceEnv, parseEnvFile } from "../server/env-loader.js";
+import { validateChatInput } from "../server/agent-brain.js";
+import { createHubServer } from "../server/app-server.js";
+import {
+  ALLOWED_MODELS,
+  ENFORCED_THINKING_LEVEL,
+  MODEL_HYDROGEN,
+  MODEL_NEON,
+  resolveModelChoice
+} from "../server/model-router.js";
+
+const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
+const APP_ROOT = path.resolve(TEST_DIR, "..");
+const WORKSPACE_ROOT = path.resolve(APP_ROOT, "..", "..");
+
+async function startTestServer(testContext, serverOptions = {}) {
+  const hubServer = createHubServer({ workspaceRoot: WORKSPACE_ROOT, ...serverOptions });
+  await new Promise((resolve) => hubServer.listen(0, "127.0.0.1", resolve));
+  const boundAddress = hubServer.address();
+  const baseUrl = `http://127.0.0.1:${boundAddress.port}`;
+  testContext.after(async () => {
+    await new Promise((resolve) => hubServer.close(resolve));
+  });
+  return baseUrl;
+}
+
+test("parseEnvFile parses keys and buildPublicRuntimeStatus never exposes secrets", () => {
+  const parsed = parseEnvFile("# comment\nAI_PROVIDER=gemini\nGEMINI_API_KEY='secret-test-key-999'\n");
+  assert.equal(parsed.AI_PROVIDER, "gemini");
+  assert.equal(parsed.GEMINI_API_KEY, "secret-test-key-999");
+
+  const config = loadWorkspaceEnv(WORKSPACE_ROOT, {
+    AI_PROVIDER: "gemini",
+    GEMINI_API_KEY: "secret-test-key-999"
+  });
+  const publicStatus = buildPublicRuntimeStatus(config);
+  assert.equal(publicStatus.mode, "live");
+  assert.equal(publicStatus.hasApiKey, true);
+  assert.equal(JSON.stringify(publicStatus).includes("secret-test-key-999"), false);
+});
+
+test("loadWorkspaceEnv auto-binds 0.0.0.0 when cloud PORT is provided and keeps 127.0.0.1 locally", () => {
+  const localConfig = loadWorkspaceEnv(WORKSPACE_ROOT, {});
+  assert.equal(localConfig.host, "127.0.0.1");
+
+  const railwayConfig = loadWorkspaceEnv(WORKSPACE_ROOT, {
+    PORT: "8080",
+    RAILWAY_ENVIRONMENT: "production"
+  });
+  assert.equal(railwayConfig.port, 8080);
+  assert.equal(railwayConfig.host, "0.0.0.0");
+
+  const customHostConfig = loadWorkspaceEnv(WORKSPACE_ROOT, {
+    PORT: "9000",
+    HOST: "127.0.0.1"
+  });
+  assert.equal(customHostConfig.port, 9000);
+  assert.equal(customHostConfig.host, "127.0.0.1");
+});
+
+test("validateChatInput enforces minimum and maximum prompt lengths", () => {
+  assert.equal(validateChatInput({ message: " " }).ok, false);
+  assert.equal(validateChatInput({ message: "x".repeat(4001) }).ok, false);
+
+  const validCheck = validateChatInput({
+    message: "Help plan my website",
+    domainId: "web-design-development",
+    depthLevel: "strict",
+    langCode: "en"
+  });
+  assert.equal(validCheck.ok, true);
+  assert.equal(validCheck.validated.depthLevel, "strict");
+  assert.equal(validCheck.validated.langCode, "en");
+});
+
+test("HTTP server serves health, context, demo chat, and blocks invalid inputs & path traversal", async (testContext) => {
+  const demoConfig = {
+    provider: "gemini",
+    model: "gemini-4-hydrogen",
+    apiKey: "",
+    hasApiKey: false,
+    mode: "demo",
+    port: 0
+  };
+  const baseUrl = await startTestServer(testContext, { runtimeConfig: demoConfig });
+
+  const healthResp = await fetch(`${baseUrl}/api/health`);
+  assert.equal(healthResp.status, 200);
+  const healthBody = await healthResp.json();
+  assert.equal(healthBody.mode, "demo");
+  assert.equal(healthBody.model, "gemini-4-hydrogen");
+
+  const contextResp = await fetch(`${baseUrl}/api/context`);
+  assert.equal(contextResp.status, 200);
+  const contextBody = await contextResp.json();
+  assert.equal(contextBody.overview.domainCount, 7);
+  assert.equal(contextBody.overview.agentsBytes, 23919);
+
+  const badChatResp = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "a" })
+  });
+  assert.equal(badChatResp.status, 400);
+
+  const demoChatResp = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "ช่วยวางโครงหน้าเว็บ",
+      domainId: "web-design-development",
+      depthLevel: "normal",
+      langCode: "th"
+    })
+  });
+  assert.equal(demoChatResp.status, 200);
+  const demoChatBody = await demoChatResp.json();
+  assert.equal(demoChatBody.ok, true);
+  assert.equal(demoChatBody.mode, "demo");
+  assert.match(demoChatBody.reply, /web-design-development\.md/);
+
+  const traversalResp = await fetch(`${baseUrl}/..%2Fserver/env-loader.js`);
+  assert.notEqual(traversalResp.status, 200);
+});
+
+test("Live Gemini adapter sends x-goog-api-key server-side and returns live reply without leaking key", async (testContext) => {
+  let capturedUrl = "";
+  let capturedHeaders = null;
+  let capturedPayload = null;
+
+  const mockFetch = async (targetUrl, fetchInit) => {
+    capturedUrl = targetUrl;
+    capturedHeaders = fetchInit.headers;
+    capturedPayload = JSON.parse(fetchInit.body);
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return { output_text: "Live response from Gemini 4 Hydrogen." };
+      }
+    };
+  };
+
+  const liveConfig = {
+    provider: "gemini",
+    model: "gemini-4-hydrogen",
+    apiKey: "unit-test-secret-token",
+    hasApiKey: true,
+    mode: "live",
+    port: 0
+  };
+  const baseUrl = await startTestServer(testContext, {
+    runtimeConfig: liveConfig,
+    fetchImpl: mockFetch
+  });
+
+  const liveResp = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "Explain WCAG 2.2 AA contrast",
+      domainId: "design-and-ux",
+      depthLevel: "strict",
+      langCode: "en"
+    })
+  });
+  assert.equal(liveResp.status, 200);
+  const liveBody = await liveResp.json();
+  assert.equal(liveBody.mode, "live");
+  assert.equal(liveBody.reply, "Live response from Gemini 4 Hydrogen.");
+  assert.equal(capturedUrl, "https://generativelanguage.googleapis.com/v1/interactions");
+  assert.equal(capturedHeaders["x-goog-api-key"], "unit-test-secret-token");
+  assert.equal(capturedPayload.model, MODEL_NEON);
+  assert.equal(capturedPayload.generation_config.thinking_level, ENFORCED_THINKING_LEVEL);
+  assert.equal(JSON.stringify(liveBody).includes("unit-test-secret-token"), false);
+});
+
+test("Model Router enforces High Only policy between Gemini 4 Neon and Gemini 4 Hydrogen", () => {
+  assert.deepEqual(ALLOWED_MODELS, [MODEL_NEON, MODEL_HYDROGEN]);
+
+  const strictChoice = resolveModelChoice({
+    modelPreference: "auto",
+    domainId: "academic-and-writing",
+    depthLevel: "strict",
+    promptText: "Audit this citation"
+  });
+  assert.equal(strictChoice.model, MODEL_NEON);
+  assert.equal(strictChoice.thinkingLevel, "high");
+
+  const webArchChoice = resolveModelChoice({
+    modelPreference: "auto",
+    domainId: "web-design-development",
+    depthLevel: "normal",
+    promptText: "Build a dashboard"
+  });
+  assert.equal(webArchChoice.model, MODEL_NEON);
+  assert.equal(webArchChoice.thinkingLevel, "high");
+
+  const studyChoice = resolveModelChoice({
+    modelPreference: "auto",
+    domainId: "academic-and-writing",
+    depthLevel: "normal",
+    promptText: "Summarize HTTP basics"
+  });
+  assert.equal(studyChoice.model, MODEL_HYDROGEN);
+  assert.equal(studyChoice.thinkingLevel, "high");
+
+  const manualHydrogen = resolveModelChoice({
+    modelPreference: MODEL_HYDROGEN,
+    domainId: "web-design-development",
+    depthLevel: "strict",
+    promptText: "Force Hydrogen"
+  });
+  assert.equal(manualHydrogen.model, MODEL_HYDROGEN);
+  assert.equal(manualHydrogen.thinkingLevel, "high");
+  assert.equal(manualHydrogen.selectionMode, "manual");
+
+  const unknownFallback = resolveModelChoice({
+    modelPreference: "gemini-1.5-pro",
+    domainId: "planning-and-management",
+    depthLevel: "light",
+    promptText: "Plan weekly tasks"
+  });
+  assert.equal(unknownFallback.model, MODEL_HYDROGEN);
+  assert.equal(unknownFallback.thinkingLevel, "high");
+});
+
+test("Dashboard i18n files have identical keys and styles contain zero hard-coded hex colors", () => {
+  const thDict = JSON.parse(
+    fs.readFileSync(path.join(APP_ROOT, "public", "i18n", "th.json"), "utf8")
+  );
+  const enDict = JSON.parse(
+    fs.readFileSync(path.join(APP_ROOT, "public", "i18n", "en.json"), "utf8")
+  );
+  assert.deepEqual(Object.keys(thDict), Object.keys(enDict));
+
+  const hexPattern = /#[0-9a-fA-F]{3,8}\b/g;
+  for (const cssFile of ["base.css", "dashboard.css"]) {
+    const cssText = fs.readFileSync(path.join(APP_ROOT, "public", "styles", cssFile), "utf8");
+    assert.deepEqual(cssText.match(hexPattern) || [], [], `${cssFile} must use tokens only`);
+  }
+});

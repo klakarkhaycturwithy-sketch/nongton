@@ -1,5 +1,25 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-06] Action Roadmap ขั้นที่ 5B (`B-05` สมบูรณ์): เพิ่ม LINE Bot Webhook Adapter (`/api/line/webhook`) และคู่มือเชื่อมต่อ HTTPS
+- สำรองไฟล์ต้นฉบับทั้ง 8 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2038/` โดยคง `AGENTS.md` ไว้เดิม 100% (`23,919 bytes`)
+- สร้าง `projects/nongton-hub-app/server/line-webhook.js` ตรวจลายเซ็น `x-line-signature` ด้วย `HMAC-SHA256` + `crypto.timingSafeEqual` บน Raw Request Body, แปลงคำสั่งคุยปกติและคำสั่งสั้น (`!help`, `!web`, `!software`, `!research`, `!study`, `!design`, `!plan`, `!game`, `!strict`, `!light`), ตัดแบ่งข้อความอัตโนมัติไม่เกิน `5,000` ตัวอักษร/ก้อน (สูงสุด `5` ก้อน), และเชื่อมต่อเข้าสมองกลาง `agent-brain.js` + `model-router.js` (`High Only`)
+- อัปเดต `server/env-loader.js` (โหลด `LINE_CHANNEL_SECRET` และ `LINE_CHANNEL_ACCESS_TOKEN` เฉพาะฝั่ง Server พร้อมเปิดเผยแค่ `lineConfigured` ใน `/api/health`) และเชื่อม Endpoint `POST /api/line/webhook` ใน `server/app-server.js`
+- เขียนคู่มือ `projects/nongton-hub-app/docs/line-bot-setup.md` สอนการใส่ค่า `.env`, เปิดทดสอบ HTTPS ผ่าน Tunnel (`cloudflared` / `ngrok`), กด Verify ใน LINE Developers Console, และแนวทางนำขึ้นโฮสต์ HTTPS ถาวร พร้อมชุดทดสอบ `tests/line-webhook.test.js`
+- เพิ่มการรองรับการ Deploy ขึ้น Railway/Cloud (`PORT` และ auto-bind `HOST=0.0.0.0` ใน `env-loader.js`/`app-server.js`, สร้าง `railway.json` พร้อม `healthcheckPath: "/api/health"`, และเพิ่ม Unit Test ตรวจรับใน `tests/hub.test.js` สำรองไฟล์ไว้ที่ `.storage/.backups/20261206-2148/`)
+
+## [2026-12-06] ติดตั้งนโยบายเลือกโมเดลระดับ `High Only` (`Gemini 4 Neon` & `Gemini 4 Hydrogen`) และ Auto Model Router ใน `nongton-hub-app`
+- สำรองไฟล์ต้นฉบับทั้ง 13 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2019/` โดยคง `AGENTS.md` ไว้เดิม 100% (`23,919 bytes`)
+- สร้างคู่มือนโยบายถาวร `.agents/skills/nongton/references/model-routing.md` และเชื่อมใน `.agents/skills/nongton/SKILL.md` เพื่อแนะนำการเลือกโมเดลระดับ `High Only` ใน Antigravity IDE (`Gemini 4 Neon (High)` สำหรับงานซับซ้อน/สถาปัตยกรรม/ระดับเข้ม และ `Gemini 4 Hydrogen (High)` สำหรับงานทั่วไป/ค้นคว้า/งานเรียน/วางแผน)
+- สร้าง `projects/nongton-hub-app/server/model-router.js` และเชื่อมเข้ากับ `ai-provider.js`, `agent-brain.js`, `env-loader.js` ให้บังคับส่ง `generation_config.thinking_level: "high"` และสลับโมเดลอัตโนมัติระหว่าง `gemini-4-neon` และ `gemini-4-hydrogen`
+- เพิ่มช่องเลือกโมเดล 3 แบบ (`Auto`, `Gemini 4 Neon (High)`, `Gemini 4 Hydrogen (High)`) บนหน้า Web Dashboard (`public/index.html`, `public/app.js`, `i18n/th.json`, `en.json`) และเพิ่ม Unit Test ตรวจเกณฑ์การเลือกโมเดลใน `tests/hub.test.js`
+
+## [2026-12-06] Action Roadmap ขั้นที่ 5A (`B-05`): สร้าง `projects/nongton-hub-app/` (Shared Brain Backend + Web Dashboard + Gemini API Adapter)
+- สำรองไฟล์ความจำและ `.env.example` ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2009/` โดยคง `AGENTS.md` (`23,919 bytes`) และ `projects/nongton-web-starter/` ไว้เดิม 100%
+- สร้าง Shared Brain Backend ด้วย Node.js ล้วน (Zero dependencies) ใน `projects/nongton-hub-app/server/`: `env-loader.js` (อ่าน `.env` ฝั่ง Server เท่านั้นและไม่เปิดเผย Key ใน `/api/health`), `context-reader.js` (อ่านสถานะ `.nongton-core/context/` และ 7 Domain Packs), `ai-provider.js` (รองรับ Demo/Offline Mode + Live Google Gemini `v1/interactions` ด้วย `gemini-4-hydrogen`), `agent-brain.js` (สมองกลางใช้ร่วมกันได้ระหว่าง Web และ LINE Bot 5B), และ `app-server.js` (ป้องกัน Path Traversal และจำกัดขนาด Body `32 KB`)
+- สร้างหน้า Web Dashboard โทน Blue & White + 2 ภาษา (TH/EN) ใน `projects/nongton-hub-app/public/` (`index.html`, `styles/tokens.css`, `base.css`, `dashboard.css`, `i18n/th.json`, `en.json`, `app.js`) พร้อมคู่มือ `README.md` และ `ASSETS.md`
+- สร้างชุดทดสอบอัตโนมัติ `projects/nongton-hub-app/tests/hub.test.js` (ตรวจไม่รั่ว API Key, ตรวจ Validation, ตรวจ Live HTTP Endpoints `/api/health`, `/api/context`, `/api/chat`, ตรวจ Path Traversal, ตรวจ Mock Live Gemini Interactions call, และตรวจ WCAG/Token Hygiene ผ่านครบ `5/5`)
+- อัปเดต `.env.example` (`AI_PROVIDER=gemini`, `GEMINI_MODEL=gemini-4-hydrogen`, `HUB_PORT=4180`), `SOURCES.md`, `DECISIONS.md`, `BACKLOG.md`, และ `PROJECT_MEMORY.md`
+
 ## [2026-12-06] Action Roadmap ขั้นที่ 4: เติมแหล่งอ้างอิง `SOURCES.md`, สร้าง `.env.example`, และเขียนคู่มือจัดระเบียบ Global Rules
 - สำรองไฟล์ความจำทั้ง 5 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-1945/` โดยคง `AGENTS.md` ไว้เดิม 100% (`23,919 bytes`)
 - ขยาย `.nongton-core/context/SOURCES.md` จาก 5 รายการเป็น 13 รายการ (เพิ่ม 8 แหล่งต้นทางระดับ 1 ที่ตรวจลิงก์ล่าสุดเมื่อ 2026-12-06 ครอบคลุม `W3C WAI-ARIA APG`, `OWASP Top 10:2025`, `IETF Datatracker`, `Crossref/DOI`, `Purdue OWL`, `พจนานุกรมราชบัณฑิตยสภา`, `SemVer & Conventional Commits`, และ `ADR`)

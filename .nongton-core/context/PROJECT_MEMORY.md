@@ -1,6 +1,6 @@
 # PROJECT MEMORY - nongton (Personal Assistant AI Agent & Multi-Domain Hub v2.1.0)
 
-Last Updated: 2026-12-06 19:46
+Last Updated: 2026-12-06 20:42
 
 ## 1. Architecture & Key Decisions
 - **Source of Truth:** `.nongton-core/context/PERSONAL_ASSISTANT_AGENT_BRIEF.md` (Version 2.0) + flagship extension `.nongton-core/domains/web-design-development.md` (Web Design & Development Specialist Pack v1.0 + Section 16 Professional Full-Stack Web Development Instructions).
@@ -53,3 +53,9 @@ Last Updated: 2026-12-06 19:46
 - **Sources Registry (`.nongton-core/context/SOURCES.md`):** Expanded to 13 verified Level-1 authoritative sources covering Web/UX (`W3C WAI-ARIA APG`), Security (`OWASP Top 10:2025`), Research (`IETF Datatracker`, `Crossref/DOI`), Academic (`Purdue OWL`, `Royal Society of Thailand Dictionary`), and Planning (`SemVer`, `Conventional Commits`, `ADR`).
 - **Environment Template (`.env.example`):** Added root placeholder template (empty secret keys only; tracked by Git via `!.env.example` in `.gitignore`) ready for Phase 5 (`B-05`).
 - **Global Rules Conflict Guide (`.agents/skills/nongton/references/global-rules-guide.md`):** Documented 4 cross-rule conflicts and safe manual adjustment instructions without modifying any files outside the workspace.
+
+## 6. Phase 5A Multi-Channel Hub App (`projects/nongton-hub-app/`)
+- **Shared Brain + Web Dashboard (Completed 2026-12-06):** Built `projects/nongton-hub-app/` with zero-dependency Node.js backend (`server/env-loader.js`, `context-reader.js`, `ai-provider.js`, `agent-brain.js`, `app-server.js`) and Blue & White bilingual (TH/EN) dashboard (`public/`).
+- **AI Provider Decision (Tech Decision Gate 10.2):** Selected Google Gemini API (`gemini-4-hydrogen` via v1 Interactions API `https://generativelanguage.googleapis.com/v1/interactions`, `x-goog-api-key` strictly server-side) with automatic **Demo/Offline Fallback Mode** when `GEMINI_API_KEY` is not yet configured in local `.env`.
+- **Phase 5B Completed (2026-12-06):** Added LINE Bot Webhook Adapter (`projects/nongton-hub-app/server/line-webhook.js`, route `POST /api/line/webhook`, HMAC-SHA256 `timingSafeEqual` signature verification on raw body, 5,000-char/5-message splitting, `!help`/`!web`/`!strict` shortcuts, `docs/line-bot-setup.md`, and `tests/line-webhook.test.js`) sharing `server/agent-brain.js` and `server/model-router.js` (`High Only`).
+- **High-Only Two-Model Routing Policy (Confirmed 2026-12-06):** Enforce `thinking_level: "high"` ONLY with strictly 2 allowed models (`Gemini 4 Neon (High)` for `strict` verification, `web-design-development`, `web-and-software`, and complex multi-file work; `Gemini 4 Hydrogen (High)` for `light`/`normal` daily, study, research, UX, planning, and single-file work). Documented in `.agents/skills/nongton/references/model-routing.md` (advisory in Antigravity IDE) and automated in `projects/nongton-hub-app/server/model-router.js`.
