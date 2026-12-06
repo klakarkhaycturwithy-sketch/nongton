@@ -61,6 +61,7 @@ export function buildDemoReply({
   domain,
   depthLevel,
   userMessage,
+  imageAttachment,
   langCode,
   domainExcerpt,
   modelDecision
@@ -68,11 +69,18 @@ export function buildDemoReply({
   const excerptHeadline = domainExcerpt
     .split(/\r?\n/)
     .find((lineText) => lineText.trim().startsWith("#")) || domain.titleEn;
+  const imageLineEn = imageAttachment
+    ? `Attached image: ${imageAttachment.mimeType} (${Math.round(imageAttachment.byteSize / 1024)} KB)`
+    : "";
+  const imageLineTh = imageAttachment
+    ? `แนบรูปภาพแล้ว: ${imageAttachment.mimeType} (${Math.round(imageAttachment.byteSize / 1024)} KB)`
+    : "";
 
   if (langCode === "en") {
     return [
       `[ROLE: Lead + ${domain.titleEn}]`,
       `Selected Model: ${modelDecision.label} (${modelDecision.selectionMode}: ${modelDecision.reasonCode})`,
+      imageLineEn,
       `Demo/Offline Mode is active because no API key is configured in .env yet.`,
       ``,
       `Received request (${depthLevel} verification): "${userMessage}"`,
@@ -81,12 +89,15 @@ export function buildDemoReply({
       `Recommended next step:`,
       `1. Confirm scope via a quick Spec Card (goal, acceptance criteria, out of scope).`,
       `2. Add GEMINI_API_KEY in your local .env file and restart npm run dev to switch to live Gemini High-Only responses.`
-    ].join("\n");
+    ]
+      .filter((lineText) => lineText !== "")
+      .join("\n");
   }
 
   return [
     `[ROLE: หัวหน้า + ${domain.titleTh}]`,
     `โมเดลที่เลือกอัตโนมัติ: ${modelDecision.label} (${modelDecision.selectionMode}: ${modelDecision.reasonCode})`,
+    imageLineTh,
     `ตอนนี้ทำงานในโหมด Demo/Offline เนื่องจากยังไม่ได้ใส่ API Key ในไฟล์ .env`,
     ``,
     `ได้รับคำสั่ง (ระดับตรวจสอบ: ${depthLevel}): "${userMessage}"`,
@@ -95,7 +106,9 @@ export function buildDemoReply({
     `แนวทางก้าวแรกที่แนะนำ:`,
     `1. สรุปขอบเขตด้วย Spec Card (เป้าหมาย เกณฑ์สำเร็จ และสิ่งที่ไม่รวมในรอบนี้)`,
     `2. เมื่อพร้อมใช้งาน AI จริง ให้คัดลอก .env.example เป็น .env แล้วใส่ GEMINI_API_KEY จากนั้นรีสตาร์ต npm run dev เพื่อสลับเป็นโหมด Live ทันที`
-  ].join("\n");
+  ]
+    .filter((lineText) => lineText !== "")
+    .join("\n");
 }
 
 function createProviderHttpError(statusCode, errorBody) {
@@ -104,12 +117,30 @@ function createProviderHttpError(statusCode, errorBody) {
   return providerError;
 }
 
+function buildGeminiInput(userMessage, imageAttachment) {
+  if (!imageAttachment) {
+    return userMessage;
+  }
+  return [
+    {
+      type: "image",
+      data: imageAttachment.base64,
+      mime_type: imageAttachment.mimeType
+    },
+    {
+      type: "text",
+      text: userMessage
+    }
+  ];
+}
+
 async function callGeminiOnce({
   apiKey,
   model,
   thinkingLevel,
   systemInstruction,
   userMessage,
+  imageAttachment,
   fetchImpl
 }) {
   const httpResponse = await fetchImpl(GEMINI_INTERACTIONS_URL, {
@@ -121,7 +152,7 @@ async function callGeminiOnce({
     body: JSON.stringify({
       model,
       system_instruction: systemInstruction,
-      input: userMessage,
+      input: buildGeminiInput(userMessage, imageAttachment),
       generation_config: {
         thinking_level: thinkingLevel
       },
@@ -210,6 +241,7 @@ export async function generateProviderReply(options, fetchImpl = globalThis.fetc
     runtimeConfig,
     systemInstruction,
     userMessage,
+    imageAttachment,
     domain,
     depthLevel,
     langCode,
@@ -228,6 +260,7 @@ export async function generateProviderReply(options, fetchImpl = globalThis.fetc
         domain,
         depthLevel,
         userMessage,
+        imageAttachment,
         langCode,
         domainExcerpt,
         modelDecision
@@ -247,6 +280,7 @@ export async function generateProviderReply(options, fetchImpl = globalThis.fetc
     thinkingLevel: modelDecision.thinkingLevel,
     systemInstruction,
     userMessage,
+    imageAttachment,
     fetchImpl,
     retryDelayMs: runtimeConfig.retryDelayMs
   });

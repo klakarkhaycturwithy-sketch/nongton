@@ -1,5 +1,11 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-06] เพิ่มระบบกล้องและอัปโหลดรูปภาพ (Multimodal Vision) บน Web Dashboard (`B-12`, Spec Card `Q1=C, Q2=A, Q3=B`)
+- สำรองไฟล์เดิมทั้ง 13 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2239/` โดยคง `AGENTS.md` (`23,919 bytes`) และ `server/line-webhook.js` ไว้เดิม 100%
+- อัปเกรด Backend (`server/agent-brain.js`, `server/ai-provider.js`, `server/app-server.js`) รองรับแนบรูปภาพ `JPEG/PNG/WebP` สูงสุด `4 MB` (Body สูงสุด `6 MB`), วิเคราะห์อัตโนมัติเมื่อไม่ได้พิมพ์ข้อความ (`Q2=A`), และส่งเข้า Gemini `v1/interactions` แบบ Multimodal `[{ type: "image", data, mime_type }, { type: "text", text }]`
+- เพิ่ม UI กล้องสด (`getUserMedia` + fallback มือถือ `<input capture="environment">`), ปุ่มแนบรูปภาพ, รองรับวางภาพหน้าจอ `Ctrl+V`, ย่อขนาดรูปฝั่งเบราว์เซอร์ `<= 1280px` (`public/image-helper.js`), แถบดูตัวอย่างรูป, และแสดงรูปในฟองแชททั้งภาษาไทยและอังกฤษ
+- เพิ่ม Unit & Integration Test ตรวจรับการส่งรูปและบล็อกชนิดไฟล์ต้องห้าม (`400 INVALID_IMAGE_TYPE`) ใน `tests/hub.test.js`
+
 ## [2026-12-06] Action Roadmap ขั้นที่ 5B (`B-05` สมบูรณ์): เพิ่ม LINE Bot Webhook Adapter (`/api/line/webhook`) และคู่มือเชื่อมต่อ HTTPS
 - สำรองไฟล์ต้นฉบับทั้ง 8 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2038/` โดยคง `AGENTS.md` ไว้เดิม 100% (`23,919 bytes`)
 - สร้าง `projects/nongton-hub-app/server/line-webhook.js` ตรวจลายเซ็น `x-line-signature` ด้วย `HMAC-SHA256` + `crypto.timingSafeEqual` บน Raw Request Body, แปลงคำสั่งคุยปกติและคำสั่งสั้น (`!help`, `!web`, `!software`, `!research`, `!study`, `!design`, `!plan`, `!game`, `!strict`, `!light`), ตัดแบ่งข้อความอัตโนมัติไม่เกิน `5,000` ตัวอักษร/ก้อน (สูงสุด `5` ก้อน), และเชื่อมต่อเข้าสมองกลาง `agent-brain.js` + `model-router.js` (`High Only`)

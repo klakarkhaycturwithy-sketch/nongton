@@ -88,12 +88,38 @@
       </div>
 
       <form id="hub-chat-form" class="chat-form" novalidate>
+        <input id="hub-camera-input" class="hidden" type="file" accept="image/*" capture="environment">
+        <input id="hub-file-input" class="hidden" type="file" accept="image/jpeg,image/png,image/webp">
+
+        <div id="camera-panel" class="camera-panel hidden" role="region" aria-label="Live camera preview">
+          <video id="camera-video" class="camera-video" autoplay playsinline muted></video>
+          <div class="camera-actions">
+            <button type="button" id="camera-capture-btn" class="btn btn-primary" data-i18n="cameraCaptureBtn">ถ่ายภาพนี้</button>
+            <button type="button" id="camera-close-btn" class="btn btn-secondary" data-i18n="cameraCloseBtn">ปิดกล้อง</button>
+          </div>
+        </div>
+
+        <div id="image-preview-bar" class="image-preview-bar hidden" role="status">
+          <img id="image-preview-thumb" class="image-preview-thumb" alt="Selected preview">
+          <div class="image-preview-meta">
+            <strong id="image-preview-name"></strong>
+            <span id="image-preview-size" class="context-meta"></span>
+          </div>
+          <button type="button" id="image-remove-btn" class="btn btn-secondary" data-i18n="removeImageBtn">ลบรูป</button>
+        </div>
+
+        <div class="media-toolbar">
+          <button type="button" id="camera-open-btn" class="btn btn-secondary" data-i18n="cameraBtn">ถ่ายรูป (กล้อง)</button>
+          <button type="button" id="image-upload-btn" class="btn btn-secondary" data-i18n="uploadBtn">แนบรูปภาพ</button>
+          <span class="context-meta" data-i18n="pasteHint">รองรับวางรูปหน้าจอด้วย Ctrl+V</span>
+        </div>
+
         <label class="field-label" for="hub-chat-input" data-i18n="inputLabel">พิมพ์ข้อความหรือคำสั่ง</label>
         <textarea
           id="hub-chat-input"
           class="chat-textarea"
           data-i18n-placeholder="inputPlaceholder"
-          placeholder="เช่น ช่วยวางโครงสร้างหน้าเว็บหรืออธิบายหลักการทำงานของ REST API..."
+          placeholder="พิมพ์คำถาม หรือแนบรูป/ถ่ายรูปแล้วกดส่งเพื่อให้ Nongton วิเคราะห์ทันที..."
         ></textarea>
 
         <div id="hub-chat-error" class="alert-box alert-error hidden" role="alert"></div>

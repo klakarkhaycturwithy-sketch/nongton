@@ -1,8 +1,17 @@
+import {
+  captureVideoFrame,
+  extractClipboardImageFile,
+  prepareImageFile,
+  stopCameraStream
+} from "./image-helper.js";
+
 const hubState = {
   lang: "th",
   dictionary: {},
   domains: [],
-  runtime: { mode: "demo", provider: "gemini", model: "gemini-4-hydrogen" }
+  runtime: { mode: "demo", provider: "gemini", model: "gemini-4-hydrogen" },
+  attachedImage: null,
+  cameraStream: null
 };
 
 function getLabel(keyName, fallbackText = "") {
@@ -11,7 +20,20 @@ function getLabel(keyName, fallbackText = "") {
     : fallbackText;
 }
 
-function appendBubble({ senderRole, metaText, bodyText }) {
+function showChatError(errorText) {
+  const errorBox = document.getElementById("hub-chat-error");
+  if (!errorBox) {
+    return;
+  }
+  errorBox.textContent = errorText;
+  errorBox.classList.remove("hidden");
+}
+
+function hideChatError() {
+  document.getElementById("hub-chat-error")?.classList.add("hidden");
+}
+
+function appendBubble({ senderRole, metaText, bodyText, imagePreviewUrl = "" }) {
   const timeline = document.getElementById("chat-messages");
   if (!timeline) {
     return;
@@ -23,11 +45,20 @@ function appendBubble({ senderRole, metaText, bodyText }) {
   const metaElement = document.createElement("div");
   metaElement.className = "message-meta";
   metaElement.textContent = metaText;
+  bubbleElement.appendChild(metaElement);
+
+  if (imagePreviewUrl) {
+    const imgElement = document.createElement("img");
+    imgElement.className = "message-image";
+    imgElement.src = imagePreviewUrl;
+    imgElement.alt = "Attached photo";
+    bubbleElement.appendChild(imgElement);
+  }
 
   const textElement = document.createElement("div");
   textElement.textContent = bodyText;
+  bubbleElement.appendChild(textElement);
 
-  bubbleElement.append(metaElement, textElement);
   timeline.appendChild(bubbleElement);
   timeline.scrollTop = timeline.scrollHeight;
 }
@@ -43,6 +74,85 @@ function resetTimelineWithWelcome() {
     metaText: getLabel("welcomeMeta", "Nongton"),
     bodyText: getLabel("welcomeBody", "Ready to help.")
   });
+}
+
+function renderImagePreview() {
+  const previewBar = document.getElementById("image-preview-bar");
+  const thumbNode = document.getElementById("image-preview-thumb");
+  const nameNode = document.getElementById("image-preview-name");
+  const sizeNode = document.getElementById("image-preview-size");
+  if (!previewBar || !thumbNode || !nameNode || !sizeNode) {
+    return;
+  }
+  if (!hubState.attachedImage) {
+    previewBar.classList.add("hidden");
+    thumbNode.removeAttribute("src");
+    return;
+  }
+  thumbNode.src = hubState.attachedImage.previewUrl;
+  nameNode.textContent = hubState.attachedImage.fileName;
+  sizeNode.textContent = `${Math.max(1, Math.round(hubState.attachedImage.byteSize / 1024))} KB`;
+  previewBar.classList.remove("hidden");
+}
+
+function clearAttachedImage() {
+  hubState.attachedImage = null;
+  const cameraInput = document.getElementById("hub-camera-input");
+  const fileInput = document.getElementById("hub-file-input");
+  if (cameraInput) {
+    cameraInput.value = "";
+  }
+  if (fileInput) {
+    fileInput.value = "";
+  }
+  renderImagePreview();
+}
+
+function closeCameraModal() {
+  stopCameraStream(hubState.cameraStream);
+  hubState.cameraStream = null;
+  const videoNode = document.getElementById("camera-video");
+  if (videoNode) {
+    videoNode.srcObject = null;
+  }
+  document.getElementById("camera-panel")?.classList.add("hidden");
+}
+
+async function openCameraOrFallback() {
+  const cameraPanel = document.getElementById("camera-panel");
+  const videoNode = document.getElementById("camera-video");
+  const cameraInput = document.getElementById("hub-camera-input");
+  if (!navigator.mediaDevices?.getUserMedia || !cameraPanel || !videoNode) {
+    cameraInput?.click();
+    return;
+  }
+
+  try {
+    const mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
+    hubState.cameraStream = mediaStream;
+    videoNode.srcObject = mediaStream;
+    cameraPanel.classList.remove("hidden");
+    hideChatError();
+  } catch (cameraError) {
+    console.warn("Falling back to file capture input:", cameraError);
+    cameraInput?.click();
+  }
+}
+
+async function attachSelectedFile(fileObject) {
+  if (!fileObject) {
+    return;
+  }
+  try {
+    hubState.attachedImage = await prepareImageFile(fileObject);
+    hideChatError();
+    renderImagePreview();
+  } catch (imageError) {
+    showChatError(imageError.message || getLabel("errorImage", "Unsupported image file."));
+  }
 }
 
 function renderDomainDropdown() {
@@ -142,52 +252,71 @@ async function loadServerBootstrap() {
   }
 }
 
+async function sendChatRequest({ promptText, domainId, depthLevel, modelPreference, imageAttachment }) {
+  const requestBody = {
+    message: promptText,
+    domainId,
+    depthLevel,
+    modelPreference,
+    langCode: hubState.lang
+  };
+  if (imageAttachment) {
+    requestBody.image = {
+      base64: imageAttachment.base64,
+      mimeType: imageAttachment.mimeType
+    };
+  }
+  const httpResponse = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(requestBody)
+  });
+  const chatBody = await httpResponse.json();
+  if (!httpResponse.ok || !chatBody.ok) {
+    throw new Error(chatBody.errorMessage || "Request failed");
+  }
+  return chatBody;
+}
+
 async function submitChatPrompt(eventObject) {
   eventObject.preventDefault();
   const inputElement = document.getElementById("hub-chat-input");
   const domainSelect = document.getElementById("hub-domain-select");
   const depthSelect = document.getElementById("hub-depth-select");
   const modelSelect = document.getElementById("hub-model-select");
-  const errorBox = document.getElementById("hub-chat-error");
   const sendBtn = document.getElementById("hub-send-btn");
-  if (!inputElement || !domainSelect || !depthSelect || !errorBox || !sendBtn) {
+  if (!inputElement || !domainSelect || !depthSelect || !sendBtn) {
     return;
   }
 
   const promptText = inputElement.value.trim();
-  if (promptText.length < 2) {
-    errorBox.textContent = getLabel("errorEmpty", "Please enter at least 2 characters.");
-    errorBox.classList.remove("hidden");
+  const pendingImage = hubState.attachedImage;
+  if (promptText.length < 2 && !pendingImage) {
+    showChatError(getLabel("errorEmpty", "Please enter at least 2 characters or attach an image."));
     inputElement.focus();
     return;
   }
 
-  errorBox.classList.add("hidden");
+  hideChatError();
   appendBubble({
     senderRole: "user",
     metaText: getLabel("userLabel", "nongton"),
-    bodyText: promptText
+    bodyText: promptText || getLabel("imageAutoAnalyzeLabel", "(Image attached)"),
+    imagePreviewUrl: pendingImage ? pendingImage.previewUrl : ""
   });
   inputElement.value = "";
+  clearAttachedImage();
   sendBtn.disabled = true;
   sendBtn.textContent = getLabel("sendingBtn", "Processing...");
 
   try {
-    const httpResponse = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: promptText,
-        domainId: domainSelect.value,
-        depthLevel: depthSelect.value,
-        modelPreference: modelSelect ? modelSelect.value : "auto",
-        langCode: hubState.lang
-      })
+    const chatBody = await sendChatRequest({
+      promptText,
+      domainId: domainSelect.value,
+      depthLevel: depthSelect.value,
+      modelPreference: modelSelect ? modelSelect.value : "auto",
+      imageAttachment: pendingImage
     });
-    const chatBody = await httpResponse.json();
-    if (!httpResponse.ok || !chatBody.ok) {
-      throw new Error(chatBody.errorMessage || "Request failed");
-    }
     const displayModel = chatBody.modelLabel || chatBody.model;
     appendBubble({
       senderRole: "agent",
@@ -195,12 +324,39 @@ async function submitChatPrompt(eventObject) {
       bodyText: chatBody.reply
     });
   } catch (requestError) {
-    errorBox.textContent = requestError.message || getLabel("errorNetwork", "Network error.");
-    errorBox.classList.remove("hidden");
+    showChatError(requestError.message || getLabel("errorNetwork", "Network error."));
   } finally {
     sendBtn.disabled = false;
     sendBtn.textContent = getLabel("sendBtn", "Send Prompt");
   }
+}
+
+function bindMediaControls() {
+  const cameraInput = document.getElementById("hub-camera-input");
+  const fileInput = document.getElementById("hub-file-input");
+  const videoNode = document.getElementById("camera-video");
+
+  document.getElementById("camera-open-btn")?.addEventListener("click", openCameraOrFallback);
+  document.getElementById("image-upload-btn")?.addEventListener("click", () => fileInput?.click());
+  document.getElementById("image-remove-btn")?.addEventListener("click", clearAttachedImage);
+  document.getElementById("camera-close-btn")?.addEventListener("click", closeCameraModal);
+
+  document.getElementById("camera-capture-btn")?.addEventListener("click", () => {
+    if (videoNode) {
+      hubState.attachedImage = captureVideoFrame(videoNode);
+      renderImagePreview();
+      closeCameraModal();
+    }
+  });
+
+  cameraInput?.addEventListener("change", () => attachSelectedFile(cameraInput.files?.[0]));
+  fileInput?.addEventListener("change", () => attachSelectedFile(fileInput.files?.[0]));
+  document.getElementById("hub-chat-input")?.addEventListener("paste", (pasteEvent) => {
+    const pastedFile = extractClipboardImageFile(pasteEvent);
+    if (pastedFile) {
+      attachSelectedFile(pastedFile);
+    }
+  });
 }
 
 function bindQuickPromptButtons() {
@@ -232,6 +388,7 @@ async function initDashboard() {
 
   document.getElementById("hub-chat-form")?.addEventListener("submit", submitChatPrompt);
   document.getElementById("clear-chat-btn")?.addEventListener("click", resetTimelineWithWelcome);
+  bindMediaControls();
   bindQuickPromptButtons();
 
   await loadServerBootstrap();

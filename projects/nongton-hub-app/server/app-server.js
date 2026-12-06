@@ -12,7 +12,8 @@ const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const APP_ROOT = path.resolve(SERVER_DIR, "..");
 const PUBLIC_DIR = path.join(APP_ROOT, "public");
 const WORKSPACE_ROOT = path.resolve(APP_ROOT, "..", "..");
-const MAX_BODY_BYTES = 32768;
+const MAX_WEBHOOK_BODY_BYTES = 32768;
+const MAX_CHAT_BODY_BYTES = 6 * 1024 * 1024;
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -36,14 +37,14 @@ function sendJson(httpResponse, statusCode, bodyObject) {
   httpResponse.end(JSON.stringify(bodyObject));
 }
 
-function readRequestBody(httpRequest) {
+function readRequestBody(httpRequest, maxBytes) {
   return new Promise((resolve, reject) => {
     const bodyChunks = [];
     let totalBytes = 0;
 
     httpRequest.on("data", (chunkBuffer) => {
       totalBytes += chunkBuffer.length;
-      if (totalBytes > MAX_BODY_BYTES) {
+      if (totalBytes > maxBytes) {
         reject(new Error("BODY_TOO_LARGE"));
         httpRequest.destroy();
         return;
@@ -85,7 +86,7 @@ function serveStaticAsset(requestPath, httpResponse) {
 async function handleChatEndpoint(httpRequest, httpResponse, workspaceRoot, runtimeConfig, fetchImpl) {
   let parsedBody = null;
   try {
-    const rawBody = await readRequestBody(httpRequest);
+    const rawBody = await readRequestBody(httpRequest, MAX_CHAT_BODY_BYTES);
     parsedBody = JSON.parse(rawBody || "{}");
   } catch (parseError) {
     const statusCode = parseError.message === "BODY_TOO_LARGE" ? 413 : 400;
@@ -119,7 +120,7 @@ async function handleLineWebhookEndpoint(
 ) {
   let rawBody = "";
   try {
-    rawBody = await readRequestBody(httpRequest);
+    rawBody = await readRequestBody(httpRequest, MAX_WEBHOOK_BODY_BYTES);
   } catch (readError) {
     const statusCode = readError.message === "BODY_TOO_LARGE" ? 413 : 400;
     sendJson(httpResponse, statusCode, { ok: false, errorMessage: "Unable to read webhook body." });

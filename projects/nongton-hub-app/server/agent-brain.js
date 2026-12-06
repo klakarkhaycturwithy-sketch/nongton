@@ -5,10 +5,73 @@ import { ALLOWED_MODELS, resolveModelChoice } from "./model-router.js";
 const ALLOWED_DEPTHS = new Set(["light", "normal", "strict"]);
 const ALLOWED_LANGS = new Set(["th", "en"]);
 const ALLOWED_MODEL_PREFS = new Set(["auto", ...ALLOWED_MODELS]);
+const ALLOWED_IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_MESSAGE_LENGTH = 4000;
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const BASE64_PATTERN = /^[A-Za-z0-9+/=\r\n]+$/;
+
+const DEFAULT_IMAGE_PROMPTS = {
+  th: "ช่วยดูและวิเคราะห์สิ่งที่อยู่ในรูปภาพนี้อย่างละเอียด พร้อมสรุปจุดสำคัญและคำแนะนำครับ",
+  en: "Please analyze and explain what is shown in this image clearly, including key observations and suggestions."
+};
+
+export function validateImageAttachment(rawImage) {
+  if (!rawImage) {
+    return { ok: true, imageAttachment: null };
+  }
+  const mimeType = String(rawImage.mimeType || "").trim().toLowerCase();
+  if (!ALLOWED_IMAGE_MIMES.has(mimeType)) {
+    return {
+      ok: false,
+      errorCode: "INVALID_IMAGE_TYPE",
+      errorMessage: "Only JPEG, PNG, and WebP images are supported."
+    };
+  }
+
+  const rawBase64 = String(rawImage.base64 || "").trim();
+  const strippedBase64 = rawBase64.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, "").replace(/\s+/g, "");
+  if (!strippedBase64 || !BASE64_PATTERN.test(strippedBase64)) {
+    return {
+      ok: false,
+      errorCode: "INVALID_IMAGE_ENCODING",
+      errorMessage: "Image attachment must be valid base64."
+    };
+  }
+
+  const estimatedBytes = Math.floor((strippedBase64.length * 3) / 4);
+  if (estimatedBytes > MAX_IMAGE_BYTES) {
+    return {
+      ok: false,
+      errorCode: "IMAGE_TOO_LARGE",
+      errorMessage: "Image exceeds the 4 MB limit."
+    };
+  }
+
+  return {
+    ok: true,
+    imageAttachment: {
+      mimeType,
+      base64: strippedBase64,
+      byteSize: estimatedBytes
+    }
+  };
+}
 
 export function validateChatInput(rawInput) {
-  const messageText = String(rawInput?.message || "").trim();
+  const requestedLang = String(rawInput?.langCode || "th").trim();
+  const langCode = ALLOWED_LANGS.has(requestedLang) ? requestedLang : "th";
+
+  const imageCheck = validateImageAttachment(rawInput?.image);
+  if (!imageCheck.ok) {
+    return imageCheck;
+  }
+
+  const rawMessageText = String(rawInput?.message || "").trim();
+  const messageText =
+    rawMessageText.length === 0 && imageCheck.imageAttachment
+      ? DEFAULT_IMAGE_PROMPTS[langCode]
+      : rawMessageText;
+
   if (messageText.length < 2) {
     return { ok: false, errorCode: "MESSAGE_TOO_SHORT", errorMessage: "Message must be at least 2 characters." };
   }
@@ -23,9 +86,6 @@ export function validateChatInput(rawInput) {
   const requestedDepth = String(rawInput?.depthLevel || "normal").trim();
   const depthLevel = ALLOWED_DEPTHS.has(requestedDepth) ? requestedDepth : "normal";
 
-  const requestedLang = String(rawInput?.langCode || "th").trim();
-  const langCode = ALLOWED_LANGS.has(requestedLang) ? requestedLang : "th";
-
   const requestedModelPref = String(rawInput?.modelPreference || "auto").trim().toLowerCase();
   const modelPreference = ALLOWED_MODEL_PREFS.has(requestedModelPref) ? requestedModelPref : "auto";
 
@@ -36,7 +96,8 @@ export function validateChatInput(rawInput) {
       domainId,
       depthLevel,
       langCode,
-      modelPreference
+      modelPreference,
+      imageAttachment: imageCheck.imageAttachment
     }
   };
 }
@@ -72,7 +133,8 @@ export async function processAgentMessage(
     };
   }
 
-  const { messageText, domainId, depthLevel, langCode, modelPreference } = validation.validated;
+  const { messageText, domainId, depthLevel, langCode, modelPreference, imageAttachment } =
+    validation.validated;
   const { domain, excerpt } = readDomainExcerpt(workspaceRoot, domainId);
   const modelDecision = resolveModelChoice({
     modelPreference,
@@ -92,6 +154,7 @@ export async function processAgentMessage(
       runtimeConfig,
       systemInstruction,
       userMessage: messageText,
+      imageAttachment,
       domain,
       depthLevel,
       langCode,
@@ -111,6 +174,7 @@ export async function processAgentMessage(
     thinkingLevel: providerOutcome.thinkingLevel,
     selectionMode: modelDecision.selectionMode,
     routingReason: modelDecision.reasonCode,
+    hasImage: Boolean(imageAttachment),
     domainId: domain.id,
     depthLevel,
     reply: providerOutcome.reply,

@@ -387,3 +387,70 @@ test("Dashboard i18n files have identical keys and styles contain zero hard-code
     assert.deepEqual(cssText.match(hexPattern) || [], [], `${cssFile} must use tokens only`);
   }
 });
+
+test("POST /api/chat supports multimodal image-only auto-analysis and blocks invalid image MIME", async (testContext) => {
+  let capturedInput = null;
+  const tinyPngBase64 =
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=";
+
+  const mockFetch = async (_targetUrl, fetchInit) => {
+    const sentBody = JSON.parse(fetchInit.body);
+    capturedInput = sentBody.input;
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          steps: [{ type: "model_output", content: [{ type: "text", text: "Analyzed image cleanly." }] }]
+        };
+      }
+    };
+  };
+
+  const baseUrl = await startTestServer(testContext, {
+    runtimeConfig: {
+      provider: "gemini",
+      model: MODEL_HYDROGEN,
+      apiKey: "unit-test-secret-token",
+      hasApiKey: true,
+      mode: "live",
+      retryDelayMs: 0,
+      port: 0
+    },
+    fetchImpl: mockFetch
+  });
+
+  const badMimeResp = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "",
+      image: { mimeType: "image/svg+xml", base64: tinyPngBase64 }
+    })
+  });
+  assert.equal(badMimeResp.status, 400);
+  assert.equal((await badMimeResp.json()).errorCode, "INVALID_IMAGE_TYPE");
+
+  const validImageResp = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "",
+      domainId: "research-and-analysis",
+      depthLevel: "normal",
+      modelPreference: MODEL_HYDROGEN,
+      langCode: "th",
+      image: { mimeType: "image/png", base64: tinyPngBase64 }
+    })
+  });
+  assert.equal(validImageResp.status, 200);
+  const validImageBody = await validImageResp.json();
+  assert.equal(validImageBody.hasImage, true);
+  assert.equal(validImageBody.reply, "Analyzed image cleanly.");
+  assert.ok(Array.isArray(capturedInput));
+  assert.equal(capturedInput[0].type, "image");
+  assert.equal(capturedInput[0].mime_type, "image/png");
+  assert.equal(capturedInput[0].data, tinyPngBase64);
+  assert.equal(capturedInput[1].type, "text");
+  assert.ok(capturedInput[1].text.length > 10);
+});

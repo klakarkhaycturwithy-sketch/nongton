@@ -1,6 +1,6 @@
 # PROJECT MEMORY - nongton (Personal Assistant AI Agent & Multi-Domain Hub v2.1.0)
 
-Last Updated: 2026-12-06 20:42
+Last Updated: 2026-12-06 22:42
 
 ## 1. Architecture & Key Decisions
 - **Source of Truth:** `.nongton-core/context/PERSONAL_ASSISTANT_AGENT_BRIEF.md` (Version 2.0) + flagship extension `.nongton-core/domains/web-design-development.md` (Web Design & Development Specialist Pack v1.0 + Section 16 Professional Full-Stack Web Development Instructions).
@@ -58,4 +58,5 @@ Last Updated: 2026-12-06 20:42
 - **Shared Brain + Web Dashboard (Completed 2026-12-06):** Built `projects/nongton-hub-app/` with zero-dependency Node.js backend (`server/env-loader.js`, `context-reader.js`, `ai-provider.js`, `agent-brain.js`, `app-server.js`) and Blue & White bilingual (TH/EN) dashboard (`public/`).
 - **AI Provider Decision (Tech Decision Gate 10.2):** Selected Google Gemini API (`gemini-4-hydrogen` via v1 Interactions API `https://generativelanguage.googleapis.com/v1/interactions`, `x-goog-api-key` strictly server-side) with automatic **Demo/Offline Fallback Mode** when `GEMINI_API_KEY` is not yet configured in local `.env`.
 - **Phase 5B Completed (2026-12-06):** Added LINE Bot Webhook Adapter (`projects/nongton-hub-app/server/line-webhook.js`, route `POST /api/line/webhook`, HMAC-SHA256 `timingSafeEqual` signature verification on raw body, 5,000-char/5-message splitting, `!help`/`!web`/`!strict` shortcuts, `docs/line-bot-setup.md`, and `tests/line-webhook.test.js`) sharing `server/agent-brain.js` and `server/model-router.js` (`High Only`).
+- **Web Dashboard Multimodal Camera & Image Upload (Completed 2026-12-06):** Added live webcam capture (`getUserMedia` + mobile `<input capture="environment">` fallback), file upload, `Ctrl+V` screenshot paste, automatic client-side `<= 1280px` JPEG resize (`public/image-helper.js`), MIME/4MB validation, and Gemini `v1/interactions` multimodal image input (`server/agent-brain.js`, `server/ai-provider.js`) on Web Dashboard (`Q1=C`, `Q2=A` auto-analyze when text empty, `Q3=B` deployed to Railway).
 - **High-Only Two-Model Routing Policy (Confirmed 2026-12-06):** Enforce `thinking_level: "high"` ONLY with strictly 2 allowed models (`Gemini 4 Neon (High)` for `strict` verification, `web-design-development`, `web-and-software`, and complex multi-file work; `Gemini 4 Hydrogen (High)` for `light`/`normal` daily, study, research, UX, planning, and single-file work). Documented in `.agents/skills/nongton/references/model-routing.md` (advisory in Antigravity IDE) and automated in `projects/nongton-hub-app/server/model-router.js`.
