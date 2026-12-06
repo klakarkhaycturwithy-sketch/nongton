@@ -220,10 +220,16 @@ function listMarkdownFiles(dirPath) {
   if (!fs.existsSync(dirPath)) {
     return [];
   }
-  return fs
-    .readdirSync(dirPath, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
-    .map((entry) => path.join(dirPath, entry.name));
+  const collectedPaths = [];
+  for (const dirEntry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const entryPath = path.join(dirPath, dirEntry.name);
+    if (dirEntry.isDirectory()) {
+      collectedPaths.push(...listMarkdownFiles(entryPath));
+    } else if (dirEntry.isFile() && dirEntry.name.endsWith(".md")) {
+      collectedPaths.push(entryPath);
+    }
+  }
+  return collectedPaths;
 }
 
 const INTENT_TO_SUPERVISOR = {
@@ -302,7 +308,6 @@ function evaluateModelAgnosticPurity(benchmarkCase, targetDir) {
     path.join(targetDir, ".nongton-core", "lib", "routing-eval.js"),
     path.join(targetDir, ".agents", "skills", "st-orchestrator", "references", "multi-agent-orchestrator.md"),
     ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "agents")),
-    ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "agents", "supervisors")),
     ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "workflows"))
   ];
 

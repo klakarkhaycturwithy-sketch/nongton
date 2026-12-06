@@ -183,7 +183,7 @@ function runInitCommand(targetDir, allowOverwrite) {
   console.log(`  - .nongton-core/domains/             : installed (7 multi-domain expert packs incl. Web Design & Dev Specialist)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "agents"), path.join(targetDir, ".nongton-core", "agents"), allowOverwrite);
-  console.log(`  - .nongton-core/agents/              : installed (9 sub-agents + 8 Tier-1 supervisors + handoff schema)`);
+  console.log(`  - .nongton-core/agents/              : installed (9 sub-agents + 8 Tier-1 supervisors + active specialists + handoff schema)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "workflows"), path.join(targetDir, ".nongton-core", "workflows"), allowOverwrite);
   console.log(`  - .nongton-core/workflows/           : installed (3 reusable multi-agent workflows)`);
@@ -435,6 +435,10 @@ function evaluateEvalBenchmarks(targetDir) {
   }
 }
 
+function collectAllSpecialists(supervisors) {
+  return supervisors.flatMap((entry) => (Array.isArray(entry.specialists) ? entry.specialists : []));
+}
+
 function findRegistryIssue(registryDoc, targetDir) {
   const supervisors = Array.isArray(registryDoc.supervisors) ? registryDoc.supervisors : [];
   if (supervisors.length < 8) {
@@ -446,11 +450,15 @@ function findRegistryIssue(registryDoc, targetDir) {
   if (missingSup) {
     return `Missing supervisor profile: ${missingSup.profilePath}`;
   }
-  const specialistCount = supervisors.reduce(
-    (total, entry) => total + (Array.isArray(entry.specialists) ? entry.specialists.length : 0),
-    0
+  const allSpecialists = collectAllSpecialists(supervisors);
+  if (allSpecialists.length < 64) {
+    return `Expected >= 64 specialist slots, found ${allSpecialists.length}`;
+  }
+  const missingActive = allSpecialists.find(
+    (specEntry) =>
+      specEntry.status === "active" && !fs.existsSync(path.join(targetDir, specEntry.targetPath || ""))
   );
-  return specialistCount < 64 ? `Expected >= 64 specialist slots, found ${specialistCount}` : "";
+  return missingActive ? `Missing active specialist profile: ${missingActive.targetPath}` : "";
 }
 
 function evaluateAgentRegistry(targetDir) {
@@ -465,8 +473,12 @@ function evaluateAgentRegistry(targetDir) {
       return { status: "FAIL", message: `agent-registry.json: ${registryIssue}` };
     }
     const supCount = registryDoc.supervisors.length;
-    const specCount = registryDoc.supervisors.reduce((sum, s) => sum + s.specialists.length, 0);
-    return { status: "PASS", message: `Agent registry valid (${supCount} supervisors, ${specCount} specialist slots)` };
+    const allSpecialists = collectAllSpecialists(registryDoc.supervisors);
+    const activeCount = allSpecialists.filter((specEntry) => specEntry.status === "active").length;
+    return {
+      status: "PASS",
+      message: `Agent registry valid (${supCount} supervisors, ${allSpecialists.length} specialist slots) — ${activeCount} active`
+    };
   } catch (parseError) {
     return { status: "FAIL", message: `agent-registry.json invalid JSON: ${parseError.message}` };
   }

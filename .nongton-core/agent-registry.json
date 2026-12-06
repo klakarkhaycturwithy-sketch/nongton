@@ -28,14 +28,14 @@
       "defaultTier": "deep-high",
       "intents": ["web_architecture"],
       "specialists": [
-        { "id": "ia-sitemap-designer", "title": "IA & Sitemap Designer", "keywords": ["sitemap", "navigation", "ia", "โครงสร้างหน้า"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/web/ia-sitemap-designer.md" },
-        { "id": "design-tokens-architect", "title": "Design Tokens Architect", "keywords": ["token", "tokens", "palette", "theme", "สี", "ฟอนต์"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/web/design-tokens-architect.md" },
-        { "id": "responsive-layout-builder", "title": "Responsive Layout Builder", "keywords": ["responsive", "mobile", "grid", "layout", "มือถือ"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/web/responsive-layout-builder.md" },
-        { "id": "wcag-a11y-auditor", "title": "WCAG 2.2 Accessibility Auditor", "keywords": ["wcag", "a11y", "contrast", "keyboard", "aria", "คอนทราสต์"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/web/wcag-a11y-auditor.md" },
-        { "id": "cwv-perf-optimizer", "title": "Core Web Vitals Optimizer", "keywords": ["lcp", "inp", "cls", "performance", "speed", "เร็ว"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/web/cwv-perf-optimizer.md" },
-        { "id": "bilingual-ui-copywriter", "title": "Bilingual TH/EN UI Copywriter", "keywords": ["i18n", "bilingual", "th", "en", "2 ภาษา", "แปล"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/web/bilingual-ui-copywriter.md" },
-        { "id": "form-validation-engineer", "title": "Form & UI State Engineer", "keywords": ["form", "validation", "input", "error state", "loading", "ฟอร์ม"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/web/form-validation-engineer.md" },
-        { "id": "frontend-state-integrator", "title": "Frontend DOM & API Integrator", "keywords": ["dom", "fetch", "state", "frontend", "react", "html"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/web/frontend-state-integrator.md" }
+        { "id": "ia-sitemap-designer", "title": "IA & Sitemap Designer", "keywords": ["sitemap", "navigation", "ia", "โครงสร้างหน้า"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/ia-sitemap-designer.md" },
+        { "id": "design-tokens-architect", "title": "Design Tokens Architect", "keywords": ["token", "tokens", "palette", "theme", "สี", "ฟอนต์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/design-tokens-architect.md" },
+        { "id": "responsive-layout-builder", "title": "Responsive Layout Builder", "keywords": ["responsive", "mobile", "grid", "layout", "มือถือ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/responsive-layout-builder.md" },
+        { "id": "wcag-a11y-auditor", "title": "WCAG 2.2 Accessibility Auditor", "keywords": ["wcag", "a11y", "contrast", "keyboard", "aria", "คอนทราสต์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/wcag-a11y-auditor.md" },
+        { "id": "cwv-perf-optimizer", "title": "Core Web Vitals Optimizer", "keywords": ["lcp", "inp", "cls", "performance", "speed", "เร็ว"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/cwv-perf-optimizer.md" },
+        { "id": "bilingual-ui-copywriter", "title": "Bilingual TH/EN UI Copywriter", "keywords": ["i18n", "bilingual", "th", "en", "2 ภาษา", "แปล"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/bilingual-ui-copywriter.md" },
+        { "id": "form-validation-engineer", "title": "Form & UI State Engineer", "keywords": ["form", "validation", "input", "error state", "loading", "ฟอร์ม"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/form-validation-engineer.md" },
+        { "id": "frontend-state-integrator", "title": "Frontend DOM & API Integrator", "keywords": ["dom", "fetch", "state", "frontend", "react", "html"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/frontend-state-integrator.md" }
       ]
     },
     {
@@ -45,14 +45,14 @@
       "defaultTier": "deep-high",
       "intents": ["code_implementation", "bug_investigation"],
       "specialists": [
-        { "id": "api-contract-architect", "title": "API Contract & DTO Architect", "keywords": ["api", "endpoint", "rest", "dto", "schema", "route"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/backend/api-contract-architect.md" },
-        { "id": "database-schema-designer", "title": "Database Schema & Migration Designer", "keywords": ["database", "sql", "postgres", "supabase", "migration", "index"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/backend/database-schema-designer.md" },
-        { "id": "env-runtime-manager", "title": "Env & Cloud Runtime Manager", "keywords": ["env", "port", "host", "railway", "vercel", "config"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/backend/env-runtime-manager.md" },
-        { "id": "webhook-async-engineer", "title": "Async Webhook & Queue Engineer", "keywords": ["webhook", "line", "async", "queue", "200", "hmac"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/backend/webhook-async-engineer.md" },
-        { "id": "external-api-adapter", "title": "External API Retry & Fallback Engineer", "keywords": ["retry", "fallback", "503", "429", "timeout", "provider"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/backend/external-api-adapter.md" },
-        { "id": "cli-tooling-engineer", "title": "CLI & Workspace Tooling Engineer", "keywords": ["cli", "npx", "init", "backup", "scaffold", "command"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/backend/cli-tooling-engineer.md" },
-        { "id": "cache-concurrency-guard", "title": "Cache & Concurrency Guard", "keywords": ["cache", "memory", "concurrency", "lock", "rate", "ttl"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/backend/cache-concurrency-guard.md" },
-        { "id": "static-asset-server", "title": "Static Server & MIME Specialist", "keywords": ["static", "mime", "asset", "server", "http", "file"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/backend/static-asset-server.md" }
+        { "id": "api-contract-architect", "title": "API Contract & DTO Architect", "keywords": ["api", "endpoint", "rest", "dto", "schema", "route"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/api-contract-architect.md" },
+        { "id": "database-schema-designer", "title": "Database Schema & Migration Designer", "keywords": ["database", "sql", "postgres", "supabase", "migration", "index"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/database-schema-designer.md" },
+        { "id": "env-runtime-manager", "title": "Env & Cloud Runtime Manager", "keywords": ["env", "port", "host", "railway", "vercel", "config"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/env-runtime-manager.md" },
+        { "id": "webhook-async-engineer", "title": "Async Webhook & Queue Engineer", "keywords": ["webhook", "line", "async", "queue", "200", "hmac"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/webhook-async-engineer.md" },
+        { "id": "external-api-adapter", "title": "External API Retry & Fallback Engineer", "keywords": ["retry", "fallback", "503", "429", "timeout", "provider"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/external-api-adapter.md" },
+        { "id": "cli-tooling-engineer", "title": "CLI & Workspace Tooling Engineer", "keywords": ["cli", "npx", "init", "backup", "scaffold", "command"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/cli-tooling-engineer.md" },
+        { "id": "cache-concurrency-guard", "title": "Cache & Concurrency Guard", "keywords": ["cache", "memory", "concurrency", "lock", "rate", "ttl"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/cache-concurrency-guard.md" },
+        { "id": "static-asset-server", "title": "Static Server & MIME Specialist", "keywords": ["static", "mime", "asset", "server", "http", "file"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/static-asset-server.md" }
       ]
     },
     {
@@ -62,14 +62,14 @@
       "defaultTier": "deep-high",
       "intents": ["security_audit"],
       "specialists": [
-        { "id": "secrets-leak-scanner", "title": "Secrets & Git Hygiene Scanner", "keywords": ["secret", "key", "token", "gitignore", "ความลับ", "รหัสลับ"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/security/secrets-leak-scanner.md" },
-        { "id": "auth-token-verifier", "title": "Auth & Timing-Safe Verifier", "keywords": ["auth", "bearer", "login", "session", "jwt", "access token"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/security/auth-token-verifier.md" },
-        { "id": "webhook-hmac-auditor", "title": "Webhook Signature Auditor", "keywords": ["signature", "hmac", "webhook", "sha256", "verify"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/security/webhook-hmac-auditor.md" },
-        { "id": "rate-limit-dos-guard", "title": "Rate Limit & DoS Guard", "keywords": ["rate", "limit", "429", "dos", "abuse", "quota"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/security/rate-limit-dos-guard.md" },
-        { "id": "owasp-input-sanitizer", "title": "OWASP Input & CSP/XSS Sanitizer", "keywords": ["xss", "csp", "owasp", "traversal", "injection", "mime"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/security/owasp-input-sanitizer.md" },
-        { "id": "safe-error-redactor", "title": "Error Redaction Auditor", "keywords": ["502", "500", "stack", "redact", "error", "leak"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/security/safe-error-redactor.md" },
-        { "id": "license-copyright-auditor", "title": "License & Copyright Gatekeeper", "keywords": ["license", "copyright", "assets", "ลิขสิทธิ์", "attribution"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/security/license-copyright-auditor.md" },
-        { "id": "external-action-gatekeeper", "title": "External Action Approval Gatekeeper", "keywords": ["deploy", "push", "publish", "approval", "อนุมัติ"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/security/external-action-gatekeeper.md" }
+        { "id": "secrets-leak-scanner", "title": "Secrets & Git Hygiene Scanner", "keywords": ["secret", "key", "token", "gitignore", "ความลับ", "รหัสลับ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/secrets-leak-scanner.md" },
+        { "id": "auth-token-verifier", "title": "Auth & Timing-Safe Verifier", "keywords": ["auth", "bearer", "login", "session", "jwt", "access token"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/auth-token-verifier.md" },
+        { "id": "webhook-hmac-auditor", "title": "Webhook Signature Auditor", "keywords": ["signature", "hmac", "webhook", "sha256", "verify"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/webhook-hmac-auditor.md" },
+        { "id": "rate-limit-dos-guard", "title": "Rate Limit & DoS Guard", "keywords": ["rate", "limit", "429", "dos", "abuse", "quota"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/rate-limit-dos-guard.md" },
+        { "id": "owasp-input-sanitizer", "title": "OWASP Input & CSP/XSS Sanitizer", "keywords": ["xss", "csp", "owasp", "traversal", "injection", "mime"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/owasp-input-sanitizer.md" },
+        { "id": "safe-error-redactor", "title": "Error Redaction Auditor", "keywords": ["502", "500", "stack", "redact", "error", "leak"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/safe-error-redactor.md" },
+        { "id": "license-copyright-auditor", "title": "License & Copyright Gatekeeper", "keywords": ["license", "copyright", "assets", "ลิขสิทธิ์", "attribution"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/license-copyright-auditor.md" },
+        { "id": "external-action-gatekeeper", "title": "External Action Approval Gatekeeper", "keywords": ["deploy", "push", "publish", "approval", "อนุมัติ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/external-action-gatekeeper.md" }
       ]
     },
     {
@@ -79,14 +79,14 @@
       "defaultTier": "fast-high",
       "intents": ["code_implementation", "bug_investigation"],
       "specialists": [
-        { "id": "unit-test-engineer", "title": "Unit Test Engineer", "keywords": ["unit test", "node:test", "assert", "test"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/qa-ops/unit-test-engineer.md" },
-        { "id": "integration-api-tester", "title": "Integration & HTTP Tester", "keywords": ["integration", "http", "endpoint", "mock"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/qa-ops/integration-api-tester.md" },
-        { "id": "regression-guard-builder", "title": "Regression Guard Builder", "keywords": ["regression", "bug", "repro", "บัค", "กันซ้ำ"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/qa-ops/regression-guard-builder.md" },
-        { "id": "eval-benchmark-runner", "title": "Eval Benchmark Runner", "keywords": ["eval", "benchmark", "score", "matrix", "routing"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/qa-ops/eval-benchmark-runner.md" },
-        { "id": "cli-doctor-auditor", "title": "CLI & Workspace Doctor Auditor", "keywords": ["doctor", "status", "bytes", "agents.md", "backup"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/qa-ops/cli-doctor-auditor.md" },
-        { "id": "gatekeeper-complexity-auditor", "title": "Complexity & Clean-Code Auditor", "keywords": ["complexity", "span", "lint", "refactor", "clean code"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/qa-ops/gatekeeper-complexity-auditor.md" },
-        { "id": "ci-pipeline-maintainer", "title": "CI Pipeline Maintainer", "keywords": ["ci", "github actions", "workflow", "ubuntu", "windows"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/qa-ops/ci-pipeline-maintainer.md" },
-        { "id": "powershell-playbook-writer", "title": "Windows PowerShell Playbook Writer", "keywords": ["powershell", "windows", "command", "run"], "status": "planned-round-2", "targetPath": ".nongton-core/agents/specialists/qa-ops/powershell-playbook-writer.md" }
+        { "id": "unit-test-engineer", "title": "Unit Test Engineer", "keywords": ["unit test", "node:test", "assert", "test"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/unit-test-engineer.md" },
+        { "id": "integration-api-tester", "title": "Integration & HTTP Tester", "keywords": ["integration", "http", "endpoint", "mock"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/integration-api-tester.md" },
+        { "id": "regression-guard-builder", "title": "Regression Guard Builder", "keywords": ["regression", "bug", "repro", "บัค", "กันซ้ำ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/regression-guard-builder.md" },
+        { "id": "eval-benchmark-runner", "title": "Eval Benchmark Runner", "keywords": ["eval", "benchmark", "score", "matrix", "routing"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/eval-benchmark-runner.md" },
+        { "id": "cli-doctor-auditor", "title": "CLI & Workspace Doctor Auditor", "keywords": ["doctor", "status", "bytes", "agents.md", "backup"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/cli-doctor-auditor.md" },
+        { "id": "gatekeeper-complexity-auditor", "title": "Complexity & Clean-Code Auditor", "keywords": ["complexity", "span", "lint", "refactor", "clean code"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/gatekeeper-complexity-auditor.md" },
+        { "id": "ci-pipeline-maintainer", "title": "CI Pipeline Maintainer", "keywords": ["ci", "github actions", "workflow", "ubuntu", "windows"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/ci-pipeline-maintainer.md" },
+        { "id": "powershell-playbook-writer", "title": "Windows PowerShell Playbook Writer", "keywords": ["powershell", "windows", "command", "run"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/powershell-playbook-writer.md" }
       ]
     },
     {

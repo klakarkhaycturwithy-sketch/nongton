@@ -1,5 +1,14 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-07] Hierarchical Multi-Agent v4.0 รอบที่ 2 (`B-20` — 32 Deep-Rubric Leaf Specialists แรก: `web`, `backend`, `security`, `qa-ops`)
+- สำรองไฟล์ที่แก้ไขก่อนลงมือไว้ที่ `.storage/.backups/20261207-0212/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
+- **สร้าง 32 Deep-Rubric Leaf Specialists ใน `.nongton-core/agents/specialists/` (Model-Agnostic 100%):**
+  - `web/` (8 ตัว): `ia-sitemap-designer`, `design-tokens-architect`, `responsive-layout-builder`, `wcag-a11y-auditor`, `cwv-perf-optimizer`, `bilingual-ui-copywriter`, `form-validation-engineer`, `frontend-state-integrator`
+  - `backend/` (8 ตัว): `api-contract-architect`, `database-schema-designer`, `env-runtime-manager`, `webhook-async-engineer`, `external-api-adapter`, `cli-tooling-engineer`, `cache-concurrency-guard`, `static-asset-server`
+  - `security/` (8 ตัว): `secrets-leak-scanner`, `auth-token-verifier`, `webhook-hmac-auditor`, `rate-limit-dos-guard`, `owasp-input-sanitizer`, `safe-error-redactor`, `license-copyright-auditor`, `external-action-gatekeeper`
+  - `qa-ops/` (8 ตัว): `unit-test-engineer`, `integration-api-tester`, `regression-guard-builder`, `eval-benchmark-runner`, `cli-doctor-auditor`, `gatekeeper-complexity-auditor`, `ci-pipeline-maintainer`, `powershell-playbook-writer`
+- **Registry, Recursive E-10 & CLI Doctor:** เปลี่ยนสถานะทั้ง 32 รายการเป็น `"active"` ใน `.nongton-core/agent-registry.json`, อัปเดต `listMarkdownFiles()` ใน `.nongton-core/lib/routing-eval.js` ให้สแกนโฟลเดอร์ย่อยแบบ recursive สำหรับ `E-10`, อัปเดต `.nongton-core/bin/cli.js` ให้ `doctor` ตรวจยืนยันไฟล์จริงของทุก active specialist และแสดงจำนวน active, พร้อมเพิ่มเคสทดสอบใน `tests/hierarchical-agents.test.js`
+
 ## [2026-12-07] Hierarchical Multi-Agent v4.0 รอบที่ 1 (`B-19` — 8 Domain Supervisors + Registry + Two-Stage Router, `Q1:A, Q2:A, Q3:A`)
 - สำรองไฟล์ทั้ง 14 รายการก่อนแก้ไขไว้ที่ `.storage/.backups/20261207-0112/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
 - **8 Deep-Rubric Domain Supervisors (`.nongton-core/agents/supervisors/`):** สร้างครบ 8 กลุ่ม (`web-lead`, `backend-lead`, `research-lead`, `security-lead`, `academic-lead`, `product-lead`, `qa-ops-lead`, `game-hub-lead`) พร้อม Group Checklist, Anti-Patterns, และ 8 Specialist Slots ต่อกลุ่ม
