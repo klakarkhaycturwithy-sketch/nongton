@@ -29,15 +29,20 @@ export function parseEnvFile(rawText) {
   return parsedMap;
 }
 
-export function loadWorkspaceEnv(workspaceRoot, processEnv = process.env) {
-  const envFilePath = path.join(workspaceRoot, ".env");
-  let fileVars = {};
-  if (fs.existsSync(envFilePath)) {
-    const fileContent = fs.readFileSync(envFilePath, "utf8");
-    fileVars = parseEnvFile(fileContent);
+function readEnvFileIfExists(envFilePath) {
+  if (!fs.existsSync(envFilePath)) {
+    return {};
   }
+  const fileContent = fs.readFileSync(envFilePath, "utf8");
+  return parseEnvFile(fileContent);
+}
 
-  const mergedVars = { ...fileVars, ...processEnv };
+export function loadWorkspaceEnv(workspaceRoot, processEnv = process.env) {
+  const rootEnvVars = readEnvFileIfExists(path.join(workspaceRoot, ".env"));
+  const projectEnvVars = readEnvFileIfExists(
+    path.join(workspaceRoot, "projects", "nongton-hub-app", ".env")
+  );
+  const mergedVars = { ...rootEnvVars, ...projectEnvVars, ...processEnv };
   const rawProvider = String(mergedVars.AI_PROVIDER || "gemini").trim().toLowerCase();
   const activeProvider = Object.hasOwn(DEFAULT_MODEL_BY_PROVIDER, rawProvider)
     ? rawProvider

@@ -1,0 +1,205 @@
+{
+  "schemaVersion": "3.0.0",
+  "policy": "model-agnostic-capability-routing",
+  "description": "Vendor-neutral routing matrix for nongton Multi-Agent AI Core. Maps user intents to reasoning tiers, verification depth, orchestration modes, sub-agent profiles, domain packs, and reference guides.",
+  "reasoningTiers": {
+    "fast-high": {
+      "label": "Fast Reasoning Tier (High)",
+      "useWhen": "Quick lookups, clear single-file edits, standard QA execution, and focused summaries"
+    },
+    "deep-high": {
+      "label": "Deep Reasoning Tier (High)",
+      "useWhen": "System architecture, multi-file engineering, strict fact verification, adversarial critique, and complex debugging"
+    }
+  },
+  "maxCriticLoops": 2,
+  "handoffSchema": ".nongton-core/agents/handoff-schema.md",
+  "episodicMemory": ".nongton-core/context/LESSONS_LEARNED.md",
+  "workflows": {
+    "deepResearchVerify": ".nongton-core/workflows/deep-research-verify.md",
+    "featureBuildCriticQa": ".nongton-core/workflows/feature-build-critic-qa.md",
+    "debugRootCause": ".nongton-core/workflows/debug-root-cause.md"
+  },
+  "routes": [
+    {
+      "intent": "quick_question",
+      "description": "General explanation, concept clarification, or simple read-only consultation",
+      "reasoningTier": "fast-high",
+      "verificationDepth": "light",
+      "orchestrationMode": "single",
+      "agents": [
+        ".nongton-core/agents/researcher.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/research-and-analysis.md"
+      ],
+      "references": [
+        ".agents/skills/nongton/references/code-coach-unblock.md",
+        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+      ]
+    },
+    {
+      "intent": "deep_research",
+      "description": "Fact-checked investigation, comparative analysis, or high-stakes evidence synthesis",
+      "reasoningTier": "deep-high",
+      "verificationDepth": "strict",
+      "orchestrationMode": "parallel-critic",
+      "agents": [
+        ".nongton-core/agents/researcher.md",
+        ".nongton-core/agents/critic-redteam.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/research-and-analysis.md"
+      ],
+      "references": [
+        ".agents/skills/nongton/references/research-verification.md",
+        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+      ],
+      "workflow": ".nongton-core/workflows/deep-research-verify.md"
+    },
+    {
+      "intent": "web_architecture",
+      "description": "Web application design, UI/UX system tokens, sitemap, and frontend/backend architecture",
+      "reasoningTier": "deep-high",
+      "verificationDepth": "normal",
+      "orchestrationMode": "parallel-critic",
+      "agents": [
+        ".nongton-core/agents/architect.md",
+        ".nongton-core/agents/builder.md",
+        ".nongton-core/agents/critic-redteam.md",
+        ".nongton-core/agents/qa-verifier.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/web-design-development.md",
+        ".nongton-core/domains/design-and-ux.md",
+        ".nongton-core/domains/web-and-software.md"
+      ],
+      "references": [
+        ".agents/skills/nongton/references/web-studio.md",
+        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+      ],
+      "workflow": ".nongton-core/workflows/feature-build-critic-qa.md"
+    },
+    {
+      "intent": "code_implementation",
+      "description": "Feature development, refactoring, CLI tooling, and automated test engineering",
+      "reasoningTier": "fast-high",
+      "verificationDepth": "normal",
+      "orchestrationMode": "parallel-critic",
+      "agents": [
+        ".nongton-core/agents/architect.md",
+        ".nongton-core/agents/builder.md",
+        ".nongton-core/agents/critic-redteam.md",
+        ".nongton-core/agents/qa-verifier.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/web-and-software.md"
+      ],
+      "references": [
+        ".agents/skills/nongton/references/multi-agent-orchestrator.md",
+        ".agents/skills/nongton/references/session-manager.md"
+      ],
+      "workflow": ".nongton-core/workflows/feature-build-critic-qa.md"
+    },
+    {
+      "intent": "bug_investigation",
+      "description": "Root-cause debugging, test failure analysis, and regression recovery",
+      "reasoningTier": "deep-high",
+      "verificationDepth": "strict",
+      "orchestrationMode": "parallel-critic",
+      "agents": [
+        ".nongton-core/agents/researcher.md",
+        ".nongton-core/agents/builder.md",
+        ".nongton-core/agents/critic-redteam.md",
+        ".nongton-core/agents/qa-verifier.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/web-and-software.md"
+      ],
+      "references": [
+        ".agents/skills/nongton/references/multi-agent-orchestrator.md",
+        ".agents/skills/nongton/references/code-coach-unblock.md"
+      ],
+      "workflow": ".nongton-core/workflows/debug-root-cause.md"
+    },
+    {
+      "intent": "security_audit",
+      "description": "Security review, secret hygiene check, deployment readiness, and license compliance",
+      "reasoningTier": "deep-high",
+      "verificationDepth": "strict",
+      "orchestrationMode": "parallel-critic",
+      "agents": [
+        ".nongton-core/agents/researcher.md",
+        ".nongton-core/agents/critic-redteam.md",
+        ".nongton-core/agents/qa-verifier.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/web-and-software.md",
+        ".nongton-core/domains/web-design-development.md"
+      ],
+      "references": [
+        ".agents/skills/nongton/references/deploy-security.md",
+        ".agents/skills/nongton/references/research-verification.md",
+        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+      ],
+      "workflow": ".nongton-core/workflows/deep-research-verify.md"
+    },
+    {
+      "intent": "academic_writing",
+      "description": "Academic reports, structured essays, literature reviews, and citation audits",
+      "reasoningTier": "deep-high",
+      "verificationDepth": "strict",
+      "orchestrationMode": "parallel-critic",
+      "agents": [
+        ".nongton-core/agents/researcher.md",
+        ".nongton-core/agents/critic-redteam.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/academic-and-writing.md",
+        ".nongton-core/domains/research-and-analysis.md"
+      ],
+      "references": [
+        ".agents/skills/nongton/references/research-verification.md",
+        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+      ],
+      "workflow": ".nongton-core/workflows/deep-research-verify.md"
+    },
+    {
+      "intent": "planning_roadmap",
+      "description": "Task decomposition, milestone planning, backlog grooming, and risk management",
+      "reasoningTier": "deep-high",
+      "verificationDepth": "normal",
+      "orchestrationMode": "single",
+      "agents": [
+        ".nongton-core/agents/architect.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/planning-and-management.md"
+      ],
+      "references": [
+        ".agents/skills/nongton/references/session-manager.md",
+        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+      ]
+    },
+    {
+      "intent": "game_dev_hub",
+      "description": "Game design docs, engine tool workflows, and scripting assistance",
+      "reasoningTier": "fast-high",
+      "verificationDepth": "normal",
+      "orchestrationMode": "parallel-critic",
+      "agents": [
+        ".nongton-core/agents/architect.md",
+        ".nongton-core/agents/builder.md",
+        ".nongton-core/agents/qa-verifier.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/game-design-and-dev.md"
+      ],
+      "references": [
+        ".agents/skills/nongton/references/game-dev-hub.md",
+        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+      ],
+      "workflow": ".nongton-core/workflows/feature-build-critic-qa.md"
+    }
+  ]
+}

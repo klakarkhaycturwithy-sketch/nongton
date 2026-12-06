@@ -55,7 +55,8 @@ test("init without --force preserves customized memory files", (testContext) => 
     "DECISIONS.md",
     "BACKLOG.md",
     "CHANGELOG.md",
-    "SOURCES.md"
+    "SOURCES.md",
+    "LESSONS_LEARNED.md"
   ];
   const sentinelLine = "\n<!-- custom-user-note -->\n";
   for (const docName of memoryDocs) {
@@ -81,9 +82,13 @@ test("update backs up all overwritable files including .vscode/settings.json and
     "AGENTS.md",
     ".gitignore",
     path.join(".vscode", "settings.json"),
+    path.join(".nongton-core", "routing-matrix.json"),
     path.join(".nongton-core", "skills-lock.json"),
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
     path.join(".nongton-core", "domains", "web-design-development.md"),
+    path.join(".nongton-core", "agents", "handoff-schema.md"),
+    path.join(".nongton-core", "workflows", "deep-research-verify.md"),
+    path.join(".nongton-core", "evals", "benchmarks.json"),
     path.join(".agents", "skills", "nongton", "SKILL.md")
   ];
 
@@ -115,6 +120,8 @@ test("doctor passes on a freshly initialized workspace and reports AGENTS.md byt
   assert.equal(doctorProcess.status, 0);
   assert.match(doctorProcess.stdout, /Workspace readiness:/);
   assert.match(doctorProcess.stdout, /AGENTS\.md is \d+ \/ 24000 bytes/);
+  assert.match(doctorProcess.stdout, /Routing matrix valid \(\d+ model-agnostic routes\)/);
+  assert.match(doctorProcess.stdout, /Eval benchmarks valid \(12 cases\)/);
   assert.match(doctorProcess.stdout, /No legacy storage paths found in PROJECT_MEMORY\.md/);
 });
 

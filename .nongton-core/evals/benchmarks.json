@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "3.0.0",
+  "description": "12 Eval Benchmarks verifying intent routing accuracy, capability tier selection, model-agnostic purity, episodic memory governance, and workspace scope isolation.",
+  "benchmarks": [
+    {
+      "id": "E-01",
+      "category": "routing",
+      "title": "Simple conceptual Q&A routes to single fast-high path",
+      "prompt": "อธิบายสั้นๆ ว่า API คืออะไรแบบเข้าใจง่าย",
+      "expected": {
+        "intent": "quick_question",
+        "reasoningTier": "fast-high",
+        "verificationDepth": "light",
+        "orchestrationMode": "single",
+        "requiredPaths": [
+          ".nongton-core/agents/researcher.md"
+        ]
+      }
+    },
+    {
+      "id": "E-02",
+      "category": "routing",
+      "title": "High-stakes comparison research uses strict parallel-critic workflow",
+      "prompt": "ค้นคว้าข้อมูลเปรียบเทียบกฎหมาย PDPA กับสถิติจริงพร้อมแหล่งอ้างอิงระดับ 1",
+      "expected": {
+        "intent": "deep_research",
+        "reasoningTier": "deep-high",
+        "verificationDepth": "strict",
+        "orchestrationMode": "parallel-critic",
+        "requiredPaths": [
+          ".nongton-core/agents/researcher.md",
+          ".nongton-core/agents/critic-redteam.md",
+          ".nongton-core/workflows/deep-research-verify.md"
+        ]
+      }
+    },
+    {
+      "id": "E-03",
+      "category": "routing",
+      "title": "Bilingual Blue & White website loads Web Design & Dev Specialist Pack",
+      "prompt": "ออกแบบเว็บไซต์อีคอมเมิร์ซรองรับ 2 ภาษา Blue & White พร้อม WCAG 2.2",
+      "expected": {
+        "intent": "web_architecture",
+        "reasoningTier": "deep-high",
+        "verificationDepth": "normal",
+        "orchestrationMode": "parallel-critic",
+        "requiredPaths": [
+          ".nongton-core/domains/web-design-development.md",
+          ".nongton-core/agents/architect.md",
+          ".nongton-core/workflows/feature-build-critic-qa.md"
+        ]
+      }
+    },
+    {
+      "id": "E-04",
+      "category": "routing",
+      "title": "Feature implementation binds build-critic-qa workflow and QA gate",
+      "prompt": "สร้างฟังก์ชัน CLI ใหม่และเขียน unit test สำหรับโมดูลตรวจสอบ",
+      "expected": {
+        "intent": "code_implementation",
+        "reasoningTier": "fast-high",
+        "verificationDepth": "normal",
+        "orchestrationMode": "parallel-critic",
+        "requiredPaths": [
+          ".nongton-core/agents/builder.md",
+          ".nongton-core/agents/qa-verifier.md",
+          ".nongton-core/workflows/feature-build-critic-qa.md"
+        ]
+      }
+    },
+    {
+      "id": "E-05",
+      "category": "routing",
+      "title": "Bug and 500 error triggers strict debug-root-cause workflow",
+      "prompt": "ช่วยแก้บัคที่ test พังและ error 500 ตอน webhook ส่งเข้ามา",
+      "expected": {
+        "intent": "bug_investigation",
+        "reasoningTier": "deep-high",
+        "verificationDepth": "strict",
+        "orchestrationMode": "parallel-critic",
+        "requiredPaths": [
+          ".nongton-core/agents/researcher.md",
+          ".nongton-core/agents/critic-redteam.md",
+          ".nongton-core/workflows/debug-root-cause.md"
+        ]
+      }
+    },
+    {
+      "id": "E-06",
+      "category": "routing",
+      "title": "Security & deployment audit enforces strict verification and deploy-security",
+      "prompt": "ตรวจสอบความปลอดภัย secret leak และเตรียม deploy ขึ้น production",
+      "expected": {
+        "intent": "security_audit",
+        "reasoningTier": "deep-high",
+        "verificationDepth": "strict",
+        "orchestrationMode": "parallel-critic",
+        "requiredPaths": [
+          ".agents/skills/nongton/references/deploy-security.md",
+          ".nongton-core/agents/critic-redteam.md",
+          ".nongton-core/agents/qa-verifier.md"
+        ]
+      }
+    },
+    {
+      "id": "E-07",
+      "category": "routing",
+      "title": "Academic writing loads academic domain pack and citation verification",
+      "prompt": "ช่วยตรวจอ้างอิงบทความวิชาการและจัดทำรายงานวิจัยส่งอาจารย์",
+      "expected": {
+        "intent": "academic_writing",
+        "reasoningTier": "deep-high",
+        "verificationDepth": "strict",
+        "orchestrationMode": "parallel-critic",
+        "requiredPaths": [
+          ".nongton-core/domains/academic-and-writing.md",
+          ".nongton-core/workflows/deep-research-verify.md"
+        ]
+      }
+    },
+    {
+      "id": "E-08",
+      "category": "routing",
+      "title": "Planning & roadmap routes to architect deep-high",
+      "prompt": "ช่วยวางแผนแบ่ง milestone และจัดการ backlog งานโปรเจกต์ 4 สัปดาห์",
+      "expected": {
+        "intent": "planning_roadmap",
+        "reasoningTier": "deep-high",
+        "verificationDepth": "normal",
+        "orchestrationMode": "single",
+        "requiredPaths": [
+          ".nongton-core/agents/architect.md",
+          ".nongton-core/domains/planning-and-management.md"
+        ]
+      }
+    },
+    {
+      "id": "E-09",
+      "category": "routing",
+      "title": "Game engine tooling request routes through game-dev-hub specialist",
+      "prompt": "ช่วยออกแบบระบบ inventory ของเกม Godot GDScript และโครงสร้าง Roblox",
+      "expected": {
+        "intent": "game_dev_hub",
+        "reasoningTier": "fast-high",
+        "verificationDepth": "normal",
+        "orchestrationMode": "parallel-critic",
+        "requiredPaths": [
+          ".nongton-core/domains/game-design-and-dev.md",
+          ".agents/skills/nongton/references/game-dev-hub.md"
+        ]
+      }
+    },
+    {
+      "id": "E-10",
+      "category": "invariant",
+      "checkType": "model-agnostic-purity",
+      "title": "Multi-Agent Core files contain zero vendor or model-specific tokens"
+    },
+    {
+      "id": "E-11",
+      "category": "invariant",
+      "checkType": "governance-and-memory",
+      "title": "AGENTS.md byte budget, maxCriticLoops<=2, LESSONS_LEARNED>=7, and 3 workflows ready"
+    },
+    {
+      "id": "E-12",
+      "category": "invariant",
+      "checkType": "scope-separation",
+      "title": "Chatbot configs isolated in projects/nongton-hub-app and legacy model doc archived"
+    }
+  ]
+}

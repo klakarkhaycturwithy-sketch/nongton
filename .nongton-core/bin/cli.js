@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { runEvalSuite } = require("../lib/routing-eval");
 
 const PACKAGE_ROOT = path.resolve(__dirname, "..", "..");
 const PACKAGE_META = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -46,7 +47,8 @@ function buildRootMemoryTemplates(isoDateStr) {
     "DECISIONS.md": `# DECISIONS LOG (บันทึกการตัดสินใจ — Personal Assistant v2.0)\n\n| วันที่ | เรื่อง | ตัวเลือก | ที่เลือก | เหตุผล |\n|---|---|---|---|---|\n| ${isoDateStr} | บทบาทหลักของโปรเจกต์ | เอเจนต์สร้างเกมเฉพาะทาง vs ผู้ช่วยส่วนตัวหลายโดเมน | **Personal Assistant AI Agent & Multi-Domain Central Hub (v2.0)** | เป็นผู้ช่วยส่วนตัวระดับผู้เชี่ยวชาญหลายสาขา พร้อมทีมค้นคว้าและตรวจสอบข้อมูล และเป็นศูนย์กลางรวมเครื่องมือช่วยออกแบบ/พัฒนาเกมและงานทุกด้าน |\n| ${isoDateStr} | คำสั่งเรียกใช้งาน | แยกหลายคำสั่ง vs คำสั่งเดียว | **คำสั่งเดียว \`/nongton\` และ \`npx nongton\`** | สั่งงานทุกโดเมนผ่านคำสั่งเดียวโดยไม่ต้องจำคำสั่งแยก |\n`,
     "BACKLOG.md": `# BACKLOG (ไอเดียและงานค้าง — Personal Assistant v2.0)\n\n| รหัส | รายการ | สถานะ (เสนอ/อนุมัติ/ปฏิเสธ/เสร็จ) | หมายเหตุ |\n|---|---|---|---|\n| B-01 | อัปเกรดระบบเป็น Personal Assistant AI Agent v2.0 ตาม \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` | เสร็จ | มีครบทั้ง 8 บทบาท, Claim Ledger, \`SOURCES.md\`, และ \`.nongton-core/domains/\` 7 สาขา (รวม Web Design & Dev Specialist Pack) |\n| B-02 | ย้ายไฟล์เฉพาะของโปรเจกต์เกมเดิมไปเก็บใน \`.storage/_archive/\` | เสร็จ | ไม่ลบไฟล์ และติดป้ายเลิกใช้ที่บรรทัดแรกเรียบร้อย |\n`,
     "CHANGELOG.md": `# CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)\n\n## [${isoDateStr}] อัปเกรดสู่ Personal Assistant AI Agent v2.0\n- ติดตั้ง \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` (v2.0) เป็นความจริงหลักของโปรเจกต์\n- อัปเดตทีมภายในเป็น 8 บทบาท พร้อมระบบตรวจสอบ \`Claim Ledger\` (\`Fact-Checker\`, \`Numbers Auditor\`, \`Citation Auditor\`, \`Red-Team\`)\n- สร้างโฟลเดอร์ \`.nongton-core/domains/\` พร้อม Domain Pack 7 สาขา (นำโดย Web Design & Development Specialist Pack และศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม)\n- สร้างไฟล์ \`SOURCES.md\` และย้ายเอกสารเกมเก่าไปเก็บใน \`.storage/_archive/\`\n`,
-    "SOURCES.md": `# SOURCES REGISTRY (ทะเบียนแหล่งข้อมูลที่เชื่อถือได้ — Brief v2.0 ข้อ 5.3 & ข้อ 9)\n\n| ชื่อแหล่งข้อมูล / เอกสาร | โดเมน | ระดับความน่าเชื่อถือ (ระดับ 1–4) | วันที่ตรวจล่าสุด | หมายเหตุ |\n|---|---|---|---|---|\n| MDN Web Docs (developer.mozilla.org) | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐาน HTML/CSS/JS |\n| Python & Node.js Official Docs | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐานภาษาและรันไทม์ |\n| Roblox Creator Docs & Godot Docs | ศูนย์กลางเครื่องมือเกม | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารอ้างอิงเมื่อช่วยออกแบบ/เขียนโค้ดเกม |\n`
+    "SOURCES.md": `# SOURCES REGISTRY (ทะเบียนแหล่งข้อมูลที่เชื่อถือได้ — Brief v2.0 ข้อ 5.3 & ข้อ 9)\n\n| ชื่อแหล่งข้อมูล / เอกสาร | โดเมน | ระดับความน่าเชื่อถือ (ระดับ 1–4) | วันที่ตรวจล่าสุด | หมายเหตุ |\n|---|---|---|---|---|\n| MDN Web Docs (developer.mozilla.org) | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐาน HTML/CSS/JS |\n| Python & Node.js Official Docs | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐานภาษาและรันไทม์ |\n| Roblox Creator Docs & Godot Docs | ศูนย์กลางเครื่องมือเกม | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารอ้างอิงเมื่อช่วยออกแบบ/เขียนโค้ดเกม |\n`,
+    "LESSONS_LEARNED.md": `# LESSONS LEARNED (ความจำเชิงบทเรียน — Multi-Agent Core v3.0)\n\n> บันทึกความผิดพลาดที่เคยเกิดขึ้นจริงและวิธีป้องกันถาวร เพื่อให้ทีม Multi-Agent อ่านก่อนเริ่มงานทุกครั้ง\n\n## แม่แบบเพิ่มบทเรียนใหม่\n- **วันที่:** ${isoDateStr}\n- **อาการที่เคยเกิด:** <ระบุปัญหาจริง>\n- **วิธีป้องกันถาวร:** <ระบุกฎหรือขั้นตอนป้องกัน>\n`
   };
 }
 
@@ -107,6 +109,7 @@ function backupExistingRules(targetDir) {
     "AGENTS.md",
     ".gitignore",
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
+    path.join(".nongton-core", "routing-matrix.json"),
     path.join(".nongton-core", "skills-lock.json"),
     path.join(".vscode", "settings.json")
   ];
@@ -119,7 +122,15 @@ function backupExistingRules(targetDir) {
       hasBackedUpAny = true;
     }
   }
-  for (const dirName of [".agents", path.join(".nongton-core", "domains")]) {
+  const backupDirs = [
+    ".agents",
+    path.join(".nongton-core", "domains"),
+    path.join(".nongton-core", "agents"),
+    path.join(".nongton-core", "workflows"),
+    path.join(".nongton-core", "evals"),
+    path.join(".nongton-core", "lib")
+  ];
+  for (const dirName of backupDirs) {
     const fullDir = path.join(targetDir, dirName);
     if (fs.existsSync(fullDir)) {
       copyDirectoryRecursive(fullDir, path.join(backupFolder, dirName), true);
@@ -152,6 +163,7 @@ function runInitCommand(targetDir, allowOverwrite) {
     "AGENTS.md",
     ".gitignore",
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
+    path.join(".nongton-core", "routing-matrix.json"),
     path.join(".nongton-core", "skills-lock.json"),
     path.join(".vscode", "settings.json")
   ];
@@ -163,10 +175,20 @@ function runInitCommand(targetDir, allowOverwrite) {
   }
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".agents"), path.join(targetDir, ".agents"), allowOverwrite);
-  console.log(`  - .agents/                           : installed (rules + unified /nongton skill & 7 references)`);
+  console.log(`  - .agents/                           : installed (rules + unified /nongton skill & orchestrator references)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "domains"), path.join(targetDir, ".nongton-core", "domains"), allowOverwrite);
   console.log(`  - .nongton-core/domains/             : installed (7 multi-domain expert packs incl. Web Design & Dev Specialist)`);
+
+  copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "agents"), path.join(targetDir, ".nongton-core", "agents"), allowOverwrite);
+  console.log(`  - .nongton-core/agents/              : installed (5 model-agnostic sub-agent profiles + handoff schema)`);
+
+  copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "workflows"), path.join(targetDir, ".nongton-core", "workflows"), allowOverwrite);
+  console.log(`  - .nongton-core/workflows/           : installed (3 reusable multi-agent workflows)`);
+
+  copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "evals"), path.join(targetDir, ".nongton-core", "evals"), allowOverwrite);
+  copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "lib"), path.join(targetDir, ".nongton-core", "lib"), allowOverwrite);
+  console.log(`  - .nongton-core/evals/ & lib/        : installed (12 eval benchmarks & routing evaluator)`);
 
   for (const dirName of [
     "projects",
@@ -196,6 +218,10 @@ function buildStatusChecks(targetDir) {
   const coreDir = path.join(targetDir, ".nongton-core");
   const ctxDir = path.join(coreDir, "context");
   const domDir = path.join(coreDir, "domains");
+  const agentsDir = path.join(coreDir, "agents");
+  const workflowsDir = path.join(coreDir, "workflows");
+  const evalsDir = path.join(coreDir, "evals");
+  const libDir = path.join(coreDir, "lib");
   const storageDir = path.join(targetDir, ".storage");
   return [
     ["AGENTS.md (Root Entrypoint)", path.join(targetDir, "AGENTS.md")],
@@ -205,6 +231,8 @@ function buildStatusChecks(targetDir) {
     ["Memory: .nongton-core/context/BACKLOG.md", path.join(ctxDir, "BACKLOG.md")],
     ["Memory: .nongton-core/context/CHANGELOG.md", path.join(ctxDir, "CHANGELOG.md")],
     ["Memory: .nongton-core/context/SOURCES.md", path.join(ctxDir, "SOURCES.md")],
+    ["Memory: .nongton-core/context/LESSONS_LEARNED.md", path.join(ctxDir, "LESSONS_LEARNED.md")],
+    ["Core Matrix: .nongton-core/routing-matrix.json", path.join(coreDir, "routing-matrix.json")],
     ["Core Lock: .nongton-core/skills-lock.json", path.join(coreDir, "skills-lock.json")],
     ["IDE Config: .vscode/settings.json", path.join(targetDir, ".vscode", "settings.json")],
     ["Rule: project-standards", path.join(targetDir, ".agents", "rules", "project-standards.md")],
@@ -216,6 +244,19 @@ function buildStatusChecks(targetDir) {
     ["Ref: deploy-security", path.join(refDir, "deploy-security.md")],
     ["Ref: session-manager", path.join(refDir, "session-manager.md")],
     ["Ref: game-dev-hub", path.join(refDir, "game-dev-hub.md")],
+    ["Ref: multi-agent-orchestrator (Model-Agnostic)", path.join(refDir, "multi-agent-orchestrator.md")],
+    ["Agent: .nongton-core/agents/handoff-schema", path.join(agentsDir, "handoff-schema.md")],
+    ["Agent: .nongton-core/agents/researcher", path.join(agentsDir, "researcher.md")],
+    ["Agent: .nongton-core/agents/architect", path.join(agentsDir, "architect.md")],
+    ["Agent: .nongton-core/agents/builder", path.join(agentsDir, "builder.md")],
+    ["Agent: .nongton-core/agents/critic-redteam", path.join(agentsDir, "critic-redteam.md")],
+    ["Agent: .nongton-core/agents/qa-verifier", path.join(agentsDir, "qa-verifier.md")],
+    ["Workflow: .nongton-core/workflows/README", path.join(workflowsDir, "README.md")],
+    ["Workflow: .nongton-core/workflows/deep-research-verify", path.join(workflowsDir, "deep-research-verify.md")],
+    ["Workflow: .nongton-core/workflows/feature-build-critic-qa", path.join(workflowsDir, "feature-build-critic-qa.md")],
+    ["Workflow: .nongton-core/workflows/debug-root-cause", path.join(workflowsDir, "debug-root-cause.md")],
+    ["Eval: .nongton-core/evals/benchmarks.json", path.join(evalsDir, "benchmarks.json")],
+    ["Lib: .nongton-core/lib/routing-eval.js", path.join(libDir, "routing-eval.js")],
     ["Domain: .nongton-core/domains/web-design-development (Specialist)", path.join(domDir, "web-design-development.md")],
     ["Domain: .nongton-core/domains/research-and-analysis", path.join(domDir, "research-and-analysis.md")],
     ["Domain: .nongton-core/domains/web-and-software", path.join(domDir, "web-and-software.md")],
@@ -307,10 +348,58 @@ function evaluateWorkspaceReadiness(targetDir) {
   };
 }
 
+function evaluateRoutingMatrix(targetDir) {
+  const matrixPath = path.join(targetDir, ".nongton-core", "routing-matrix.json");
+  if (!fs.existsSync(matrixPath)) {
+    return { status: "FAIL", message: "routing-matrix.json missing" };
+  }
+  try {
+    const matrixDoc = JSON.parse(fs.readFileSync(matrixPath, "utf8"));
+    const routesList = Array.isArray(matrixDoc.routes) ? matrixDoc.routes : [];
+    if (routesList.length === 0) {
+      return { status: "FAIL", message: "routing-matrix.json has no routes defined" };
+    }
+    return {
+      status: "PASS",
+      message: `Routing matrix valid (${routesList.length} model-agnostic routes)`
+    };
+  } catch (parseError) {
+    return {
+      status: "FAIL",
+      message: `routing-matrix.json invalid JSON: ${parseError.message}`
+    };
+  }
+}
+
+function evaluateEvalBenchmarks(targetDir) {
+  const benchmarksPath = path.join(targetDir, ".nongton-core", "evals", "benchmarks.json");
+  if (!fs.existsSync(benchmarksPath)) {
+    return { status: "FAIL", message: "evals/benchmarks.json missing" };
+  }
+  try {
+    const benchmarkDoc = JSON.parse(fs.readFileSync(benchmarksPath, "utf8"));
+    const caseList = Array.isArray(benchmarkDoc.benchmarks) ? benchmarkDoc.benchmarks : [];
+    if (caseList.length < 12) {
+      return { status: "FAIL", message: `Expected >= 12 eval benchmarks, found ${caseList.length}` };
+    }
+    return {
+      status: "PASS",
+      message: `Eval benchmarks valid (${caseList.length} cases)`
+    };
+  } catch (parseError) {
+    return {
+      status: "FAIL",
+      message: `evals/benchmarks.json invalid JSON: ${parseError.message}`
+    };
+  }
+}
+
 function runDoctorCommand(targetDir) {
   const doctorChecks = [
     evaluateWorkspaceReadiness(targetDir),
     evaluateAgentsSize(targetDir),
+    evaluateRoutingMatrix(targetDir),
+    evaluateEvalBenchmarks(targetDir),
     evaluateStalePaths(targetDir)
   ];
   console.log(`\n[nongton v${PACKAGE_META.version}] Doctor Check: ${targetDir}\n`);
@@ -322,6 +411,19 @@ function runDoctorCommand(targetDir) {
     process.exitCode = 1;
   }
   console.log("");
+}
+
+function runEvalCommand(targetDir) {
+  const evalSummary = runEvalSuite(targetDir);
+  console.log(`\n[nongton v${PACKAGE_META.version}] Multi-Agent Eval Benchmarks: ${targetDir}\n`);
+  for (const outcome of evalSummary.benchmarkOutcomes) {
+    const label = outcome.passed ? "PASS" : "FAIL";
+    console.log(`  [${label}] ${outcome.id}: ${outcome.reason}`);
+  }
+  console.log(`\nScore: ${evalSummary.passedCount}/${evalSummary.totalCount} (${evalSummary.passRatePercent}%)\n`);
+  if (evalSummary.failedCount > 0) {
+    process.exitCode = 1;
+  }
 }
 
 function runSmartSingleCommand(targetDir) {
@@ -345,6 +447,7 @@ Optional Subcommands:
   npx nongton update        Back up existing rules to .storage/.backups/ and update to latest v2.0 templates
   npx nongton status        Check installed nongton rules, domain packs, and memory files
   npx nongton doctor        Verify AGENTS.md byte budget, stale paths, and workspace health
+  npx nongton eval          Run 12 Multi-Agent routing and core invariant eval benchmarks
   npx nongton --version     Print version
 `);
 }
@@ -354,28 +457,26 @@ function main() {
   const commandName = cliArgs[0] || "auto";
   const hasForceFlag = cliArgs.includes("--force");
   const targetDir = process.cwd();
-
-  if (commandName === "--version" || commandName === "-v" || commandName === "version") {
-    console.log(PACKAGE_META.version);
+  const metaHandlers = {
+    "--version": () => console.log(PACKAGE_META.version),
+    "-v": () => console.log(PACKAGE_META.version),
+    version: () => console.log(PACKAGE_META.version),
+    "--help": printHelpBanner,
+    "-h": printHelpBanner,
+    help: printHelpBanner
+  };
+  if (Object.hasOwn(metaHandlers, commandName)) {
+    metaHandlers[commandName]();
     return;
   }
-  if (commandName === "--help" || commandName === "-h" || commandName === "help") {
-    printHelpBanner();
-    return;
-  }
-  if (commandName === "init") {
-    runInitCommand(targetDir, hasForceFlag);
-    return;
-  }
-  if (commandName === "status") {
-    runStatusCommand(targetDir);
-    return;
-  }
-  if (commandName === "doctor") {
-    runDoctorCommand(targetDir);
-    return;
-  }
-  runSmartSingleCommand(targetDir);
+  const commandRunners = {
+    init: (dir) => runInitCommand(dir, hasForceFlag),
+    status: runStatusCommand,
+    doctor: runDoctorCommand,
+    eval: runEvalCommand
+  };
+  const selectedRunner = commandRunners[commandName] || runSmartSingleCommand;
+  selectedRunner(targetDir);
 }
 
 main();

@@ -24,8 +24,13 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Run full CLI verification and unit tests
+      - name: Run full CLI verification, eval benchmarks, and unit tests
         run: npm test
+
+      - name: Run starter and hub app unit tests
+        run: |
+          npm --prefix projects/nongton-web-starter test
+          npm --prefix projects/nongton-hub-app test
 
       - name: Verify legacy bin/cli.js bridge
         run: node ./bin/cli.js status

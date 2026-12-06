@@ -25,12 +25,20 @@ description: >-
    - `references/web-studio.md` — มาตรฐานการสร้างเว็บไซต์และระบบ (Blue & White โทนขาว-น้ำเงิน 2 ภาษา TH/EN)
    - `references/code-coach-unblock.md` — มาตรฐานการสอนหลักคิด (`Teaching Mode`) และการแก้ทางตัน (`Unblock Mode`)
    - `references/deploy-security.md` — มาตรฐานความปลอดภัย ลิขสิทธิ์ และการนำงานขึ้น GitHub / Vercel
-   - `references/session-manager.md` — มาตรฐานการดูแลความจำใน `.nongton-core/context/` (`PROJECT_MEMORY.md`, `DECISIONS.md`, `BACKLOG.md`, `CHANGELOG.md`, `SOURCES.md`) และการสำรองไฟล์ลง `.storage/.backups/`
+   - `references/session-manager.md` — มาตรฐานการดูแลความจำใน `.nongton-core/context/` (`PROJECT_MEMORY.md`, `DECISIONS.md`, `BACKLOG.md`, `CHANGELOG.md`, `SOURCES.md`, `LESSONS_LEARNED.md`) และการสำรองไฟล์ลง `.storage/.backups/`
    - `references/game-dev-hub.md` — คู่มือศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม (Roblox Luau+Rojo, Godot GDScript, Web Games)
-   - `references/model-routing.md` — นโยบายเลือกโมเดลระดับ `High Only` เฉพาะ 2 ตัว (`Gemini 4 Neon` และ `Gemini 4 Hydrogen`) ตามลักษณะงาน
+   - `references/multi-agent-orchestrator.md` — คู่มือการทำงานแบบ Multi-Agent ที่เป็น Model-Agnostic (`fast-high` / `deep-high`), Adaptive Orchestration, และวงจร `Generator-Critic` สูงสุด 2 รอบ
    - `references/global-rules-guide.md` — คู่มือวิเคราะห์และจัดระเบียบกฎ Global ที่ขัดกันโดยไม่แตะไฟล์นอกโปรเจกต์
 
-2. **คลังความเชี่ยวชาญเชิงลึกรายโดเมน (`.nongton-core/domains/*.md` — พื้นที่เก็บข้อมูลไร้เพดาน):**
+2. **คลังโปรไฟล์ Sub-Agent, เวิร์กโฟลว์ และตารางเส้นทางอัตโนมัติ (`.nongton-core/agents/*.md`, `.nongton-core/workflows/*.md`, `.nongton-core/evals/`, `.nongton-core/routing-matrix.json` — Model-Agnostic Core v3.0):**
+   - `.nongton-core/routing-matrix.json` — ตารางจับคู่เจตนางานกับระดับความสามารถ (`fast-high`/`deep-high`), ระดับการตรวจ (`light`/`normal`/`strict`), โหมด orchestration, Sub-Agent, Workflow, และ Domain Pack
+   - `.nongton-core/agents/handoff-schema.md` — สัญญาส่งต่องานมาตรฐาน (`TASK BRIEF` / `HANDOFF REPORT`)
+   - `.nongton-core/agents/researcher.md`, `architect.md`, `builder.md`, `critic-redteam.md`, `qa-verifier.md` — โปรไฟล์ Sub-Agent เฉพาะทางทั้ง 5 บทบาท
+   - `.nongton-core/workflows/README.md`, `deep-research-verify.md`, `feature-build-critic-qa.md`, `debug-root-cause.md` — 3 เวิร์กโฟลว์ Multi-Agent มาตรฐานสำหรับใช้ซ้ำ
+   - `.nongton-core/evals/benchmarks.json` & `.nongton-core/lib/routing-eval.js` — ชุดทดสอบวัดผล routing และข้อบังคับแกนกลาง 12 ข้อ (`npx nongton eval`)
+   - `.nongton-core/context/LESSONS_LEARNED.md` — ความจำเชิงบทเรียน (Episodic Memory) ที่ต้องอ่านก่อนเริ่มงานเพื่อป้องกันความผิดพลาดซ้ำ
+
+3. **คลังความเชี่ยวชาญเชิงลึกรายโดเมน (`.nongton-core/domains/*.md` — พื้นที่เก็บข้อมูลไร้เพดาน):**
    - `.nongton-core/domains/web-design-development.md` — **Web Design & Development Specialist Pack (v1.0 — คู่มือหลักระดับ Senior Lead สำหรับออกแบบและพัฒนาเว็บไซต์/เว็บแอปขนาดใหญ่ 8 เฟส, Design Tokens, Quality Gates CWV/WCAG 2.2, Page Spec, Copy Gate, PR Checklist)** *(ต้องอ่านทุกครั้งเมื่อมีงานออกแบบหรือพัฒนาเว็บไซต์)*
    - `.nongton-core/domains/research-and-analysis.md` — โดเมนค้นคว้าและวิเคราะห์ข้อมูลเชิงลึก
    - `.nongton-core/domains/web-and-software.md` — โดเมนพัฒนาเว็บและซอฟต์แวร์ทั่วไป (เชื่อมโยงกับ `web-design-development.md`)

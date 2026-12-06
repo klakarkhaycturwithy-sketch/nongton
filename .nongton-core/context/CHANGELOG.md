@@ -1,5 +1,18 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-06] Multi-Agent AI Core v3.0 รอบที่ 2 (`B-14` — M3: 3 Workflows + 12 Eval Benchmarks)
+- สำรองไฟล์เดิมทั้ง 11 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2304/` โดยคง `AGENTS.md` (`23,919 bytes`) และ `.env` จริงไว้เดิม 100%
+- **3 Reusable Multi-Agent Workflows (`.nongton-core/workflows/`):** สร้าง `README.md`, `deep-research-verify.md`, `feature-build-critic-qa.md`, และ `debug-root-cause.md` พร้อมเชื่อมเส้นทางลงใน `.nongton-core/routing-matrix.json`
+- **12 Eval Benchmarks & Deterministic Evaluator:** สร้าง `.nongton-core/evals/benchmarks.json` (`E-01` ถึง `E-12`) และ `.nongton-core/lib/routing-eval.js` (จำแนกเจตนาคำสั่งทั้งไทยและอังกฤษ, ตรวจระดับความสามารถ `fast-high`/`deep-high`, ตรวจความสะอาดแบบ Model-Agnostic, ตรวจ `LESSONS_LEARNED.md` และขอบเขตโปรเจกต์)
+- **CLI, Tests & CI Integration:** เพิ่มคำสั่ง `npx nongton eval` และ `evaluateEvalBenchmarks` ใน `.nongton-core/bin/cli.js`, อัปเดต `.agents/skills/nongton/SKILL.md`, `package.json` (`npm run eval` & `npm test`), `.github/workflows/ci.yml` (รันครบ Root + Starter + Hub App), `tests/cli.test.js`, `tests/multi-agent-core.test.js`, และสร้าง `tests/eval-benchmarks.test.js`
+
+## [2026-12-06] แยกโปรเจกต์ Chatbot ออกจากแกนหลัก และสร้าง Multi-Agent AI Core v3.0 รอบที่ 1 (`B-13`, `Q1:B, Q2:B, Q3:A`)
+- สำรองไฟล์ต้นฉบับทั้ง 12 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2257/` โดยคง `AGENTS.md` (`23,919 bytes`) และ `.env` จริงของผู้ใช้ไว้เดิม 100%
+- **แยกขอบเขตโปรเจกต์ (`Q1=B`):** ย้าย `railway.json` และ `.env.example` จาก root เข้า `projects/nongton-hub-app/`, สร้าง `projects/nongton-hub-app/PROJECT_SCOPE.md`, และอัปเดต `projects/nongton-hub-app/server/env-loader.js` ให้อ่าน `projects/nongton-hub-app/.env` ก่อนแล้วค่อย fallback ไป root `.env`
+- **ถอดการผูกกับชื่อรุ่นโมเดล (`Q2=B`):** ย้าย `.agents/skills/nongton/references/model-routing.md` ไปเก็บที่ `.storage/_archive/model-routing-gemini-v2.1.md` พร้อมป้ายเลิกใช้ และแทนที่ด้วย `.agents/skills/nongton/references/multi-agent-orchestrator.md` แบบ Model-Agnostic (`fast-high` / `deep-high`)
+- **M1 — Sub-Agent Profiles & Handoff Schema:** สร้าง `.nongton-core/agents/` ครบ 6 ไฟล์ (`handoff-schema.md`, `researcher.md`, `architect.md`, `builder.md`, `critic-redteam.md`, `qa-verifier.md`)
+- **M2 — Episodic Memory & Routing Matrix:** สร้าง `.nongton-core/context/LESSONS_LEARNED.md` (บรรจุ 7 บทเรียนจริงของ workspace) และ `.nongton-core/routing-matrix.json` (9 เส้นทางแบบไม่ผูกชื่อโมเดล), อัปเดต `SKILL.md`, `.nongton-core/bin/cli.js` (`init`/`update`/`status`/`doctor`), `package.json`, `tests/cli.test.js`, และสร้าง `tests/multi-agent-core.test.js`
+
 ## [2026-12-06] เพิ่มระบบกล้องและอัปโหลดรูปภาพ (Multimodal Vision) บน Web Dashboard (`B-12`, Spec Card `Q1=C, Q2=A, Q3=B`)
 - สำรองไฟล์เดิมทั้ง 13 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2239/` โดยคง `AGENTS.md` (`23,919 bytes`) และ `server/line-webhook.js` ไว้เดิม 100%
 - อัปเกรด Backend (`server/agent-brain.js`, `server/ai-provider.js`, `server/app-server.js`) รองรับแนบรูปภาพ `JPEG/PNG/WebP` สูงสุด `4 MB` (Body สูงสุด `6 MB`), วิเคราะห์อัตโนมัติเมื่อไม่ได้พิมพ์ข้อความ (`Q2=A`), และส่งเข้า Gemini `v1/interactions` แบบ Multimodal `[{ type: "image", data, mime_type }, { type: "text", text }]`

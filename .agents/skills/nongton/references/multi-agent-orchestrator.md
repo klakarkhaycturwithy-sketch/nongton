@@ -1,0 +1,54 @@
+# Multi-Agent Orchestrator Protocol (Model-Agnostic v3.0)
+
+> เอกสารนี้แทนที่คู่มือเลือกโมเดลรุ่นเดิมที่ผูกกับชื่อรุ่นเฉพาะทาง โดยเปลี่ยนระบบแกนกลางของ `nongton` ให้เป็น **Model-Agnostic Multi-Agent Architecture** (สถาปัตยกรรมหลายเอเจนต์ที่ไม่ผูกกับชื่อโมเดลหรือผู้ให้บริการรายใดรายหนึ่ง) ทำงานผ่านระดับความสามารถ (`Reasoning Tier`) และโปรไฟล์ Sub-Agent ทั้ง 5 ตัวใน `.nongton-core/agents/`
+
+---
+
+## 1. หลักการเลือกความซับซ้อนแบบปรับตัวได้ (Adaptive Orchestration)
+ไม่ใช่งานทุกชิ้นที่ต้องเรียกหลายเอเจนต์พร้อมกัน ให้ **Lead** อ่าน `.nongton-core/routing-matrix.json` แล้วเลือกโหมดให้เหมาะกับความเสี่ยงและความซับซ้อนของงาน:
+
+| โหมดการทำงาน | ใช้เมื่อไหร่ | สายงานที่รัน |
+|---|---|---|
+| **`single` (Fast Path)** | คำถามสั้น, อธิบายศัพท์, แก้จุดเล็ก 1 ไฟล์ที่มีความเสี่ยงต่ำ | `Lead -> 1 Specialist (fast-high) -> Self-Check -> Close-Out` |
+| **`parallel-critic` (Full Multi-Agent)** | งานออกแบบระบบ, แก้หลายไฟล์, งานวิจัยระดับ `ปกติ/เข้ม`, งานความปลอดภัย, หรือสร้างฟีเจอร์ใหม่ | `Lead (Spec Card) -> Parallel Fan-Out (researcher / architect) -> builder -> Independent critic-redteam (max 2 loops) -> qa-verifier -> Lead Synthesis` |
+
+---
+
+## 2. ระดับความสามารถแบบไม่ผูกชื่อโมเดล (Model-Agnostic Reasoning Tiers)
+ระบบแบ่งระดับความสามารถออกเป็น 2 ระดับมาตรฐาน โดยไม่ระบุชื่อรุ่นหรือผู้ให้บริการในไฟล์แกนกลาง เพื่อให้ย้ายไปรันบนรันไทม์หรือโมเดลยุคใดก็ได้ทันที:
+
+- **`deep-high` (Deep Reasoning Tier — High):**
+  - ใช้กับงานที่ต้องการเหตุผลเชิงลึก การวิเคราะห์หลายมุม และการตรวจสอบเข้มงวด: `architect`, `critic-redteam`, `researcher` (ระดับเข้ม), และงานวางแผน/ดีบัคซับซ้อน
+- **`fast-high` (Fast Reasoning Tier — High):**
+  - ใช้กับงานที่ต้องการความรวดเร็วควบคู่กับความแม่นยำสูง: คำถามทั่วไป, การค้นหาเฉพาะจุด, `builder` สำหรับงานที่มี Spec ชัดเจน, และ `qa-verifier` สำหรับรันชุดทดสอบมาตรฐาน
+
+---
+
+## 3. วงจรการทำงานแบบ Generator-Critic (แยกบริบทเพื่อลดอคติ)
+1. **Intake & Episodic Memory Recall:**
+   - โหลด `.nongton-core/context/PROJECT_MEMORY.md`, `DECISIONS.md`, `BACKLOG.md`, และ **`LESSONS_LEARNED.md`** เพื่อป้องกันการทำผิดซ้ำจากบทเรียนเก่า
+2. **Routing Lookup:**
+   - จับคู่เจตนาของคำสั่งผู้ใช้กับรายการใน `.nongton-core/routing-matrix.json` เพื่อรู้ `reasoningTier`, `verificationDepth`, `orchestrationMode`, รายชื่อ `agents`, `domainPacks`, และ `references` ที่ต้องโหลด
+3. **Parallel Fan-Out (เมื่องานซับซ้อน):**
+   - เมื่อมีงานย่อยที่เป็นอิสระต่อกัน (เช่น ค้นคว้าข้อจำกัดทางเทคนิค + สำรวจโครงสร้างโค้ดเดิม) ให้เรียก Sub-Agent ทำงานขนานกันโดยส่ง `TASK BRIEF` ตาม `.nongton-core/agents/handoff-schema.md`
+4. **Independent Critic Loop (สูงสุด 2 รอบ):**
+   - ส่งผลลัพธ์จาก `builder` หรือ `architect` ไปให้ `critic-redteam` ตรวจด้วยบริบทที่สะอาด (Fresh Context)
+   - หากมีประเด็นระดับ `CRITICAL` หรือ `HIGH` -> ส่งกลับ `builder` แก้ไข -> ตรวจซ้ำ (ไม่เกิน 2 รอบ)
+   - หากครบ 2 รอบแล้วยังไม่จบ -> ส่งขึ้น `Lead` ตัดสินหรือปรึกษาผู้ใช้
+5. **Execution-Based QA (`qa-verifier`):**
+   - รันคำสั่งทดสอบจริง (`npm test`, `doctor`, static gatekeeper) และติดป้าย `[tested]` / `[code-reviewed]` / `[not tested]` อย่างตรงไปตรงมา
+6. **Memory Consolidation (Close-Out):**
+   - อัปเดต `PROJECT_MEMORY.md`, `DECISIONS.md`, `BACKLOG.md`, `CHANGELOG.md`
+   - หากพบข้อผิดพลาดใหม่หรือข้อจำกัดสำคัญของเครื่องมือในรอบนี้ ให้บันทึกเพิ่มลง `.nongton-core/context/LESSONS_LEARNED.md` ทันที
+
+---
+
+## 4. แผนผังไฟล์แกนกลางของ Multi-Agent AI Core v3.0
+- `.nongton-core/routing-matrix.json` — ตารางเส้นทางอัตโนมัติ (Machine-Readable Routing Matrix)
+- `.nongton-core/agents/handoff-schema.md` — สัญญาส่งต่องานระหว่างเอเจนต์
+- `.nongton-core/agents/researcher.md` — โปรไฟล์นักค้นคว้าอิสระ
+- `.nongton-core/agents/architect.md` — โปรไฟล์สถาปนิกระบบ
+- `.nongton-core/agents/builder.md` — โปรไฟล์วิศวกรพัฒนา
+- `.nongton-core/agents/critic-redteam.md` — โปรไฟล์ผู้ตรวจทานเชิงรุกและทีมค้านอิสระ
+- `.nongton-core/agents/qa-verifier.md` — โปรไฟล์วิศวกรประกันคุณภาพ
+- `.nongton-core/context/LESSONS_LEARNED.md` — ความจำเชิงบทเรียนป้องกันความผิดพลาดซ้ำ
