@@ -1,5 +1,10 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-07] ปรับระบบติดตั้ง `npx st-orchestrator` เป็น Selective Core + Lossless Bundler (`B-22`, `Q1:C, Q2:A, Q3:A`)
+- สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261207-0235/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
+- **กรองแพ็กเกจเฉพาะแกนสำคัญ (Zero External Bloat):** อัปเดต `package.json` `"files"` และสร้าง `.nongton-core/lib/bundle-packager.js` (`copySelectedAgentsFolder`) ให้ `npx st-orchestrator` ส่งเฉพาะสกิลและเอเจนต์ที่คุณ `nongton` พัฒนาเอง (`st-orchestrator` + 4 pointer skills, `81` agent roles, `7` domains, `3` workflows, `LESSONS_LEARNED.md` บทเรียน `LL-01..LL-07`, และ `evals/` 76 เคส) โดยตัดสกิลภายนอก 135 ไฟล์ออก (รองรับ `--with-external-skills` เผื่อต้องการ)
+- **Lossless Bundle Mode (`bundle` / `--bundle`):** เพิ่มคำสั่งสร้างไฟล์รวม `.nongton-core/bundles/` (`00-master-core-and-domains.bundle.md` + `01..08` รายกลุ่ม Supervisor + `BUNDLE_MANIFEST.json`) โดยคัดลอกเนื้อหา 100% แบบไม่ตัดคำแม้แต่ไบต์เดียว พร้อม `evaluateBundleManifest()` ใน `cli.js doctor`, ดัก flag ผิด (`ALLOWED_CLI_FLAGS`), และขยายเทสต์ใน `tests/cli.test.js`
+
 ## [2026-12-07] Hierarchical Multi-Agent v4.0 รอบที่ 3 (`B-21` — ครบ 64 Leaf Specialists + 76 Eval Benchmarks)
 - สำรองไฟล์ที่แก้ไขก่อนลงมือไว้ที่ `.storage/.backups/20261207-0215/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
 - **สร้าง 32 Deep-Rubric Leaf Specialists ชุดที่ 2 ใน `.nongton-core/agents/specialists/` (Model-Agnostic 100%):**

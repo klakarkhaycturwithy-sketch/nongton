@@ -3,6 +3,11 @@
 const fs = require("fs");
 const path = require("path");
 const { runEvalSuite } = require("../lib/routing-eval");
+const {
+  copySelectedAgentsFolder,
+  generateLosslessBundles,
+  evaluateBundleManifest
+} = require("../lib/bundle-packager");
 
 const PACKAGE_ROOT = path.resolve(__dirname, "..", "..");
 const PACKAGE_META = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -47,8 +52,7 @@ function buildRootMemoryTemplates(isoDateStr) {
     "DECISIONS.md": `# DECISIONS LOG (บันทึกการตัดสินใจ — Personal Assistant v2.0)\n\n| วันที่ | เรื่อง | ตัวเลือก | ที่เลือก | เหตุผล |\n|---|---|---|---|---|\n| ${isoDateStr} | บทบาทหลักของโปรเจกต์ | เอเจนต์สร้างเกมเฉพาะทาง vs ผู้ช่วยส่วนตัวหลายโดเมน | **Personal Assistant AI Agent & Multi-Domain Central Hub (v2.0)** | เป็นผู้ช่วยส่วนตัวระดับผู้เชี่ยวชาญหลายสาขา พร้อมทีมค้นคว้าและตรวจสอบข้อมูล และเป็นศูนย์กลางรวมเครื่องมือช่วยออกแบบ/พัฒนาเกมและงานทุกด้าน |\n| ${isoDateStr} | คำสั่งเรียกใช้งาน | แยกหลายคำสั่ง vs คำสั่งเดียว | **คำสั่งเดียว \`/st-orchestrator\` และ \`npx st-orchestrator\`** | สั่งงานทุกโดเมนผ่านคำสั่งเดียวโดยไม่ต้องจำคำสั่งแยก |\n`,
     "BACKLOG.md": `# BACKLOG (ไอเดียและงานค้าง — Personal Assistant v2.0)\n\n| รหัส | รายการ | สถานะ (เสนอ/อนุมัติ/ปฏิเสธ/เสร็จ) | หมายเหตุ |\n|---|---|---|---|\n| B-01 | อัปเกรดระบบเป็น Personal Assistant AI Agent v2.0 ตาม \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` | เสร็จ | มีครบทั้ง 8 บทบาท, Claim Ledger, \`SOURCES.md\`, และ \`.nongton-core/domains/\` 7 สาขา (รวม Web Design & Dev Specialist Pack) |\n| B-02 | ย้ายไฟล์เฉพาะของโปรเจกต์เกมเดิมไปเก็บใน \`.storage/_archive/\` | เสร็จ | ไม่ลบไฟล์ และติดป้ายเลิกใช้ที่บรรทัดแรกเรียบร้อย |\n`,
     "CHANGELOG.md": `# CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)\n\n## [${isoDateStr}] อัปเกรดสู่ Personal Assistant AI Agent v2.0\n- ติดตั้ง \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` (v2.0) เป็นความจริงหลักของโปรเจกต์\n- อัปเดตทีมภายในเป็น 8 บทบาท พร้อมระบบตรวจสอบ \`Claim Ledger\` (\`Fact-Checker\`, \`Numbers Auditor\`, \`Citation Auditor\`, \`Red-Team\`)\n- สร้างโฟลเดอร์ \`.nongton-core/domains/\` พร้อม Domain Pack 7 สาขา (นำโดย Web Design & Development Specialist Pack และศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม)\n- สร้างไฟล์ \`SOURCES.md\` และย้ายเอกสารเกมเก่าไปเก็บใน \`.storage/_archive/\`\n`,
-    "SOURCES.md": `# SOURCES REGISTRY (ทะเบียนแหล่งข้อมูลที่เชื่อถือได้ — Brief v2.0 ข้อ 5.3 & ข้อ 9)\n\n| ชื่อแหล่งข้อมูล / เอกสาร | โดเมน | ระดับความน่าเชื่อถือ (ระดับ 1–4) | วันที่ตรวจล่าสุด | หมายเหตุ |\n|---|---|---|---|---|\n| MDN Web Docs (developer.mozilla.org) | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐาน HTML/CSS/JS |\n| Python & Node.js Official Docs | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐานภาษาและรันไทม์ |\n| Roblox Creator Docs & Godot Docs | ศูนย์กลางเครื่องมือเกม | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารอ้างอิงเมื่อช่วยออกแบบ/เขียนโค้ดเกม |\n`,
-    "LESSONS_LEARNED.md": `# LESSONS LEARNED (ความจำเชิงบทเรียน — Multi-Agent Core v3.0)\n\n> บันทึกความผิดพลาดที่เคยเกิดขึ้นจริงและวิธีป้องกันถาวร เพื่อให้ทีม Multi-Agent อ่านก่อนเริ่มงานทุกครั้ง\n\n## แม่แบบเพิ่มบทเรียนใหม่\n- **วันที่:** ${isoDateStr}\n- **อาการที่เคยเกิด:** <ระบุปัญหาจริง>\n- **วิธีป้องกันถาวร:** <ระบุกฎหรือขั้นตอนป้องกัน>\n`
+    "SOURCES.md": `# SOURCES REGISTRY (ทะเบียนแหล่งข้อมูลที่เชื่อถือได้ — Brief v2.0 ข้อ 5.3 & ข้อ 9)\n\n| ชื่อแหล่งข้อมูล / เอกสาร | โดเมน | ระดับความน่าเชื่อถือ (ระดับ 1–4) | วันที่ตรวจล่าสุด | หมายเหตุ |\n|---|---|---|---|---|\n| MDN Web Docs (developer.mozilla.org) | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐาน HTML/CSS/JS |\n| Python & Node.js Official Docs | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐานภาษาและรันไทม์ |\n| Roblox Creator Docs & Godot Docs | ศูนย์กลางเครื่องมือเกม | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารอ้างอิงเมื่อช่วยออกแบบ/เขียนโค้ดเกม |\n`
   };
 }
 
@@ -109,6 +113,7 @@ function backupExistingRules(targetDir) {
     "AGENTS.md",
     ".gitignore",
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
+    path.join(".nongton-core", "context", "LESSONS_LEARNED.md"),
     path.join(".nongton-core", "routing-matrix.json"),
     path.join(".nongton-core", "agent-registry.json"),
     path.join(".nongton-core", "skills-lock.json"),
@@ -157,13 +162,23 @@ function ensureRootMemoryDocs(targetDir, isoDateStr) {
   }
 }
 
-function runInitCommand(targetDir, allowOverwrite) {
+function runBundleCommand(targetDir) {
+  const manifestDoc = generateLosslessBundles(PACKAGE_ROOT, targetDir);
+  console.log(
+    `  - .nongton-core/bundles/             : ${manifestDoc.bundleCount} lossless packs (${manifestDoc.totalSourceFiles} source files, ${manifestDoc.totalSourceBytes} bytes)`
+  );
+  return manifestDoc;
+}
+
+function runInitCommand(targetDir, allowOverwrite, installOptions) {
+  const activeOptions = installOptions || {};
   console.log(`\n[nongton v${PACKAGE_META.version}] Setting up Personal Assistant AI Agent & Multi-Domain Hub in: ${targetDir}\n`);
 
   const rootFiles = [
     "AGENTS.md",
     ".gitignore",
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
+    path.join(".nongton-core", "context", "LESSONS_LEARNED.md"),
     path.join(".nongton-core", "routing-matrix.json"),
     path.join(".nongton-core", "agent-registry.json"),
     path.join(".nongton-core", "skills-lock.json"),
@@ -176,8 +191,14 @@ function runInitCommand(targetDir, allowOverwrite) {
     console.log(`  - ${fileName.padEnd(34)} : ${copyStatus}`);
   }
 
-  copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".agents"), path.join(targetDir, ".agents"), allowOverwrite);
-  console.log(`  - .agents/                           : installed (rules + unified /st-orchestrator skill & references)`);
+  const skillSummary = copySelectedAgentsFolder(PACKAGE_ROOT, targetDir, {
+    allowOverwrite,
+    withExternalSkills: Boolean(activeOptions.withExternalSkills)
+  });
+  const filterNote = activeOptions.withExternalSkills
+    ? `full profile: ${skillSummary.selectedSkillCount} skill dirs`
+    : `core profile: ${skillSummary.selectedSkillCount} nongton skills, excluded ${skillSummary.excludedExternalCount} external`;
+  console.log(`  - .agents/                           : installed (${filterNote})`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "domains"), path.join(targetDir, ".nongton-core", "domains"), allowOverwrite);
   console.log(`  - .nongton-core/domains/             : installed (7 multi-domain expert packs incl. Web Design & Dev Specialist)`);
@@ -213,6 +234,9 @@ function runInitCommand(targetDir, allowOverwrite) {
   }
 
   ensureRootMemoryDocs(targetDir, todayStr);
+  if (activeOptions.withBundle) {
+    runBundleCommand(targetDir);
+  }
 }
 
 function buildStatusChecks(targetDir) {
@@ -493,6 +517,10 @@ function runDoctorCommand(targetDir) {
     evaluateEvalBenchmarks(targetDir),
     evaluateStalePaths(targetDir)
   ];
+  const bundleCheck = evaluateBundleManifest(targetDir);
+  if (bundleCheck) {
+    doctorChecks.push(bundleCheck);
+  }
   console.log(`\n[nongton v${PACKAGE_META.version}] Doctor Check: ${targetDir}\n`);
   for (const checkEntry of doctorChecks) {
     console.log(`  [${checkEntry.status.padEnd(4)}] ${checkEntry.message}`);
@@ -517,12 +545,12 @@ function runEvalCommand(targetDir) {
   }
 }
 
-function runSmartSingleCommand(targetDir) {
+function runSmartSingleCommand(targetDir, installOptions) {
   const backupLocation = backupExistingRules(targetDir);
   if (backupLocation) {
     console.log(`\n[nongton v${PACKAGE_META.version}] Backed up existing files to: ${backupLocation}`);
   }
-  runInitCommand(targetDir, true);
+  runInitCommand(targetDir, true, installOptions);
   runStatusCommand(targetDir);
 }
 
@@ -531,22 +559,52 @@ function printHelpBanner() {
 nongton v${PACKAGE_META.version} — Personal Assistant AI Agent & Multi-Domain Expert Hub
 
 Single-Command Usage (Recommended):
-  npx st-orchestrator       Auto-backup, install/update Multi-Agent Core v3.0 rules, domains, memory, and verify status
+  npx st-orchestrator                     Auto-backup & install nongton Core (agents, domains, lessons, evals) without 3rd-party bloat
 
-Optional Subcommands (also supports npx nongton):
-  npx st-orchestrator init      Install without overwriting existing files
-  npx st-orchestrator update    Back up existing rules to .storage/.backups/ and update to latest templates
-  npx st-orchestrator status    Check installed rules, sub-agents, workflows, domain packs, and memory files
-  npx st-orchestrator doctor    Verify AGENTS.md byte budget, stale paths, and workspace health
-  npx st-orchestrator eval      Run 12 Multi-Agent routing and core invariant eval benchmarks
-  npx st-orchestrator --version Print version
+Optional Subcommands & Flags (also supports npx nongton):
+  npx st-orchestrator init                Install selective nongton Core without overwriting existing files
+  npx st-orchestrator update              Back up existing files to .storage/.backups/ and update Core templates
+  npx st-orchestrator bundle              Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
+  npx st-orchestrator --bundle            Install/update nongton Core AND generate lossless compiled bundles
+  npx st-orchestrator --with-external-skills  Include installed 3rd-party skills in .agents/skills/ when present
+  npx st-orchestrator status              Check installed rules, sub-agents, supervisors, domains, and memory files
+  npx st-orchestrator doctor              Verify AGENTS.md byte budget, registry, evals, bundles, and stale paths
+  npx st-orchestrator eval                Run 76 Multi-Agent routing, specialist, and invariant eval benchmarks
+  npx st-orchestrator --version           Print version
 `);
 }
 
+const ALLOWED_CLI_FLAGS = new Set([
+  "--version",
+  "-v",
+  "--help",
+  "-h",
+  "--force",
+  "--bundle",
+  "--with-external-skills"
+]);
+
+function parseCliInvocation(cliArgs) {
+  const flagList = cliArgs.filter((argValue) => argValue.startsWith("-"));
+  const invalidFlag = flagList.find((flagName) => !ALLOWED_CLI_FLAGS.has(flagName));
+  if (invalidFlag) {
+    return { commandName: invalidFlag, hasForceFlag: false, withBundle: false, withExternalSkills: false };
+  }
+  const flagSet = new Set(flagList);
+  const positionals = cliArgs.filter((argValue) => !argValue.startsWith("-"));
+  const metaCommands = new Set(["--version", "-v", "version", "--help", "-h", "help"]);
+  const firstToken = cliArgs[0] || "";
+  const commandName = metaCommands.has(firstToken) ? firstToken : positionals[0] || "auto";
+  return {
+    commandName,
+    hasForceFlag: flagSet.has("--force"),
+    withBundle: flagSet.has("--bundle"),
+    withExternalSkills: flagSet.has("--with-external-skills")
+  };
+}
+
 function main() {
-  const cliArgs = process.argv.slice(2);
-  const commandName = cliArgs[0] || "auto";
-  const hasForceFlag = cliArgs.includes("--force");
+  const parsedArgs = parseCliInvocation(process.argv.slice(2));
   const targetDir = process.cwd();
   const metaHandlers = {
     "--version": () => console.log(PACKAGE_META.version),
@@ -556,21 +614,26 @@ function main() {
     "-h": printHelpBanner,
     help: printHelpBanner
   };
-  if (Object.hasOwn(metaHandlers, commandName)) {
-    metaHandlers[commandName]();
+  if (Object.hasOwn(metaHandlers, parsedArgs.commandName)) {
+    metaHandlers[parsedArgs.commandName]();
     return;
   }
+  const installOptions = {
+    withBundle: parsedArgs.withBundle,
+    withExternalSkills: parsedArgs.withExternalSkills
+  };
   const commandRunners = {
-    auto: runSmartSingleCommand,
-    update: runSmartSingleCommand,
-    init: (dir) => runInitCommand(dir, hasForceFlag),
+    auto: (dir) => runSmartSingleCommand(dir, installOptions),
+    update: (dir) => runSmartSingleCommand(dir, installOptions),
+    init: (dir) => runInitCommand(dir, parsedArgs.hasForceFlag, installOptions),
+    bundle: (dir) => runBundleCommand(dir),
     status: runStatusCommand,
     doctor: runDoctorCommand,
     eval: runEvalCommand
   };
-  const selectedRunner = commandRunners[commandName];
+  const selectedRunner = commandRunners[parsedArgs.commandName];
   if (!selectedRunner) {
-    console.error(`\n[ERROR] Unknown command "${commandName}". No files were modified.`);
+    console.error(`\n[ERROR] Unknown command "${parsedArgs.commandName}". No files were modified.`);
     printHelpBanner();
     process.exitCode = 1;
     return;

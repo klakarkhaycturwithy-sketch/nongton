@@ -167,3 +167,53 @@ test("eval passes 76/76 on a freshly initialized standalone workspace", (testCon
   assert.equal(evalProcess.status, 0);
   assert.match(evalProcess.stdout, /Score: 76\/76 \(100%\)/);
 });
+
+test("default init installs nongton core + LL-01..LL-07 lessons without 3rd-party skill bloat", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  const initProcess = runCli(CORE_CLI, ["init"], workspaceDir);
+  assert.equal(initProcess.status, 0);
+
+  const skillsDir = path.join(workspaceDir, ".agents", "skills");
+  assert.ok(fs.existsSync(path.join(skillsDir, "st-orchestrator", "SKILL.md")));
+  assert.equal(fs.existsSync(path.join(skillsDir, "vercel-react-best-practices")), false);
+  assert.equal(fs.existsSync(path.join(skillsDir, "web-design-engineer")), false);
+
+  const lessonsText = fs.readFileSync(
+    path.join(workspaceDir, ".nongton-core", "context", "LESSONS_LEARNED.md"),
+    "utf8"
+  );
+  const lessonIds = lessonsText.match(/^### LL-\d{2}/gm) || [];
+  assert.ok(lessonIds.length >= 7, `Expected >= 7 transferred lessons, found ${lessonIds.length}`);
+
+  const fullInitDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init", "--with-external-skills"], fullInitDir).status, 0);
+  assert.ok(fs.existsSync(path.join(fullInitDir, ".agents", "skills", "vercel-react-best-practices")));
+});
+
+test("--bundle generates 9 lossless compiled packs preserving 100% of specialist content", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  const bundleInit = runCli(CORE_CLI, ["init", "--bundle"], workspaceDir);
+  assert.equal(bundleInit.status, 0);
+
+  const manifestPath = path.join(workspaceDir, ".nongton-core", "bundles", "BUNDLE_MANIFEST.json");
+  assert.ok(fs.existsSync(manifestPath));
+  const manifestDoc = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  assert.equal(manifestDoc.lossless, true);
+  assert.equal(manifestDoc.bundleCount, 9);
+
+  for (const bundleEntry of manifestDoc.bundles) {
+    const bundleContent = fs.readFileSync(path.join(workspaceDir, bundleEntry.bundleFile), "utf8");
+    for (const srcRelPath of bundleEntry.sourcePaths) {
+      const originalText = fs.readFileSync(path.join(workspaceDir, srcRelPath), "utf8").trimEnd();
+      assert.ok(bundleContent.includes(originalText), `Lossless mismatch for ${srcRelPath}`);
+    }
+  }
+
+  const doctorProcess = runCli(CORE_CLI, ["doctor"], workspaceDir);
+  assert.equal(doctorProcess.status, 0);
+  assert.match(doctorProcess.stdout, /Lossless bundles valid \(9 bundles,/);
+
+  const badFlag = runCli(CORE_CLI, ["--bogus-flag"], workspaceDir);
+  assert.equal(badFlag.status, 1);
+  assert.match(badFlag.stderr, /\[ERROR\] Unknown command "--bogus-flag"/);
+});
