@@ -110,6 +110,7 @@ function backupExistingRules(targetDir) {
     ".gitignore",
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
     path.join(".nongton-core", "routing-matrix.json"),
+    path.join(".nongton-core", "agent-registry.json"),
     path.join(".nongton-core", "skills-lock.json"),
     path.join(".vscode", "settings.json")
   ];
@@ -164,6 +165,7 @@ function runInitCommand(targetDir, allowOverwrite) {
     ".gitignore",
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
     path.join(".nongton-core", "routing-matrix.json"),
+    path.join(".nongton-core", "agent-registry.json"),
     path.join(".nongton-core", "skills-lock.json"),
     path.join(".vscode", "settings.json")
   ];
@@ -181,7 +183,7 @@ function runInitCommand(targetDir, allowOverwrite) {
   console.log(`  - .nongton-core/domains/             : installed (7 multi-domain expert packs incl. Web Design & Dev Specialist)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "agents"), path.join(targetDir, ".nongton-core", "agents"), allowOverwrite);
-  console.log(`  - .nongton-core/agents/              : installed (9 model-agnostic sub-agent profiles + handoff schema)`);
+  console.log(`  - .nongton-core/agents/              : installed (9 sub-agents + 8 Tier-1 supervisors + handoff schema)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "workflows"), path.join(targetDir, ".nongton-core", "workflows"), allowOverwrite);
   console.log(`  - .nongton-core/workflows/           : installed (3 reusable multi-agent workflows)`);
@@ -219,6 +221,7 @@ function buildStatusChecks(targetDir) {
   const ctxDir = path.join(coreDir, "context");
   const domDir = path.join(coreDir, "domains");
   const agentsDir = path.join(coreDir, "agents");
+  const supDir = path.join(agentsDir, "supervisors");
   const workflowsDir = path.join(coreDir, "workflows");
   const evalsDir = path.join(coreDir, "evals");
   const libDir = path.join(coreDir, "lib");
@@ -233,6 +236,7 @@ function buildStatusChecks(targetDir) {
     ["Memory: .nongton-core/context/SOURCES.md", path.join(ctxDir, "SOURCES.md")],
     ["Memory: .nongton-core/context/LESSONS_LEARNED.md", path.join(ctxDir, "LESSONS_LEARNED.md")],
     ["Core Matrix: .nongton-core/routing-matrix.json", path.join(coreDir, "routing-matrix.json")],
+    ["Core Registry: .nongton-core/agent-registry.json", path.join(coreDir, "agent-registry.json")],
     ["Core Lock: .nongton-core/skills-lock.json", path.join(coreDir, "skills-lock.json")],
     ["IDE Config: .vscode/settings.json", path.join(targetDir, ".vscode", "settings.json")],
     ["Rule: project-standards", path.join(targetDir, ".agents", "rules", "project-standards.md")],
@@ -256,6 +260,14 @@ function buildStatusChecks(targetDir) {
     ["Agent: .nongton-core/agents/builder", path.join(agentsDir, "builder.md")],
     ["Agent: .nongton-core/agents/critic-redteam", path.join(agentsDir, "critic-redteam.md")],
     ["Agent: .nongton-core/agents/qa-verifier", path.join(agentsDir, "qa-verifier.md")],
+    ["Supervisor: web-lead", path.join(supDir, "web-lead.md")],
+    ["Supervisor: backend-lead", path.join(supDir, "backend-lead.md")],
+    ["Supervisor: research-lead", path.join(supDir, "research-lead.md")],
+    ["Supervisor: security-lead", path.join(supDir, "security-lead.md")],
+    ["Supervisor: academic-lead", path.join(supDir, "academic-lead.md")],
+    ["Supervisor: product-lead", path.join(supDir, "product-lead.md")],
+    ["Supervisor: qa-ops-lead", path.join(supDir, "qa-ops-lead.md")],
+    ["Supervisor: game-hub-lead", path.join(supDir, "game-hub-lead.md")],
     ["Workflow: .nongton-core/workflows/README", path.join(workflowsDir, "README.md")],
     ["Workflow: .nongton-core/workflows/deep-research-verify", path.join(workflowsDir, "deep-research-verify.md")],
     ["Workflow: .nongton-core/workflows/feature-build-critic-qa", path.join(workflowsDir, "feature-build-critic-qa.md")],
@@ -423,11 +435,49 @@ function evaluateEvalBenchmarks(targetDir) {
   }
 }
 
+function findRegistryIssue(registryDoc, targetDir) {
+  const supervisors = Array.isArray(registryDoc.supervisors) ? registryDoc.supervisors : [];
+  if (supervisors.length < 8) {
+    return `Expected 8 supervisors, found ${supervisors.length}`;
+  }
+  const missingSup = supervisors.find(
+    (entry) => !fs.existsSync(path.join(targetDir, entry.profilePath || ""))
+  );
+  if (missingSup) {
+    return `Missing supervisor profile: ${missingSup.profilePath}`;
+  }
+  const specialistCount = supervisors.reduce(
+    (total, entry) => total + (Array.isArray(entry.specialists) ? entry.specialists.length : 0),
+    0
+  );
+  return specialistCount < 64 ? `Expected >= 64 specialist slots, found ${specialistCount}` : "";
+}
+
+function evaluateAgentRegistry(targetDir) {
+  const registryPath = path.join(targetDir, ".nongton-core", "agent-registry.json");
+  if (!fs.existsSync(registryPath)) {
+    return { status: "FAIL", message: "agent-registry.json missing" };
+  }
+  try {
+    const registryDoc = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+    const registryIssue = findRegistryIssue(registryDoc, targetDir);
+    if (registryIssue) {
+      return { status: "FAIL", message: `agent-registry.json: ${registryIssue}` };
+    }
+    const supCount = registryDoc.supervisors.length;
+    const specCount = registryDoc.supervisors.reduce((sum, s) => sum + s.specialists.length, 0);
+    return { status: "PASS", message: `Agent registry valid (${supCount} supervisors, ${specCount} specialist slots)` };
+  } catch (parseError) {
+    return { status: "FAIL", message: `agent-registry.json invalid JSON: ${parseError.message}` };
+  }
+}
+
 function runDoctorCommand(targetDir) {
   const doctorChecks = [
     evaluateWorkspaceReadiness(targetDir),
     evaluateAgentsSize(targetDir),
     evaluateRoutingMatrix(targetDir),
+    evaluateAgentRegistry(targetDir),
     evaluateEvalBenchmarks(targetDir),
     evaluateStalePaths(targetDir)
   ];

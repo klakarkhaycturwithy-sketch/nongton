@@ -43,7 +43,15 @@
 
 ---
 
-## 4. แผนผังไฟล์แกนกลางของ Multi-Agent AI Core v3.0
+## 4. สถาปัตยกรรมลำดับชั้น v4.0 (Hierarchical 2-Tier + Lazy Loading)
+เพื่อรองรับ Specialist `64+` บทบาทโดยไม่ทำให้บริบทเต็มเกิน `80%` และไม่ให้ตัวเลือก Routing ตีกัน ระบบแบ่งการทำงานเป็น 3 ชั้น:
+1. **Tier 0 (`Lead Orchestrator`):** อ่าน `PROJECT_MEMORY.md` + `LESSONS_LEARNED.md` แล้วเรียก `resolveHierarchicalPlan()` จำแนกกลุ่มโดเมนหลัก
+2. **Tier 1 (`8 Domain Supervisors` ใน `.nongton-core/agents/supervisors/*.md`):** `web-lead`, `backend-lead`, `research-lead`, `security-lead`, `academic-lead`, `product-lead`, `qa-ops-lead`, `game-hub-lead` ทำหน้าที่แตกงาน, ตรวจ Group Checklist, และกัน Group Anti-Patterns
+3. **Tier 2 (`64 Leaf Specialists` ใน `.nongton-core/agent-registry.json`):** โหลดเฉพาะ Specialist ที่ตรงกับงานแบบ **Lazy Loading** (สูงสุด `4` ตัวต่อรอบ) เพื่อประหยัดบริบทและคงความแม่นยำสูงสุด
+
+## 5. แผนผังไฟล์แกนกลางของ Multi-Agent AI Core v3.0 / v4.0
+- `.nongton-core/agent-registry.json` — ทะเบียน 8 Supervisors + 64 Specialist Slots + กฎ Lazy Loading
+- `.nongton-core/agents/supervisors/*.md` — โปรไฟล์ Tier-1 Supervisor ทั้ง 8 กลุ่ม
 - `.nongton-core/routing-matrix.json` — ตารางเส้นทางอัตโนมัติ (Machine-Readable Routing Matrix)
 - `.nongton-core/agents/handoff-schema.md` — สัญญาส่งต่องานระหว่างเอเจนต์
 - `.nongton-core/agents/researcher.md` — โปรไฟล์นักค้นคว้าอิสระ

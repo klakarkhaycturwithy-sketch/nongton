@@ -83,11 +83,13 @@ test("update backs up all overwritable files including .vscode/settings.json and
     ".gitignore",
     path.join(".vscode", "settings.json"),
     path.join(".nongton-core", "routing-matrix.json"),
+    path.join(".nongton-core", "agent-registry.json"),
     path.join(".nongton-core", "skills-lock.json"),
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
     path.join(".nongton-core", "domains", "web-design-development.md"),
     path.join(".nongton-core", "agents", "handoff-schema.md"),
     path.join(".nongton-core", "agents", "ui-ux-designer.md"),
+    path.join(".nongton-core", "agents", "supervisors", "web-lead.md"),
     path.join(".nongton-core", "workflows", "deep-research-verify.md"),
     path.join(".nongton-core", "evals", "benchmarks.json"),
     path.join(".agents", "skills", "st-orchestrator", "SKILL.md")
@@ -122,6 +124,7 @@ test("doctor passes on a freshly initialized workspace and reports AGENTS.md byt
   assert.match(doctorProcess.stdout, /Workspace readiness:/);
   assert.match(doctorProcess.stdout, /AGENTS\.md is \d+ \/ 24000 bytes/);
   assert.match(doctorProcess.stdout, /Routing matrix valid \(\d+ model-agnostic routes\)/);
+  assert.match(doctorProcess.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\)/);
   assert.match(doctorProcess.stdout, /Eval benchmarks valid \(12 cases\)/);
   assert.match(doctorProcess.stdout, /No legacy storage paths found in PROJECT_MEMORY\.md/);
 });

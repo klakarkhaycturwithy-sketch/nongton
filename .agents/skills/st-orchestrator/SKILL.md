@@ -31,7 +31,9 @@ description: >-
    - `references/multi-agent-orchestrator.md` — คู่มือการทำงานแบบ Multi-Agent ที่เป็น Model-Agnostic (`fast-high` / `deep-high`), Adaptive Orchestration, และวงจร `Generator-Critic` สูงสุด 2 รอบ
    - `references/global-rules-guide.md` — คู่มือวิเคราะห์และจัดระเบียบกฎ Global ที่ขัดกันโดยไม่แตะไฟล์นอกโปรเจกต์
 
-2. **คลังโปรไฟล์ Sub-Agent, เวิร์กโฟลว์ และตารางเส้นทางอัตโนมัติ (`.nongton-core/agents/*.md`, `.nongton-core/workflows/*.md`, `.nongton-core/evals/`, `.nongton-core/routing-matrix.json` — Model-Agnostic Core v3.0):**
+2. **คลังโปรไฟล์ Sub-Agent ลำดับชั้น 2–3 ชั้น, เวิร์กโฟลว์ และตารางเส้นทางอัตโนมัติ (`.nongton-core/agent-registry.json`, `.nongton-core/agents/*.md`, `.nongton-core/agents/supervisors/*.md`, `.nongton-core/workflows/*.md`, `.nongton-core/evals/`, `.nongton-core/routing-matrix.json` — Hierarchical Core v4.0):**
+   - `.nongton-core/agent-registry.json` — ทะเบียนระบบ 2 ชั้น (**Tier 1:** 8 Domain Supervisors + **Tier 2:** 64 Specialist Leaf Slots พร้อม Lazy Loading สูงสุด 4 ตัวต่อขั้น)
+   - `.nongton-core/agents/supervisors/*.md` — โปรไฟล์หัวหน้ากลุ่มสายงานทั้ง 8 ด้าน (`web-lead`, `backend-lead`, `research-lead`, `security-lead`, `academic-lead`, `product-lead`, `qa-ops-lead`, `game-hub-lead`)
    - `.nongton-core/routing-matrix.json` — ตารางจับคู่เจตนางานกับระดับความสามารถ (`fast-high`/`deep-high`), ระดับการตรวจ (`light`/`normal`/`strict`), โหมด orchestration, Sub-Agent, Workflow, และ Domain Pack
    - `.nongton-core/agents/handoff-schema.md` — สัญญาส่งต่องานมาตรฐาน (`TASK BRIEF` / `HANDOFF REPORT`)
    - `.nongton-core/agents/researcher.md`, `architect.md`, `ui-ux-designer.md`, `writer-editor.md`, `security-auditor.md`, `planner-coach.md`, `builder.md`, `critic-redteam.md`, `qa-verifier.md` — โปรไฟล์ Sub-Agent เฉพาะทางทั้ง 9 บทบาท

@@ -1,5 +1,11 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-07] Hierarchical Multi-Agent v4.0 รอบที่ 1 (`B-19` — 8 Domain Supervisors + Registry + Two-Stage Router, `Q1:A, Q2:A, Q3:A`)
+- สำรองไฟล์ทั้ง 14 รายการก่อนแก้ไขไว้ที่ `.storage/.backups/20261207-0112/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
+- **8 Deep-Rubric Domain Supervisors (`.nongton-core/agents/supervisors/`):** สร้างครบ 8 กลุ่ม (`web-lead`, `backend-lead`, `research-lead`, `security-lead`, `academic-lead`, `product-lead`, `qa-ops-lead`, `game-hub-lead`) พร้อม Group Checklist, Anti-Patterns, และ 8 Specialist Slots ต่อกลุ่ม
+- **Hierarchical Registry & Two-Stage Lazy Routing:** สร้าง `.nongton-core/agent-registry.json` (`schemaVersion: 4.0.0`, `8` Supervisors + `64` Specialist Slots, `maxLazyLoadedLeafAgentsPerStep = 4`), เพิ่ม `resolveHierarchicalPlan()` ใน `.nongton-core/lib/routing-eval.js`, และขยายการสแกนความสะอาด Model-Agnostic (`E-10`) ให้ตรวจครบถึง `supervisors/*.md` และ `agent-registry.json`
+- **CLI, Schema & Tests:** อัปเดต `handoff-schema.md`, `SKILL.md`, `multi-agent-orchestrator.md`, `.nongton-core/bin/cli.js` (`58/58` READY + `evaluateAgentRegistry` ใน `doctor`), `package.json`, `tests/cli.test.js`, และสร้าง `tests/hierarchical-agents.test.js`
+
 ## [2026-12-06] ขยาย Sub-Agent เฉพาะทางเป็น 9 บทบาท (`B-18`)
 - สำรองไฟล์ทั้ง 14 รายการก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2312/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
 - **สร้าง 4 Sub-Agent Profiles ใหม่ใน `.nongton-core/agents/` (Model-Agnostic 100%):**

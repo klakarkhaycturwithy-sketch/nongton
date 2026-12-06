@@ -16,7 +16,10 @@
 ```markdown
 ## TASK BRIEF
 - **Task ID:** <เช่น T-01>
-- **Target Agent:** researcher | architect | ui-ux-designer | writer-editor | security-auditor | planner-coach | builder | critic-redteam | qa-verifier
+- **Hierarchy Tier:** Tier 0 (Lead) | Tier 1 (Supervisor) | Tier 2 (Leaf Specialist)
+- **Supervisor:** web-lead | backend-lead | research-lead | security-lead | academic-lead | product-lead | qa-ops-lead | game-hub-lead
+- **Target Agent:** researcher | architect | ui-ux-designer | writer-editor | security-auditor | planner-coach | builder | critic-redteam | qa-verifier | <leaf-specialist-id>
+- **Lazy-Loaded Specialists (max 4):** <รายการ specialist ที่โหลดเฉพาะรอบนี้>
 - **Reasoning Tier:** fast-high | deep-high
 - **Verification Depth:** light | normal | strict
 - **Goal:** <เป้าหมายชัดเจน 1-3 บรรทัด>
@@ -32,7 +35,8 @@
 ```markdown
 ## HANDOFF REPORT
 - **Task ID:** <ตรงกับ Task Brief>
-- **From Agent:** researcher | architect | ui-ux-designer | writer-editor | security-auditor | planner-coach | builder | critic-redteam | qa-verifier
+- **Supervisor:** web-lead | backend-lead | research-lead | security-lead | academic-lead | product-lead | qa-ops-lead | game-hub-lead
+- **From Agent:** researcher | architect | ui-ux-designer | writer-editor | security-auditor | planner-coach | builder | critic-redteam | qa-verifier | <leaf-specialist-id>
 - **Status:** PASS | PASS_WITH_WARNINGS | REVISION_REQUIRED | BLOCKED
 
 ### 1. Summary

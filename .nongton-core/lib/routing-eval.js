@@ -226,14 +226,83 @@ function listMarkdownFiles(dirPath) {
     .map((entry) => path.join(dirPath, entry.name));
 }
 
+const INTENT_TO_SUPERVISOR = {
+  web_architecture: "web-lead",
+  code_implementation: "backend-lead",
+  bug_investigation: "backend-lead",
+  security_audit: "security-lead",
+  deep_research: "research-lead",
+  quick_question: "research-lead",
+  academic_writing: "academic-lead",
+  planning_roadmap: "product-lead",
+  game_dev_hub: "game-hub-lead"
+};
+
+function selectTier1SupervisorId(intentName, normalizedPrompt, registryDoc) {
+  if (intentName === "code_implementation" || intentName === "bug_investigation") {
+    const qaFocused = ["unit test", "ci", "doctor", "eval", "regression"].some((kw) =>
+      matchesKeyword(normalizedPrompt, kw)
+    );
+    if (qaFocused && !matchesKeyword(normalizedPrompt, "webhook")) {
+      return "qa-ops-lead";
+    }
+  }
+  const mappedId = INTENT_TO_SUPERVISOR[intentName] || "research-lead";
+  const matchedSup = (registryDoc.supervisors || []).find((entry) => entry.id === mappedId);
+  return matchedSup ? matchedSup.id : mappedId;
+}
+
+function selectLazySpecialists(normalizedPrompt, supervisorEntry, maxPerStep) {
+  if (!supervisorEntry || !Array.isArray(supervisorEntry.specialists)) {
+    return [];
+  }
+  const scoredSpecialists = supervisorEntry.specialists.map((specEntry) => {
+    const matchCount = (specEntry.keywords || []).reduce(
+      (hits, keyword) => (matchesKeyword(normalizedPrompt, keyword) ? hits + 1 : hits),
+      0
+    );
+    return { ...specEntry, matchCount };
+  });
+  const positiveMatches = scoredSpecialists
+    .filter((entry) => entry.matchCount > 0)
+    .sort((leftSpec, rightSpec) => rightSpec.matchCount - leftSpec.matchCount);
+  const pickedList = positiveMatches.length > 0 ? positiveMatches : scoredSpecialists.slice(0, 2);
+  return pickedList.slice(0, maxPerStep);
+}
+
+function resolveHierarchicalPlan(promptText, targetDir) {
+  const normalizedPrompt = String(promptText || "").toLowerCase();
+  const intentName = classifyPromptIntent(promptText);
+  const matrixDoc = readJsonFile(path.join(targetDir, ".nongton-core", "routing-matrix.json"));
+  const registryPath = path.join(targetDir, ".nongton-core", "agent-registry.json");
+  const registryDoc = fs.existsSync(registryPath) ? readJsonFile(registryPath) : { supervisors: [] };
+  const routeEntry = (matrixDoc.routes || []).find((entry) => entry.intent === intentName) || null;
+  const supervisorId = selectTier1SupervisorId(intentName, normalizedPrompt, registryDoc);
+  const supervisorEntry =
+    (registryDoc.supervisors || []).find((entry) => entry.id === supervisorId) || null;
+  const maxPerStep = Number(registryDoc.maxLazyLoadedLeafAgentsPerStep) || 4;
+  const lazyLoadedSpecialists = selectLazySpecialists(normalizedPrompt, supervisorEntry, maxPerStep);
+
+  return {
+    intent: intentName,
+    route: routeEntry,
+    supervisorId,
+    supervisorProfilePath: supervisorEntry ? supervisorEntry.profilePath : "",
+    lazyLoadedSpecialists,
+    maxPerStep
+  };
+}
+
 function evaluateModelAgnosticPurity(benchmarkCase, targetDir) {
   const forbiddenPattern = buildForbiddenTokenPattern();
   const filesToScan = [
     path.join(targetDir, ".nongton-core", "routing-matrix.json"),
+    path.join(targetDir, ".nongton-core", "agent-registry.json"),
     path.join(targetDir, ".nongton-core", "evals", "benchmarks.json"),
     path.join(targetDir, ".nongton-core", "lib", "routing-eval.js"),
     path.join(targetDir, ".agents", "skills", "st-orchestrator", "references", "multi-agent-orchestrator.md"),
     ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "agents")),
+    ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "agents", "supervisors")),
     ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "workflows"))
   ];
 
@@ -338,5 +407,6 @@ function runEvalSuite(targetDir) {
 
 module.exports = {
   classifyPromptIntent,
+  resolveHierarchicalPlan,
   runEvalSuite
 };
