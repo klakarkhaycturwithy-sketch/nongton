@@ -70,43 +70,36 @@ test("resolveHierarchicalPlan executes Two-Stage Routing with lazy-loading cap <
   assert.ok(secPlan.lazyLoadedSpecialists.length <= 4);
 });
 
-test("Round 2 activates 32 Deep-Rubric Tier-2 specialists across web, backend, security, and qa-ops with zero vendor tokens", () => {
+test("Round 3 activates all 64 Deep-Rubric Tier-2 specialists across 8 groups with zero vendor tokens", () => {
   const registryDoc = JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf8"));
-  const round2LeadIds = new Set(["web-lead", "backend-lead", "security-lead", "qa-ops-lead"]);
-  let activeRound2Count = 0;
-  let plannedRound3Count = 0;
+  let activeSpecialistCount = 0;
 
   for (const supervisorEntry of registryDoc.supervisors) {
     for (const specEntry of supervisorEntry.specialists) {
-      if (round2LeadIds.has(supervisorEntry.id)) {
-        assert.equal(specEntry.status, "active", `${specEntry.id} should be active in Round 2`);
-        const specPath = path.join(REPO_ROOT, specEntry.targetPath);
-        assert.ok(fs.existsSync(specPath), `Missing Round 2 specialist: ${specEntry.targetPath}`);
-        const specText = fs.readFileSync(specPath, "utf8");
-        assert.match(specText, /# Tier-2 Leaf Specialist:/);
-        assert.match(specText, /Specialist Rubric/);
-        assert.match(specText, /Anti-Patterns/);
-        assert.match(specText, /Output Format & DoD/);
-        const vendorMatch = specText.match(VENDOR_PATTERN);
-        assert.equal(vendorMatch, null, `Found "${vendorMatch ? vendorMatch[0] : ""}" in ${specEntry.id}`);
-        activeRound2Count += 1;
-      } else {
-        assert.equal(specEntry.status, "planned-round-3", `${specEntry.id} should stay planned-round-3`);
-        plannedRound3Count += 1;
-      }
+      assert.equal(specEntry.status, "active", `${specEntry.id} should be active in Round 3`);
+      const specPath = path.join(REPO_ROOT, specEntry.targetPath);
+      assert.ok(fs.existsSync(specPath), `Missing specialist profile: ${specEntry.targetPath}`);
+      const specText = fs.readFileSync(specPath, "utf8");
+      assert.match(specText, /# Tier-2 Leaf Specialist:/);
+      assert.match(specText, /Specialist Rubric/);
+      assert.match(specText, /Anti-Patterns/);
+      assert.match(specText, /Output Format & DoD/);
+      const vendorMatch = specText.match(VENDOR_PATTERN);
+      assert.equal(vendorMatch, null, `Found "${vendorMatch ? vendorMatch[0] : ""}" in ${specEntry.id}`);
+      activeSpecialistCount += 1;
     }
   }
 
-  assert.equal(activeRound2Count, 32);
-  assert.equal(plannedRound3Count, 32);
+  assert.equal(activeSpecialistCount, 64);
 });
 
-test("CLI doctor verifies 32 active specialists on the live repository", () => {
+test("CLI doctor verifies all 64 active specialists and 76 eval cases on the live repository", () => {
   const doctorRun = spawnSync(
     process.execPath,
     [path.join(REPO_ROOT, ".nongton-core", "bin", "cli.js"), "doctor"],
     { cwd: REPO_ROOT, encoding: "utf8" }
   );
   assert.equal(doctorRun.status, 0, doctorRun.stderr || doctorRun.stdout);
-  assert.match(doctorRun.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\) — 32 active/);
+  assert.match(doctorRun.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\) — 64 active/);
+  assert.match(doctorRun.stdout, /Eval benchmarks valid \(76 cases\)/);
 });

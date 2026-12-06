@@ -183,14 +183,14 @@ function runInitCommand(targetDir, allowOverwrite) {
   console.log(`  - .nongton-core/domains/             : installed (7 multi-domain expert packs incl. Web Design & Dev Specialist)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "agents"), path.join(targetDir, ".nongton-core", "agents"), allowOverwrite);
-  console.log(`  - .nongton-core/agents/              : installed (9 sub-agents + 8 Tier-1 supervisors + active specialists + handoff schema)`);
+  console.log(`  - .nongton-core/agents/              : installed (9 sub-agents + 8 Tier-1 supervisors + 64 Tier-2 specialists + schema)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "workflows"), path.join(targetDir, ".nongton-core", "workflows"), allowOverwrite);
   console.log(`  - .nongton-core/workflows/           : installed (3 reusable multi-agent workflows)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "evals"), path.join(targetDir, ".nongton-core", "evals"), allowOverwrite);
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "lib"), path.join(targetDir, ".nongton-core", "lib"), allowOverwrite);
-  console.log(`  - .nongton-core/evals/ & lib/        : installed (12 eval benchmarks & routing evaluator)`);
+  console.log(`  - .nongton-core/evals/ & lib/        : installed (76 eval benchmarks & routing evaluator)`);
 
   for (const dirName of [
     "projects",
@@ -420,8 +420,8 @@ function evaluateEvalBenchmarks(targetDir) {
   try {
     const benchmarkDoc = JSON.parse(fs.readFileSync(benchmarksPath, "utf8"));
     const caseList = Array.isArray(benchmarkDoc.benchmarks) ? benchmarkDoc.benchmarks : [];
-    if (caseList.length < 12) {
-      return { status: "FAIL", message: `Expected >= 12 eval benchmarks, found ${caseList.length}` };
+    if (caseList.length < 64) {
+      return { status: "FAIL", message: `Expected >= 64 eval benchmarks, found ${caseList.length}` };
     }
     return {
       status: "PASS",

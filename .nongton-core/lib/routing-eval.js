@@ -377,6 +377,38 @@ function evaluateScopeSeparation(benchmarkCase, targetDir) {
   return { id: benchmarkCase.id, passed: true, reason: "Chatbot configs isolated & legacy doc archived" };
 }
 
+function findHierarchicalMismatch(planDoc, expectedSpec) {
+  if (planDoc.intent !== expectedSpec.intent) {
+    return `expected intent ${expectedSpec.intent}, got ${planDoc.intent}`;
+  }
+  if (planDoc.supervisorId !== expectedSpec.supervisorId) {
+    return `expected supervisor ${expectedSpec.supervisorId}, got ${planDoc.supervisorId}`;
+  }
+  const pickedIds = (planDoc.lazyLoadedSpecialists || []).map((spec) => spec.id);
+  const maxAllowed = expectedSpec.maxSpecialistsPerStep || 4;
+  if (pickedIds.length === 0 || pickedIds.length > maxAllowed) {
+    return `expected 1..${maxAllowed} specialists, got ${pickedIds.length}`;
+  }
+  if (!pickedIds.includes(expectedSpec.requiredSpecialistId)) {
+    return `missing ${expectedSpec.requiredSpecialistId}; got [${pickedIds.join(", ")}]`;
+  }
+  return "";
+}
+
+function evaluateHierarchicalBenchmark(benchmarkCase, targetDir) {
+  const planDoc = resolveHierarchicalPlan(benchmarkCase.prompt, targetDir);
+  const expectedSpec = benchmarkCase.expected;
+  const mismatchReason = findHierarchicalMismatch(planDoc, expectedSpec);
+  if (mismatchReason) {
+    return { id: benchmarkCase.id, passed: false, reason: mismatchReason };
+  }
+  return {
+    id: benchmarkCase.id,
+    passed: true,
+    reason: `${planDoc.supervisorId} -> ${expectedSpec.requiredSpecialistId}`
+  };
+}
+
 function evaluateInvariantBenchmark(benchmarkCase, targetDir, matrixDoc) {
   if (benchmarkCase.checkType === "model-agnostic-purity") {
     return evaluateModelAgnosticPurity(benchmarkCase, targetDir);
@@ -390,15 +422,23 @@ function evaluateInvariantBenchmark(benchmarkCase, targetDir, matrixDoc) {
   return { id: benchmarkCase.id, passed: false, reason: `Unknown checkType: ${benchmarkCase.checkType}` };
 }
 
+function evaluateSingleBenchmark(benchmarkCase, targetDir, matrixDoc, routeMap) {
+  if (benchmarkCase.category === "routing") {
+    return evaluateRoutingBenchmark(benchmarkCase, targetDir, routeMap);
+  }
+  if (benchmarkCase.category === "hierarchical") {
+    return evaluateHierarchicalBenchmark(benchmarkCase, targetDir);
+  }
+  return evaluateInvariantBenchmark(benchmarkCase, targetDir, matrixDoc);
+}
+
 function runEvalSuite(targetDir) {
   const matrixDoc = readJsonFile(path.join(targetDir, ".nongton-core", "routing-matrix.json"));
   const benchmarkDoc = readJsonFile(path.join(targetDir, ".nongton-core", "evals", "benchmarks.json"));
   const routeMap = new Map((matrixDoc.routes || []).map((routeEntry) => [routeEntry.intent, routeEntry]));
-  const benchmarkOutcomes = (benchmarkDoc.benchmarks || []).map((benchmarkCase) => (
-    benchmarkCase.category === "routing"
-      ? evaluateRoutingBenchmark(benchmarkCase, targetDir, routeMap)
-      : evaluateInvariantBenchmark(benchmarkCase, targetDir, matrixDoc)
-  ));
+  const benchmarkOutcomes = (benchmarkDoc.benchmarks || []).map((benchmarkCase) =>
+    evaluateSingleBenchmark(benchmarkCase, targetDir, matrixDoc, routeMap)
+  );
   const passedCount = benchmarkOutcomes.filter((outcome) => outcome.passed).length;
   const totalCount = benchmarkOutcomes.length;
   return {

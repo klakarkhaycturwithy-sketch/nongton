@@ -124,8 +124,8 @@ test("doctor passes on a freshly initialized workspace and reports AGENTS.md byt
   assert.match(doctorProcess.stdout, /Workspace readiness:/);
   assert.match(doctorProcess.stdout, /AGENTS\.md is \d+ \/ 24000 bytes/);
   assert.match(doctorProcess.stdout, /Routing matrix valid \(\d+ model-agnostic routes\)/);
-  assert.match(doctorProcess.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\)/);
-  assert.match(doctorProcess.stdout, /Eval benchmarks valid \(12 cases\)/);
+  assert.match(doctorProcess.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\) — 64 active/);
+  assert.match(doctorProcess.stdout, /Eval benchmarks valid \(76 cases\)/);
   assert.match(doctorProcess.stdout, /No legacy storage paths found in PROJECT_MEMORY\.md/);
 });
 
@@ -159,11 +159,11 @@ test("unknown subcommand fails fast without overwriting customized files", (test
   assert.equal(fs.readFileSync(agentsPath, "utf8"), "# Custom Sentinel AGENTS");
 });
 
-test("eval passes 12/12 on a freshly initialized standalone workspace", (testContext) => {
+test("eval passes 76/76 on a freshly initialized standalone workspace", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
   assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
 
   const evalProcess = runCli(CORE_CLI, ["eval"], workspaceDir);
   assert.equal(evalProcess.status, 0);
-  assert.match(evalProcess.stdout, /Score: 12\/12 \(100%\)/);
+  assert.match(evalProcess.stdout, /Score: 76\/76 \(100%\)/);
 });

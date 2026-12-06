@@ -1,5 +1,14 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-07] Hierarchical Multi-Agent v4.0 รอบที่ 3 (`B-21` — ครบ 64 Leaf Specialists + 76 Eval Benchmarks)
+- สำรองไฟล์ที่แก้ไขก่อนลงมือไว้ที่ `.storage/.backups/20261207-0215/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
+- **สร้าง 32 Deep-Rubric Leaf Specialists ชุดที่ 2 ใน `.nongton-core/agents/specialists/` (Model-Agnostic 100%):**
+  - `research/` (8 ตัว): `primary-doc-hunter`, `codebase-evidence-tracer`, `comparative-tradeoff-analyst`, `fact-consistency-checker`, `numbers-script-auditor`, `citation-integrity-auditor`, `counter-evidence-scout`, `source-registry-curator`
+  - `academic/` (8 ตัว): `literature-synthesizer`, `academic-outliner`, `citation-formatter`, `paraphrase-originality-editor`, `thai-clarity-editor`, `bilingual-i18n-translator`, `pedagogy-analogy-tutor`, `study-quiz-designer`
+  - `planning/` (8 ตัว): `spec-card-framer`, `scope-slicer`, `evening-sprint-estimator`, `backlog-priority-groomer`, `adr-decision-recorder`, `risk-dependency-mapper`, `unblock-options-coach`, `session-handoff-summarizer`
+  - `game-hub/` (8 ตัว): `core-loop-designer`, `economy-balance-mathematician`, `roblox-luau-architect`, `godot-gdscript-specialist`, `web-canvas-prototyper`, `save-versioning-engineer`, `game-feel-vfx-tuner`, `platform-asset-license-checker`
+- **เปิดใช้งานครบ 64/64 Specialists & ขยาย 76 Eval Benchmarks:** เปิดสถานะ `"active"` ครบ 64 รายการใน `.nongton-core/agent-registry.json`, ขยาย `.nongton-core/evals/benchmarks.json` จาก `12` เป็น `76` เคส (`E-01..E-12` + `E-13..E-76` ตรวจ Two-Stage Routing ครบทุก specialist), เพิ่ม `evaluateHierarchicalBenchmark()` ใน `.nongton-core/lib/routing-eval.js`, ปรับ `cli.js doctor` ให้ตรวจขั้นต่ำ `>= 64` eval benchmarks, และอัปเดต `tests/eval-benchmarks.test.js`, `tests/cli.test.js`, `tests/hierarchical-agents.test.js`
+
 ## [2026-12-07] Hierarchical Multi-Agent v4.0 รอบที่ 2 (`B-20` — 32 Deep-Rubric Leaf Specialists แรก: `web`, `backend`, `security`, `qa-ops`)
 - สำรองไฟล์ที่แก้ไขก่อนลงมือไว้ที่ `.storage/.backups/20261207-0212/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
 - **สร้าง 32 Deep-Rubric Leaf Specialists ใน `.nongton-core/agents/specialists/` (Model-Agnostic 100%):**

@@ -27,9 +27,10 @@ test("all 3 reusable multi-agent workflow files and index exist with DoD gates",
   }
 });
 
-test("eval benchmark suite passes all 12/12 routing and invariant benchmarks", () => {
+test("eval benchmark suite passes all 76/76 routing, hierarchical, and invariant benchmarks", () => {
   const evalSummary = runEvalSuite(REPO_ROOT);
-  assert.equal(evalSummary.totalCount, 12);
+  assert.ok(evalSummary.totalCount >= 64, `Expected >= 64 benchmarks, got ${evalSummary.totalCount}`);
+  assert.equal(evalSummary.totalCount, 76);
   assert.equal(evalSummary.failedCount, 0, JSON.stringify(evalSummary.benchmarkOutcomes));
   assert.equal(evalSummary.passRatePercent, 100);
 });
@@ -44,12 +45,12 @@ test("classifyPromptIntent handles both Thai and English prompts accurately", ()
   assert.equal(classifyPromptIntent("What is a clean API?"), "quick_question");
 });
 
-test("CLI eval command exits 0 and prints 12/12 score", () => {
+test("CLI eval command exits 0 and prints 76/76 score", () => {
   const evalProcess = spawnSync(
     process.execPath,
     [path.join(REPO_ROOT, ".nongton-core", "bin", "cli.js"), "eval"],
     { cwd: REPO_ROOT, encoding: "utf8" }
   );
   assert.equal(evalProcess.status, 0);
-  assert.match(evalProcess.stdout, /Score: 12\/12 \(100%\)/);
+  assert.match(evalProcess.stdout, /Score: 76\/76 \(100%\)/);
 });
