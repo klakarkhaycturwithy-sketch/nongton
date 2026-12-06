@@ -9,6 +9,48 @@ const CORE_SKILL_FOLDERS = [
   "code-coach"
 ];
 
+const DEFAULT_GITIGNORE_CONTENT = [
+  "# Local IDE workspace files",
+  "*.code-workspace",
+  "",
+  "# Backups & soft-deleted files (.storage container & legacy root paths)",
+  ".storage/.backups/",
+  ".storage/_to_delete/",
+  ".backups/",
+  "_to_delete/",
+  "",
+  "# Secrets & environment variables (HARD RULE 6)",
+  ".env",
+  ".env.*",
+  "!.env.example",
+  "",
+  "# Dependencies & build outputs",
+  "node_modules/",
+  "dist/",
+  "build/",
+  "",
+  "# OS & logs",
+  ".DS_Store",
+  "Thumbs.db",
+  "desktop.ini",
+  "*.log",
+  ""
+].join("\n");
+
+function installGitignoreWithFallback(packageRoot, targetDir, allowOverwrite) {
+  const destPath = path.join(targetDir, ".gitignore");
+  if (fs.existsSync(destPath) && !allowOverwrite) {
+    return "skipped";
+  }
+  const srcPath = path.join(packageRoot, ".gitignore");
+  if (fs.existsSync(srcPath)) {
+    fs.copyFileSync(srcPath, destPath);
+    return "copied";
+  }
+  fs.writeFileSync(destPath, DEFAULT_GITIGNORE_CONTENT, "utf8");
+  return "created-fallback";
+}
+
 function ensureFolder(dirPath) {
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true });
@@ -231,5 +273,6 @@ module.exports = {
   CORE_SKILL_FOLDERS,
   copySelectedAgentsFolder,
   generateLosslessBundles,
-  evaluateBundleManifest
+  evaluateBundleManifest,
+  installGitignoreWithFallback
 };

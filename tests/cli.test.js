@@ -5,6 +5,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
+const { installGitignoreWithFallback } = require("../.nongton-core/lib/bundle-packager");
+
 const REPO_ROOT = path.resolve(__dirname, "..");
 const CORE_CLI = path.join(REPO_ROOT, ".nongton-core", "bin", "cli.js");
 const BRIDGE_CLI = path.join(REPO_ROOT, "bin", "cli.js");
@@ -216,4 +218,19 @@ test("--bundle generates 9 lossless compiled packs preserving 100% of specialist
   const badFlag = runCli(CORE_CLI, ["--bogus-flag"], workspaceDir);
   assert.equal(badFlag.status, 1);
   assert.match(badFlag.stderr, /\[ERROR\] Unknown command "--bogus-flag"/);
+});
+
+test("installGitignoreWithFallback creates secret-safe .gitignore when npm omits .gitignore in tarball", (testContext) => {
+  const pkgWithoutGitignore = createScratchWorkspace(testContext);
+  const targetDir = createScratchWorkspace(testContext);
+
+  assert.equal(installGitignoreWithFallback(pkgWithoutGitignore, targetDir, false), "created-fallback");
+  const createdGitignore = fs.readFileSync(path.join(targetDir, ".gitignore"), "utf8");
+  assert.match(createdGitignore, /^\.env$/m);
+  assert.match(createdGitignore, /^\.storage\/\.backups\/$/m);
+  assert.match(createdGitignore, /^!\.env\.example$/m);
+
+  fs.appendFileSync(path.join(targetDir, ".gitignore"), "\n# user-rule\n", "utf8");
+  assert.equal(installGitignoreWithFallback(pkgWithoutGitignore, targetDir, false), "skipped");
+  assert.match(fs.readFileSync(path.join(targetDir, ".gitignore"), "utf8"), /# user-rule/);
 });

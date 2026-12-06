@@ -6,7 +6,8 @@ const { runEvalSuite } = require("../lib/routing-eval");
 const {
   copySelectedAgentsFolder,
   generateLosslessBundles,
-  evaluateBundleManifest
+  evaluateBundleManifest,
+  installGitignoreWithFallback
 } = require("../lib/bundle-packager");
 
 const PACKAGE_ROOT = path.resolve(__dirname, "..", "..");
@@ -176,7 +177,6 @@ function runInitCommand(targetDir, allowOverwrite, installOptions) {
 
   const rootFiles = [
     "AGENTS.md",
-    ".gitignore",
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
     path.join(".nongton-core", "context", "LESSONS_LEARNED.md"),
     path.join(".nongton-core", "routing-matrix.json"),
@@ -190,6 +190,8 @@ function runInitCommand(targetDir, allowOverwrite, installOptions) {
     const copyStatus = copyFileSafe(srcFile, destFile, allowOverwrite);
     console.log(`  - ${fileName.padEnd(34)} : ${copyStatus}`);
   }
+  const gitignoreStatus = installGitignoreWithFallback(PACKAGE_ROOT, targetDir, allowOverwrite);
+  console.log(`  - ${".gitignore".padEnd(34)} : ${gitignoreStatus}`);
 
   const skillSummary = copySelectedAgentsFolder(PACKAGE_ROOT, targetDir, {
     allowOverwrite,
