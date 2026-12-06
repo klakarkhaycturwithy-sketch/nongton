@@ -87,6 +87,7 @@ test("update backs up all overwritable files including .vscode/settings.json and
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
     path.join(".nongton-core", "domains", "web-design-development.md"),
     path.join(".nongton-core", "agents", "handoff-schema.md"),
+    path.join(".nongton-core", "agents", "ui-ux-designer.md"),
     path.join(".nongton-core", "workflows", "deep-research-verify.md"),
     path.join(".nongton-core", "evals", "benchmarks.json"),
     path.join(".agents", "skills", "st-orchestrator", "SKILL.md")

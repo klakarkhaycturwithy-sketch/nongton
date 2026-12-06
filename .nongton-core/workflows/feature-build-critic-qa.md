@@ -12,10 +12,10 @@
 
 ## 2. ขั้นตอนการทำงาน (Execution Steps)
 
-### Step 1 — Architect + Researcher (`architect`, `researcher`)
+### Step 1 — Architect, UX/UI & Copy Prep (`architect`, `ui-ux-designer`, `writer-editor`, `researcher`)
 - `researcher`: สำรวจไฟล์ที่เกี่ยวข้องและจุดเชื่อมต่อเดิม (inbound/outbound callers)
 - `architect`: ออกแบบโครงสร้าง, ตรวจผลกระทบ (Blast Radius), เลือก Option A/B, และกำหนด `Must Preserve` กับเกณฑ์ทดสอบ
-- หากเป็นงานเว็บขนาดใหญ่ โหลด `.nongton-core/domains/web-design-development.md` (Tokens, CWV, WCAG 2.2 AA)
+- หากเป็นงานเว็บ/หน้าจอ (`web_architecture`) ให้เรียก `ui-ux-designer` ออกแบบ IA, ASCII wireframe, `PAGE SPEC`, Blue & White `tokens.css` (WCAG 2.2 AA), และเรียก `writer-editor` ตรวจ `COPY CARD` / คำแปล TH-EN พร้อมโหลด `.nongton-core/domains/web-design-development.md`
 
 ### Step 2 — Scoped Builder Implementation (`builder`)
 - เขียนโค้ดหรือคอนฟิกเฉพาะไฟล์ที่อยู่ใน `TASK BRIEF`

@@ -34,7 +34,7 @@ description: >-
 2. **คลังโปรไฟล์ Sub-Agent, เวิร์กโฟลว์ และตารางเส้นทางอัตโนมัติ (`.nongton-core/agents/*.md`, `.nongton-core/workflows/*.md`, `.nongton-core/evals/`, `.nongton-core/routing-matrix.json` — Model-Agnostic Core v3.0):**
    - `.nongton-core/routing-matrix.json` — ตารางจับคู่เจตนางานกับระดับความสามารถ (`fast-high`/`deep-high`), ระดับการตรวจ (`light`/`normal`/`strict`), โหมด orchestration, Sub-Agent, Workflow, และ Domain Pack
    - `.nongton-core/agents/handoff-schema.md` — สัญญาส่งต่องานมาตรฐาน (`TASK BRIEF` / `HANDOFF REPORT`)
-   - `.nongton-core/agents/researcher.md`, `architect.md`, `builder.md`, `critic-redteam.md`, `qa-verifier.md` — โปรไฟล์ Sub-Agent เฉพาะทางทั้ง 5 บทบาท
+   - `.nongton-core/agents/researcher.md`, `architect.md`, `ui-ux-designer.md`, `writer-editor.md`, `security-auditor.md`, `planner-coach.md`, `builder.md`, `critic-redteam.md`, `qa-verifier.md` — โปรไฟล์ Sub-Agent เฉพาะทางทั้ง 9 บทบาท
    - `.nongton-core/workflows/README.md`, `deep-research-verify.md`, `feature-build-critic-qa.md`, `debug-root-cause.md` — 3 เวิร์กโฟลว์ Multi-Agent มาตรฐานสำหรับใช้ซ้ำ
    - `.nongton-core/evals/benchmarks.json` & `.nongton-core/lib/routing-eval.js` — ชุดทดสอบวัดผล routing และข้อบังคับแกนกลาง 12 ข้อ (`npx st-orchestrator eval`)
    - `.nongton-core/context/LESSONS_LEARNED.md` — ความจำเชิงบทเรียน (Episodic Memory) ที่ต้องอ่านก่อนเริ่มงานเพื่อป้องกันความผิดพลาดซ้ำ

@@ -181,7 +181,7 @@ function runInitCommand(targetDir, allowOverwrite) {
   console.log(`  - .nongton-core/domains/             : installed (7 multi-domain expert packs incl. Web Design & Dev Specialist)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "agents"), path.join(targetDir, ".nongton-core", "agents"), allowOverwrite);
-  console.log(`  - .nongton-core/agents/              : installed (5 model-agnostic sub-agent profiles + handoff schema)`);
+  console.log(`  - .nongton-core/agents/              : installed (9 model-agnostic sub-agent profiles + handoff schema)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "workflows"), path.join(targetDir, ".nongton-core", "workflows"), allowOverwrite);
   console.log(`  - .nongton-core/workflows/           : installed (3 reusable multi-agent workflows)`);
@@ -249,6 +249,10 @@ function buildStatusChecks(targetDir) {
     ["Agent: .nongton-core/agents/handoff-schema", path.join(agentsDir, "handoff-schema.md")],
     ["Agent: .nongton-core/agents/researcher", path.join(agentsDir, "researcher.md")],
     ["Agent: .nongton-core/agents/architect", path.join(agentsDir, "architect.md")],
+    ["Agent: .nongton-core/agents/ui-ux-designer", path.join(agentsDir, "ui-ux-designer.md")],
+    ["Agent: .nongton-core/agents/writer-editor", path.join(agentsDir, "writer-editor.md")],
+    ["Agent: .nongton-core/agents/security-auditor", path.join(agentsDir, "security-auditor.md")],
+    ["Agent: .nongton-core/agents/planner-coach", path.join(agentsDir, "planner-coach.md")],
     ["Agent: .nongton-core/agents/builder", path.join(agentsDir, "builder.md")],
     ["Agent: .nongton-core/agents/critic-redteam", path.join(agentsDir, "critic-redteam.md")],
     ["Agent: .nongton-core/agents/qa-verifier", path.join(agentsDir, "qa-verifier.md")],

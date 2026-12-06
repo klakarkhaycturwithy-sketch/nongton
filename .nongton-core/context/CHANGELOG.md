@@ -1,5 +1,14 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-06] ขยาย Sub-Agent เฉพาะทางเป็น 9 บทบาท (`B-18`)
+- สำรองไฟล์ทั้ง 14 รายการก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2312/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
+- **สร้าง 4 Sub-Agent Profiles ใหม่ใน `.nongton-core/agents/` (Model-Agnostic 100%):**
+  - `ui-ux-designer.md` — ออกแบบ IA, Wireframe, Blue & White `tokens.css`, `PAGE SPEC`, 8 สถานะ UI, และ WCAG 2.2 AA
+  - `writer-editor.md` — ร่างรายงานวิชาการ, เรียบเรียงแบบไม่คัดลอกลิขสิทธิ์, ตรวจคู่คำแปล TH/EN (`COPY CARD`)
+  - `security-auditor.md` — ตรวจ Secrets, Auth, Webhook `HMAC-SHA256`, Rate Limit, CSP, Path Safety, และ Safe Errors
+  - `planner-coach.md` — แตกงาน Roadmap ช่วงค่ำ (`19:00+`), จัดลำดับ `BACKLOG.md`, และ Unblock Mode
+- **เชื่อมครบระบบ:** อัปเดต `handoff-schema.md`, `routing-matrix.json` (`web_architecture`, `security_audit`, `academic_writing`, `planning_roadmap`), `evals/benchmarks.json`, `WF-01`/`WF-02`, `SKILL.md`, `multi-agent-orchestrator.md`, `.nongton-core/bin/cli.js` (`49/49` READY), `tests/cli.test.js`, และ `tests/multi-agent-core.test.js`
+
 ## [2026-12-06] เสริมความปลอดภัยระดับ HIGH ให้ `projects/nongton-hub-app/` (`B-17`)
 - สำรองไฟล์ทั้ง 13 รายการก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2312/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
 - **Token Auth & Rate Limiting:** สร้าง `projects/nongton-hub-app/server/security-guard.js` รองรับ `HUB_ACCESS_TOKEN` (ตรวจด้วย `SHA-256` + `crypto.timingSafeEqual` ผ่าน header `x-hub-token` หรือ `Authorization: Bearer`) และ Rate Limiter ต่อ IP (`RATE_LIMIT_MAX=20` / `RATE_LIMIT_WINDOW_MS=60000`, คืนค่า `HTTP 429` + `Retry-After`) สำหรับ `/api/chat` และ `/api/context` โดยคง `/api/health` และ LINE Webhook ไว้ตามปกติ

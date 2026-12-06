@@ -1,6 +1,6 @@
 # Handoff Schema (สัญญาส่งมอบงานระหว่าง Sub-Agent — Multi-Agent AI Core v3.0)
 
-> เอกสารนี้กำหนดโครงสร้างมาตรฐานในการส่งต่อข้อมูลระหว่าง **Lead Orchestrator** และ **Sub-Agent เฉพาะทางทั้ง 5 บทบาท** เพื่อให้ทุกเอเจนต์สื่อสารด้วยภาษาเดียวกัน ตรวจสอบย้อนกลับได้ และไม่พึ่งพาชื่อโมเดลหรือผู้ให้บริการเฉพาะเจาะจง (Model-Agnostic)
+> เอกสารนี้กำหนดโครงสร้างมาตรฐานในการส่งต่อข้อมูลระหว่าง **Lead Orchestrator** และ **Sub-Agent เฉพาะทางทั้ง 9 บทบาท** เพื่อให้ทุกเอเจนต์สื่อสารด้วยภาษาเดียวกัน ตรวจสอบย้อนกลับได้ และไม่พึ่งพาชื่อโมเดลหรือผู้ให้บริการเฉพาะเจาะจง (Model-Agnostic)
 
 ---
 
@@ -16,7 +16,7 @@
 ```markdown
 ## TASK BRIEF
 - **Task ID:** <เช่น T-01>
-- **Target Agent:** researcher | architect | builder | critic-redteam | qa-verifier
+- **Target Agent:** researcher | architect | ui-ux-designer | writer-editor | security-auditor | planner-coach | builder | critic-redteam | qa-verifier
 - **Reasoning Tier:** fast-high | deep-high
 - **Verification Depth:** light | normal | strict
 - **Goal:** <เป้าหมายชัดเจน 1-3 บรรทัด>
@@ -32,7 +32,7 @@
 ```markdown
 ## HANDOFF REPORT
 - **Task ID:** <ตรงกับ Task Brief>
-- **From Agent:** researcher | architect | builder | critic-redteam | qa-verifier
+- **From Agent:** researcher | architect | ui-ux-designer | writer-editor | security-auditor | planner-coach | builder | critic-redteam | qa-verifier
 - **Status:** PASS | PASS_WITH_WARNINGS | REVISION_REQUIRED | BLOCKED
 
 ### 1. Summary

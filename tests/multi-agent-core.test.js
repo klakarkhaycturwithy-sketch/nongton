@@ -19,6 +19,10 @@ const REQUIRED_AGENT_FILES = [
   "handoff-schema.md",
   "researcher.md",
   "architect.md",
+  "ui-ux-designer.md",
+  "writer-editor.md",
+  "security-auditor.md",
+  "planner-coach.md",
   "builder.md",
   "critic-redteam.md",
   "qa-verifier.md"
@@ -39,7 +43,7 @@ function assertRelativePathsExist(relativePaths, routeIntent) {
   }
 }
 
-test("all 6 sub-agent profile and handoff files exist and are non-empty", () => {
+test("all 10 sub-agent profile and handoff files exist and are non-empty", () => {
   for (const fileName of REQUIRED_AGENT_FILES) {
     const filePath = path.join(AGENTS_DIR, fileName);
     assert.ok(fs.existsSync(filePath), `Missing agent profile: ${fileName}`);

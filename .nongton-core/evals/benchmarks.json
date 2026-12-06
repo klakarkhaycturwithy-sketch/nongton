@@ -46,6 +46,7 @@
         "orchestrationMode": "parallel-critic",
         "requiredPaths": [
           ".nongton-core/domains/web-design-development.md",
+          ".nongton-core/agents/ui-ux-designer.md",
           ".nongton-core/agents/architect.md",
           ".nongton-core/workflows/feature-build-critic-qa.md"
         ]
@@ -97,6 +98,7 @@
         "orchestrationMode": "parallel-critic",
         "requiredPaths": [
           ".agents/skills/st-orchestrator/references/deploy-security.md",
+          ".nongton-core/agents/security-auditor.md",
           ".nongton-core/agents/critic-redteam.md",
           ".nongton-core/agents/qa-verifier.md"
         ]
@@ -114,6 +116,7 @@
         "orchestrationMode": "parallel-critic",
         "requiredPaths": [
           ".nongton-core/domains/academic-and-writing.md",
+          ".nongton-core/agents/writer-editor.md",
           ".nongton-core/workflows/deep-research-verify.md"
         ]
       }
@@ -129,6 +132,7 @@
         "verificationDepth": "normal",
         "orchestrationMode": "single",
         "requiredPaths": [
+          ".nongton-core/agents/planner-coach.md",
           ".nongton-core/agents/architect.md",
           ".nongton-core/domains/planning-and-management.md"
         ]

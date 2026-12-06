@@ -46,6 +46,7 @@
       "orchestrationMode": "parallel-critic",
       "agents": [
         ".nongton-core/agents/researcher.md",
+        ".nongton-core/agents/writer-editor.md",
         ".nongton-core/agents/critic-redteam.md"
       ],
       "domainPacks": [
@@ -64,7 +65,9 @@
       "verificationDepth": "normal",
       "orchestrationMode": "parallel-critic",
       "agents": [
+        ".nongton-core/agents/ui-ux-designer.md",
         ".nongton-core/agents/architect.md",
+        ".nongton-core/agents/writer-editor.md",
         ".nongton-core/agents/builder.md",
         ".nongton-core/agents/critic-redteam.md",
         ".nongton-core/agents/qa-verifier.md"
@@ -87,7 +90,9 @@
       "verificationDepth": "normal",
       "orchestrationMode": "parallel-critic",
       "agents": [
+        ".nongton-core/agents/ui-ux-designer.md",
         ".nongton-core/agents/architect.md",
+        ".nongton-core/agents/writer-editor.md",
         ".nongton-core/agents/builder.md",
         ".nongton-core/agents/critic-redteam.md",
         ".nongton-core/agents/qa-verifier.md"
@@ -130,6 +135,7 @@
       "orchestrationMode": "parallel-critic",
       "agents": [
         ".nongton-core/agents/researcher.md",
+        ".nongton-core/agents/security-auditor.md",
         ".nongton-core/agents/critic-redteam.md",
         ".nongton-core/agents/qa-verifier.md"
       ],
@@ -152,6 +158,7 @@
       "orchestrationMode": "parallel-critic",
       "agents": [
         ".nongton-core/agents/researcher.md",
+        ".nongton-core/agents/writer-editor.md",
         ".nongton-core/agents/critic-redteam.md"
       ],
       "domainPacks": [
@@ -171,6 +178,7 @@
       "verificationDepth": "normal",
       "orchestrationMode": "single",
       "agents": [
+        ".nongton-core/agents/planner-coach.md",
         ".nongton-core/agents/architect.md"
       ],
       "domainPacks": [
@@ -188,7 +196,9 @@
       "verificationDepth": "normal",
       "orchestrationMode": "parallel-critic",
       "agents": [
+        ".nongton-core/agents/ui-ux-designer.md",
         ".nongton-core/agents/architect.md",
+        ".nongton-core/agents/writer-editor.md",
         ".nongton-core/agents/builder.md",
         ".nongton-core/agents/critic-redteam.md",
         ".nongton-core/agents/qa-verifier.md"

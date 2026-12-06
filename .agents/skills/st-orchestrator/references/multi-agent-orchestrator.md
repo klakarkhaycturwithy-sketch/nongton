@@ -1,6 +1,6 @@
 # Multi-Agent Orchestrator Protocol (Model-Agnostic v3.0)
 
-> เอกสารนี้แทนที่คู่มือเลือกโมเดลรุ่นเดิมที่ผูกกับชื่อรุ่นเฉพาะทาง โดยเปลี่ยนระบบแกนกลางของ `nongton` ให้เป็น **Model-Agnostic Multi-Agent Architecture** (สถาปัตยกรรมหลายเอเจนต์ที่ไม่ผูกกับชื่อโมเดลหรือผู้ให้บริการรายใดรายหนึ่ง) ทำงานผ่านระดับความสามารถ (`Reasoning Tier`) และโปรไฟล์ Sub-Agent ทั้ง 5 ตัวใน `.nongton-core/agents/`
+> เอกสารนี้แทนที่คู่มือเลือกโมเดลรุ่นเดิมที่ผูกกับชื่อรุ่นเฉพาะทาง โดยเปลี่ยนระบบแกนกลางของ `nongton` ให้เป็น **Model-Agnostic Multi-Agent Architecture** (สถาปัตยกรรมหลายเอเจนต์ที่ไม่ผูกกับชื่อโมเดลหรือผู้ให้บริการรายใดรายหนึ่ง) ทำงานผ่านระดับความสามารถ (`Reasoning Tier`) และโปรไฟล์ Sub-Agent ทั้ง 9 ตัวใน `.nongton-core/agents/`
 
 ---
 
@@ -18,9 +18,9 @@
 ระบบแบ่งระดับความสามารถออกเป็น 2 ระดับมาตรฐาน โดยไม่ระบุชื่อรุ่นหรือผู้ให้บริการในไฟล์แกนกลาง เพื่อให้ย้ายไปรันบนรันไทม์หรือโมเดลยุคใดก็ได้ทันที:
 
 - **`deep-high` (Deep Reasoning Tier — High):**
-  - ใช้กับงานที่ต้องการเหตุผลเชิงลึก การวิเคราะห์หลายมุม และการตรวจสอบเข้มงวด: `architect`, `critic-redteam`, `researcher` (ระดับเข้ม), และงานวางแผน/ดีบัคซับซ้อน
+  - ใช้กับงานที่ต้องการเหตุผลเชิงลึก การวิเคราะห์หลายมุม และการตรวจสอบเข้มงวด: `architect`, `ui-ux-designer` (IA/Spec), `writer-editor` (งานวิชาการ), `security-auditor`, `planner-coach`, `critic-redteam`, `researcher` (ระดับเข้ม), และงานดีบัคซับซ้อน
 - **`fast-high` (Fast Reasoning Tier — High):**
-  - ใช้กับงานที่ต้องการความรวดเร็วควบคู่กับความแม่นยำสูง: คำถามทั่วไป, การค้นหาเฉพาะจุด, `builder` สำหรับงานที่มี Spec ชัดเจน, และ `qa-verifier` สำหรับรันชุดทดสอบมาตรฐาน
+  - ใช้กับงานที่ต้องการความรวดเร็วควบคู่กับความแม่นยำสูง: คำถามทั่วไป, การค้นหาเฉพาะจุด, `writer-editor` (คำแปล UI), `builder` สำหรับงานที่มี Spec ชัดเจน, และ `qa-verifier` สำหรับรันชุดทดสอบมาตรฐาน
 
 ---
 
@@ -48,6 +48,10 @@
 - `.nongton-core/agents/handoff-schema.md` — สัญญาส่งต่องานระหว่างเอเจนต์
 - `.nongton-core/agents/researcher.md` — โปรไฟล์นักค้นคว้าอิสระ
 - `.nongton-core/agents/architect.md` — โปรไฟล์สถาปนิกระบบ
+- `.nongton-core/agents/ui-ux-designer.md` — โปรไฟล์นักออกแบบ UX/UI, Design System และ Accessibility
+- `.nongton-core/agents/writer-editor.md` — โปรไฟล์นักเขียน เรียบเรียงวิชาการ และบรรณาธิการสองภาษา
+- `.nongton-core/agents/security-auditor.md` — โปรไฟล์ผู้ตรวจสอบความปลอดภัย ข้อมูลลับ และความพร้อมเผยแพร่
+- `.nongton-core/agents/planner-coach.md` — โปรไฟล์ผู้ช่วยวางแผน แตกงาน และปลดล็อกเมื่อตัน
 - `.nongton-core/agents/builder.md` — โปรไฟล์วิศวกรพัฒนา
 - `.nongton-core/agents/critic-redteam.md` — โปรไฟล์ผู้ตรวจทานเชิงรุกและทีมค้านอิสระ
 - `.nongton-core/agents/qa-verifier.md` — โปรไฟล์วิศวกรประกันคุณภาพ
