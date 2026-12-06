@@ -1,4 +1,15 @@
+import { MODEL_HYDROGEN, MODEL_NEON } from "./model-router.js";
+
 const GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1/interactions";
+const TRANSIENT_STATUS_CODES = new Set([500, 502, 503, 504]);
+const MAX_RETRY_ATTEMPTS = 2;
+
+function waitMilliseconds(durationMs) {
+  if (durationMs <= 0) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => setTimeout(resolve, durationMs));
+}
 
 function extractInteractionText(responseBody) {
   if (typeof responseBody?.output_text === "string" && responseBody.output_text.trim()) {
@@ -55,7 +66,13 @@ export function buildDemoReply({
   ].join("\n");
 }
 
-async function callGeminiInteractions({
+function createProviderHttpError(statusCode, errorBody) {
+  const providerError = new Error(`Gemini API HTTP ${statusCode}: ${errorBody.slice(0, 220)}`);
+  providerError.httpStatus = statusCode;
+  return providerError;
+}
+
+async function callGeminiOnce({
   apiKey,
   model,
   thinkingLevel,
@@ -82,7 +99,7 @@ async function callGeminiInteractions({
 
   if (!httpResponse.ok) {
     const errorText = await httpResponse.text();
-    throw new Error(`Gemini API HTTP ${httpResponse.status}: ${errorText.slice(0, 220)}`);
+    throw createProviderHttpError(httpResponse.status, errorText);
   }
 
   const parsedJson = await httpResponse.json();
@@ -91,6 +108,60 @@ async function callGeminiInteractions({
     throw new Error("Gemini API returned an empty text response.");
   }
   return replyText;
+}
+
+async function callGeminiWithRetry(callParams) {
+  const baseDelayMs = Number.isFinite(callParams.retryDelayMs) ? callParams.retryDelayMs : 700;
+  let lastError = null;
+
+  for (let attempt = 0; attempt <= MAX_RETRY_ATTEMPTS; attempt += 1) {
+    try {
+      return await callGeminiOnce(callParams);
+    } catch (attemptError) {
+      lastError = attemptError;
+      const isTransient = TRANSIENT_STATUS_CODES.has(attemptError.httpStatus);
+      if (!isTransient || attempt === MAX_RETRY_ATTEMPTS) {
+        throw attemptError;
+      }
+      await waitMilliseconds(baseDelayMs * (attempt + 1));
+    }
+  }
+  throw lastError;
+}
+
+async function callLiveGeminiWithFallback(runtimeConfig, modelDecision, baseCallParams) {
+  try {
+    const liveReply = await callGeminiWithRetry(baseCallParams);
+    return {
+      mode: "live",
+      provider: runtimeConfig.provider,
+      model: modelDecision.model,
+      modelLabel: modelDecision.label,
+      thinkingLevel: modelDecision.thinkingLevel,
+      reply: liveReply
+    };
+  } catch (primaryError) {
+    const canFallbackToHydrogen =
+      primaryError.httpStatus === 429 &&
+      modelDecision.model === MODEL_NEON &&
+      modelDecision.selectionMode === "auto";
+    if (!canFallbackToHydrogen) {
+      throw primaryError;
+    }
+
+    const fallbackReply = await callGeminiWithRetry({
+      ...baseCallParams,
+      model: MODEL_HYDROGEN
+    });
+    return {
+      mode: "live",
+      provider: runtimeConfig.provider,
+      model: MODEL_HYDROGEN,
+      modelLabel: "Gemini 4 Hydrogen (High — Auto Fallback)",
+      thinkingLevel: modelDecision.thinkingLevel,
+      reply: fallbackReply
+    };
+  }
 }
 
 export async function generateProviderReply(options, fetchImpl = globalThis.fetch) {
@@ -129,21 +200,13 @@ export async function generateProviderReply(options, fetchImpl = globalThis.fetc
     );
   }
 
-  const liveReply = await callGeminiInteractions({
+  return callLiveGeminiWithFallback(runtimeConfig, modelDecision, {
     apiKey: runtimeConfig.apiKey,
     model: modelDecision.model,
     thinkingLevel: modelDecision.thinkingLevel,
     systemInstruction,
     userMessage,
-    fetchImpl
+    fetchImpl,
+    retryDelayMs: runtimeConfig.retryDelayMs
   });
-
-  return {
-    mode: "live",
-    provider: runtimeConfig.provider,
-    model: modelDecision.model,
-    modelLabel: modelDecision.label,
-    thinkingLevel: modelDecision.thinkingLevel,
-    reply: liveReply
-  };
 }

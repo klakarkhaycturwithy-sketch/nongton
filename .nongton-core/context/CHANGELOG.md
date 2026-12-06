@@ -6,6 +6,7 @@
 - อัปเดต `server/env-loader.js` (โหลด `LINE_CHANNEL_SECRET` และ `LINE_CHANNEL_ACCESS_TOKEN` เฉพาะฝั่ง Server พร้อมเปิดเผยแค่ `lineConfigured` ใน `/api/health`) และเชื่อม Endpoint `POST /api/line/webhook` ใน `server/app-server.js`
 - เขียนคู่มือ `projects/nongton-hub-app/docs/line-bot-setup.md` สอนการใส่ค่า `.env`, เปิดทดสอบ HTTPS ผ่าน Tunnel (`cloudflared` / `ngrok`), กด Verify ใน LINE Developers Console, และแนวทางนำขึ้นโฮสต์ HTTPS ถาวร พร้อมชุดทดสอบ `tests/line-webhook.test.js`
 - เพิ่มการรองรับการ Deploy ขึ้น Railway/Cloud (`PORT` และ auto-bind `HOST=0.0.0.0` ใน `env-loader.js`/`app-server.js`, สร้าง `railway.json` พร้อม `healthcheckPath: "/api/health"`, และเพิ่ม Unit Test ตรวจรับใน `tests/hub.test.js` สำรองไฟล์ไว้ที่ `.storage/.backups/20261206-2148/`)
+- แก้ปัญหา LINE Bot Timeout (`499`) และ Gemini Free Tier (`429`/`503`): ปรับ `line-webhook.js` ให้ตอบ `HTTP 200` กลับ LINE ทันทีและประมวลผลตอบกลับแบบ Async พร้อมข้อความแจ้งเตือนภาษาไทยเมื่อ AI ขัดข้อง, เพิ่ม Retry สำหรับ `HTTP 503` และ Auto-Fallback จาก `gemini-4-neon` (`429` Free Tier) ไป `gemini-4-hydrogen` (`High`) ใน `ai-provider.js` (สำรองไฟล์ไว้ที่ `.storage/.backups/20261206-2211/`)
 
 ## [2026-12-06] ติดตั้งนโยบายเลือกโมเดลระดับ `High Only` (`Gemini 4 Neon` & `Gemini 4 Hydrogen`) และ Auto Model Router ใน `nongton-hub-app`
 - สำรองไฟล์ต้นฉบับทั้ง 13 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2019/` โดยคง `AGENTS.md` ไว้เดิม 100% (`23,919 bytes`)

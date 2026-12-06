@@ -148,21 +148,23 @@ export async function sendLineReply(
   }
 }
 
-async function processSingleLineEvent(lineEvent, contextOptions) {
-  const { workspaceRoot, runtimeConfig, fetchImpl } = contextOptions;
-  if (lineEvent?.type !== "message" || lineEvent?.message?.type !== "text") {
-    return false;
+export function formatFriendlyLineError(providerError) {
+  const statusCode = providerError?.httpStatus;
+  if (statusCode === 503 || statusCode === 502 || statusCode === 504) {
+    return "ตอนนี้ฝั่ง Google Gemini API มีผู้ใช้งานหนาแน่นชั่วคราว (HTTP 503) กรุณาลองส่งคำถามใหม่อีกครั้งในอีกสักครู่ครับ";
   }
-  const replyToken = String(lineEvent.replyToken || "").trim();
-  if (!replyToken || VERIFY_REPLY_TOKENS.has(replyToken)) {
-    return false;
+  if (statusCode === 429) {
+    return "ติดขีดจำกัดโควตา Free Tier ของ Gemini API ชั่วคราว (HTTP 429) กรุณารอสักครู่แล้วลองใหม่อีกครั้งครับ";
   }
+  return "ขออภัย ระบบ AI ขัดข้องชั่วคราว กรุณาลองส่งข้อความใหม่อีกครั้งครับ";
+}
 
-  const parsedCommand = parseLineCommand(lineEvent.message.text);
-  let replyBody = "";
+async function resolveEventReplyText(parsedCommand, contextOptions) {
   if (parsedCommand.isHelp) {
-    replyBody = buildLineHelpMessage();
-  } else {
+    return buildLineHelpMessage();
+  }
+  const { workspaceRoot, runtimeConfig, fetchImpl } = contextOptions;
+  try {
     const brainOutcome = await processAgentMessage(
       {
         workspaceRoot,
@@ -177,11 +179,27 @@ async function processSingleLineEvent(lineEvent, contextOptions) {
       },
       fetchImpl
     );
-    replyBody = brainOutcome.ok
+    return brainOutcome.ok
       ? `[${brainOutcome.modelLabel}]\n${brainOutcome.reply}`
       : brainOutcome.errorMessage;
+  } catch (brainError) {
+    console.error("[LINE_WEBHOOK_BRAIN_ERROR]", brainError.message);
+    return formatFriendlyLineError(brainError);
+  }
+}
+
+async function processSingleLineEvent(lineEvent, contextOptions) {
+  const { runtimeConfig, fetchImpl } = contextOptions;
+  if (lineEvent?.type !== "message" || lineEvent?.message?.type !== "text") {
+    return false;
+  }
+  const replyToken = String(lineEvent.replyToken || "").trim();
+  if (!replyToken || VERIFY_REPLY_TOKENS.has(replyToken)) {
+    return false;
   }
 
+  const parsedCommand = parseLineCommand(lineEvent.message.text);
+  const replyBody = await resolveEventReplyText(parsedCommand, contextOptions);
   const messages = splitLineMessages(replyBody);
   await sendLineReply(
     {
@@ -194,8 +212,23 @@ async function processSingleLineEvent(lineEvent, contextOptions) {
   return true;
 }
 
+async function processEventBatch(eventList, contextOptions) {
+  let processedCount = 0;
+  for (const lineEvent of eventList) {
+    try {
+      const handled = await processSingleLineEvent(lineEvent, contextOptions);
+      if (handled) {
+        processedCount += 1;
+      }
+    } catch (replyError) {
+      console.error("[LINE_WEBHOOK_REPLY_ERROR]", replyError.message);
+    }
+  }
+  return processedCount;
+}
+
 export async function handleLineWebhookRequest(
-  { rawBody, signatureHeader, workspaceRoot, runtimeConfig },
+  { rawBody, signatureHeader, workspaceRoot, runtimeConfig, awaitEvents = false },
   fetchImpl = globalThis.fetch
 ) {
   if (!runtimeConfig.lineConfigured) {
@@ -234,21 +267,17 @@ export async function handleLineWebhookRequest(
   }
 
   const eventList = Array.isArray(webhookBody.events) ? webhookBody.events : [];
-  let processedCount = 0;
-  for (const lineEvent of eventList) {
-    const handled = await processSingleLineEvent(lineEvent, {
-      workspaceRoot,
-      runtimeConfig,
-      fetchImpl
-    });
-    if (handled) {
-      processedCount += 1;
-    }
+  const contextOptions = { workspaceRoot, runtimeConfig, fetchImpl };
+
+  if (awaitEvents) {
+    const processedCount = await processEventBatch(eventList, contextOptions);
+    return { ok: true, statusCode: 200, processedCount };
   }
 
+  void processEventBatch(eventList, contextOptions);
   return {
     ok: true,
     statusCode: 200,
-    processedCount
+    acceptedCount: eventList.length
   };
 }

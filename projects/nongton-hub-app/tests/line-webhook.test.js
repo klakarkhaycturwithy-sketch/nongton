@@ -129,7 +129,8 @@ test("POST /api/line/webhook rejects bad signature (401), passes verify (200), a
   };
   const baseUrl = await startLineTestServer(testContext, {
     runtimeConfig: configuredRuntime,
-    fetchImpl: mockFetch
+    fetchImpl: mockFetch,
+    awaitLineEvents: true
   });
 
   const healthResp = await fetch(`${baseUrl}/api/health`);

@@ -100,6 +100,7 @@ async function handleChatEndpoint(httpRequest, httpResponse, workspaceRoot, runt
     );
     sendJson(httpResponse, brainOutcome.statusCode, brainOutcome);
   } catch (providerError) {
+    console.error("[HUB_CHAT_ERROR]", providerError.message);
     sendJson(httpResponse, 502, {
       ok: false,
       errorCode: "PROVIDER_ERROR",
@@ -113,7 +114,8 @@ async function handleLineWebhookEndpoint(
   httpResponse,
   workspaceRoot,
   runtimeConfig,
-  fetchImpl
+  fetchImpl,
+  awaitLineEvents
 ) {
   let rawBody = "";
   try {
@@ -130,12 +132,14 @@ async function handleLineWebhookEndpoint(
         rawBody,
         signatureHeader: httpRequest.headers["x-line-signature"],
         workspaceRoot,
-        runtimeConfig
+        runtimeConfig,
+        awaitEvents: awaitLineEvents
       },
       fetchImpl
     );
     sendJson(httpResponse, webhookOutcome.statusCode, webhookOutcome);
   } catch (webhookError) {
+    console.error("[LINE_WEBHOOK_ERROR]", webhookError.message);
     sendJson(httpResponse, 502, {
       ok: false,
       errorCode: "LINE_WEBHOOK_ERROR",
@@ -148,6 +152,7 @@ export function createHubServer(options = {}) {
   const workspaceRoot = options.workspaceRoot || WORKSPACE_ROOT;
   const runtimeConfig = options.runtimeConfig || loadWorkspaceEnv(workspaceRoot);
   const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const awaitLineEvents = options.awaitLineEvents === true;
 
   return http.createServer(async (httpRequest, httpResponse) => {
     const requestUrl = new URL(httpRequest.url || "/", "http://127.0.0.1");
@@ -174,7 +179,8 @@ export function createHubServer(options = {}) {
         httpResponse,
         workspaceRoot,
         runtimeConfig,
-        fetchImpl
+        fetchImpl,
+        awaitLineEvents
       );
       return;
     }

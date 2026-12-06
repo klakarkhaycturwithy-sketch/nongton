@@ -181,6 +181,73 @@ test("Live Gemini adapter sends x-goog-api-key server-side and returns live repl
   assert.equal(JSON.stringify(liveBody).includes("unit-test-secret-token"), false);
 });
 
+test("Live Gemini adapter retries HTTP 503 and falls back from Neon 429 to Hydrogen in Auto mode", async (testContext) => {
+  const attemptedModels = [];
+  let callIndex = 0;
+
+  const mockFetch = async (_targetUrl, fetchInit) => {
+    const sentBody = JSON.parse(fetchInit.body);
+    attemptedModels.push(sentBody.model);
+    callIndex += 1;
+    if (callIndex === 1) {
+      return {
+        ok: false,
+        status: 429,
+        async text() {
+          return "Rate limit exceeded for gemini-4-neon on Free Tier";
+        }
+      };
+    }
+    if (callIndex === 2) {
+      return {
+        ok: false,
+        status: 503,
+        async text() {
+          return "gemini-4-hydrogen temporarily unavailable";
+        }
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return { output_text: "Recovered reply from Gemini 4 Hydrogen." };
+      }
+    };
+  };
+
+  const liveConfig = {
+    provider: "gemini",
+    model: MODEL_HYDROGEN,
+    apiKey: "unit-test-secret-token",
+    hasApiKey: true,
+    mode: "live",
+    retryDelayMs: 0,
+    port: 0
+  };
+  const baseUrl = await startTestServer(testContext, {
+    runtimeConfig: liveConfig,
+    fetchImpl: mockFetch
+  });
+
+  const recoveredResp = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "Help design a web dashboard",
+      domainId: "web-design-development",
+      depthLevel: "normal",
+      modelPreference: "auto",
+      langCode: "en"
+    })
+  });
+  assert.equal(recoveredResp.status, 200);
+  const recoveredBody = await recoveredResp.json();
+  assert.equal(recoveredBody.model, MODEL_HYDROGEN);
+  assert.equal(recoveredBody.reply, "Recovered reply from Gemini 4 Hydrogen.");
+  assert.deepEqual(attemptedModels, [MODEL_NEON, MODEL_HYDROGEN, MODEL_HYDROGEN]);
+});
+
 test("Model Router enforces High Only policy between Gemini 4 Neon and Gemini 4 Hydrogen", () => {
   assert.deepEqual(ALLOWED_MODELS, [MODEL_NEON, MODEL_HYDROGEN]);
 
