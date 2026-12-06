@@ -2,7 +2,17 @@ import { MODEL_HYDROGEN, MODEL_NEON } from "./model-router.js";
 
 const GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1/interactions";
 const TRANSIENT_STATUS_CODES = new Set([500, 502, 503, 504]);
-const MAX_RETRY_ATTEMPTS = 2;
+const FALLBACK_STATUS_CODES = new Set([429, 500, 502, 503, 504]);
+const MAX_RETRY_ATTEMPTS = 1;
+
+const FALLBACK_MODELS = [MODEL_HYDROGEN, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+
+const FRIENDLY_MODEL_NAMES = {
+  [MODEL_NEON]: "Gemini 4 Neon (High)",
+  [MODEL_HYDROGEN]: "Gemini 4 Hydrogen (High)",
+  "gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite (High)",
+  "gemini-3.1-flash-lite": "Gemini 3.1 Flash-Lite (High)"
+};
 
 function waitMilliseconds(durationMs) {
   if (durationMs <= 0) {
@@ -11,17 +21,39 @@ function waitMilliseconds(durationMs) {
   return new Promise((resolve) => setTimeout(resolve, durationMs));
 }
 
-function extractInteractionText(responseBody) {
+function extractPartTexts(contentParts) {
+  if (!Array.isArray(contentParts)) {
+    return [];
+  }
+  return contentParts
+    .filter((partEntry) => partEntry?.type === "text" && typeof partEntry.text === "string")
+    .map((partEntry) => partEntry.text.trim())
+    .filter(Boolean);
+}
+
+function extractStepTexts(stepsList) {
+  if (!Array.isArray(stepsList)) {
+    return "";
+  }
+  return stepsList
+    .filter((stepEntry) => stepEntry?.type === "model_output")
+    .flatMap((stepEntry) => extractPartTexts(stepEntry.content))
+    .join("\n\n")
+    .trim();
+}
+
+export function extractInteractionText(responseBody) {
+  const fromSteps = extractStepTexts(responseBody?.steps);
+  if (fromSteps) {
+    return fromSteps;
+  }
   if (typeof responseBody?.output_text === "string" && responseBody.output_text.trim()) {
     return responseBody.output_text.trim();
   }
   const outputNodes = Array.isArray(responseBody?.outputs) ? responseBody.outputs : [];
-  const textChunks = [];
-  for (const outputNode of outputNodes) {
-    if (typeof outputNode?.text === "string" && outputNode.text.trim()) {
-      textChunks.push(outputNode.text.trim());
-    }
-  }
+  const textChunks = outputNodes
+    .filter((nodeEntry) => typeof nodeEntry?.text === "string" && nodeEntry.text.trim())
+    .map((nodeEntry) => nodeEntry.text.trim());
   return textChunks.join("\n\n").trim();
 }
 
@@ -111,7 +143,7 @@ async function callGeminiOnce({
 }
 
 async function callGeminiWithRetry(callParams) {
-  const baseDelayMs = Number.isFinite(callParams.retryDelayMs) ? callParams.retryDelayMs : 700;
+  const baseDelayMs = Number.isFinite(callParams.retryDelayMs) ? callParams.retryDelayMs : 500;
   let lastError = null;
 
   for (let attempt = 0; attempt <= MAX_RETRY_ATTEMPTS; attempt += 1) {
@@ -129,39 +161,48 @@ async function callGeminiWithRetry(callParams) {
   throw lastError;
 }
 
-async function callLiveGeminiWithFallback(runtimeConfig, modelDecision, baseCallParams) {
-  try {
-    const liveReply = await callGeminiWithRetry(baseCallParams);
-    return {
-      mode: "live",
-      provider: runtimeConfig.provider,
-      model: modelDecision.model,
-      modelLabel: modelDecision.label,
-      thinkingLevel: modelDecision.thinkingLevel,
-      reply: liveReply
-    };
-  } catch (primaryError) {
-    const canFallbackToHydrogen =
-      primaryError.httpStatus === 429 &&
-      modelDecision.model === MODEL_NEON &&
-      modelDecision.selectionMode === "auto";
-    if (!canFallbackToHydrogen) {
-      throw primaryError;
-    }
-
-    const fallbackReply = await callGeminiWithRetry({
-      ...baseCallParams,
-      model: MODEL_HYDROGEN
-    });
-    return {
-      mode: "live",
-      provider: runtimeConfig.provider,
-      model: MODEL_HYDROGEN,
-      modelLabel: "Gemini 4 Hydrogen (High — Auto Fallback)",
-      thinkingLevel: modelDecision.thinkingLevel,
-      reply: fallbackReply
-    };
+function buildModelFallbackOrder(modelDecision) {
+  if (modelDecision.selectionMode !== "auto") {
+    return [modelDecision.model];
   }
+  const ordered = [modelDecision.model];
+  for (const fallbackId of FALLBACK_MODELS) {
+    if (!ordered.includes(fallbackId)) {
+      ordered.push(fallbackId);
+    }
+  }
+  return ordered;
+}
+
+async function callLiveGeminiWithFallback(runtimeConfig, modelDecision, baseCallParams) {
+  const candidateModels = buildModelFallbackOrder(modelDecision);
+  let lastError = null;
+
+  for (let index = 0; index < candidateModels.length; index += 1) {
+    const activeModel = candidateModels[index];
+    try {
+      const liveReply = await callGeminiWithRetry({ ...baseCallParams, model: activeModel });
+      const baseLabel = FRIENDLY_MODEL_NAMES[activeModel] || activeModel;
+      const isFallback = activeModel !== modelDecision.model;
+      return {
+        mode: "live",
+        provider: runtimeConfig.provider,
+        model: activeModel,
+        modelLabel: isFallback ? `${baseLabel} — Auto Fallback` : baseLabel,
+        thinkingLevel: modelDecision.thinkingLevel,
+        reply: liveReply
+      };
+    } catch (attemptError) {
+      lastError = attemptError;
+      const canTryNext =
+        FALLBACK_STATUS_CODES.has(attemptError.httpStatus) &&
+        index < candidateModels.length - 1;
+      if (!canTryNext) {
+        throw attemptError;
+      }
+    }
+  }
+  throw lastError;
 }
 
 export async function generateProviderReply(options, fetchImpl = globalThis.fetch) {

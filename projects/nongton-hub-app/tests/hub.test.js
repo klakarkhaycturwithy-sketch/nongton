@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildPublicRuntimeStatus, loadWorkspaceEnv, parseEnvFile } from "../server/env-loader.js";
+import { extractInteractionText } from "../server/ai-provider.js";
 import { validateChatInput } from "../server/agent-brain.js";
 import { createHubServer } from "../server/app-server.js";
 import {
@@ -211,7 +212,16 @@ test("Live Gemini adapter retries HTTP 503 and falls back from Neon 429 to Hydro
       ok: true,
       status: 200,
       async json() {
-        return { output_text: "Recovered reply from Gemini 4 Hydrogen." };
+        return {
+          status: "completed",
+          steps: [
+            { type: "thought", signature: "sig-xyz" },
+            {
+              type: "model_output",
+              content: [{ type: "text", text: "Recovered reply from Gemini 4 Hydrogen." }]
+            }
+          ]
+        };
       }
     };
   };
@@ -246,6 +256,70 @@ test("Live Gemini adapter retries HTTP 503 and falls back from Neon 429 to Hydro
   assert.equal(recoveredBody.model, MODEL_HYDROGEN);
   assert.equal(recoveredBody.reply, "Recovered reply from Gemini 4 Hydrogen.");
   assert.deepEqual(attemptedModels, [MODEL_NEON, MODEL_HYDROGEN, MODEL_HYDROGEN]);
+});
+
+test("extractInteractionText parses v1/interactions steps and falls back to flash-lite when Hydrogen stays 503", async (testContext) => {
+  const parsedFromSteps = extractInteractionText({
+    steps: [
+      { type: "thought", signature: "abc" },
+      { type: "model_output", content: [{ type: "text", text: "Hello from steps!" }] }
+    ]
+  });
+  assert.equal(parsedFromSteps, "Hello from steps!");
+
+  const seenModels = [];
+  const mockFetch = async (_targetUrl, fetchInit) => {
+    const reqBody = JSON.parse(fetchInit.body);
+    seenModels.push(reqBody.model);
+    if (reqBody.model === "gemini-3.5-flash-lite") {
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return {
+            steps: [{ type: "model_output", content: [{ type: "text", text: "Instant fallback reply!" }] }]
+          };
+        }
+      };
+    }
+    return {
+      ok: false,
+      status: reqBody.model === MODEL_NEON ? 429 : 503,
+      async text() {
+        return "Unavailable";
+      }
+    };
+  };
+
+  const baseUrl = await startTestServer(testContext, {
+    runtimeConfig: {
+      provider: "gemini",
+      model: MODEL_HYDROGEN,
+      apiKey: "unit-test-secret-token",
+      hasApiKey: true,
+      mode: "live",
+      retryDelayMs: 0,
+      port: 0
+    },
+    fetchImpl: mockFetch
+  });
+
+  const fallbackResp = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "การสร้าง prompt ที่ดีทำยังไง",
+      domainId: "research-and-analysis",
+      depthLevel: "normal",
+      modelPreference: "auto",
+      langCode: "th"
+    })
+  });
+  assert.equal(fallbackResp.status, 200);
+  const fallbackBody = await fallbackResp.json();
+  assert.equal(fallbackBody.model, "gemini-3.5-flash-lite");
+  assert.equal(fallbackBody.reply, "Instant fallback reply!");
+  assert.deepEqual(seenModels, [MODEL_HYDROGEN, MODEL_HYDROGEN, "gemini-3.5-flash-lite"]);
 });
 
 test("Model Router enforces High Only policy between Gemini 4 Neon and Gemini 4 Hydrogen", () => {
