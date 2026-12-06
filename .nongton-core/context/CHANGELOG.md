@@ -1,5 +1,24 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-06] Action Roadmap ขั้นที่ 4: เติมแหล่งอ้างอิง `SOURCES.md`, สร้าง `.env.example`, และเขียนคู่มือจัดระเบียบ Global Rules
+- สำรองไฟล์ความจำทั้ง 5 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-1945/` โดยคง `AGENTS.md` ไว้เดิม 100% (`23,919 bytes`)
+- ขยาย `.nongton-core/context/SOURCES.md` จาก 5 รายการเป็น 13 รายการ (เพิ่ม 8 แหล่งต้นทางระดับ 1 ที่ตรวจลิงก์ล่าสุดเมื่อ 2026-12-06 ครอบคลุม `W3C WAI-ARIA APG`, `OWASP Top 10:2025`, `IETF Datatracker`, `Crossref/DOI`, `Purdue OWL`, `พจนานุกรมราชบัณฑิตยสภา`, `SemVer & Conventional Commits`, และ `ADR`)
+- สร้าง `.env.example` ที่ Root พร้อมชื่อตัวแปรสำหรับเฟสต่อยอด (`AI_PROVIDER`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET`, `APP_PORT`, `NODE_ENV`) โดยไม่มีข้อมูลลับจริง
+- สร้าง `.agents/skills/nongton/references/global-rules-guide.md` สรุป 4 จุดขัดแย้งระหว่างกฎ Global กับโปรเจกต์ `nongton` พร้อมลำดับความสำคัญที่แนะนำและตัวอย่างวิธีปรับแก้ด้วยตนเองโดยไม่แตะต้องไฟล์นอก Workspace
+
+## [2026-12-06] Action Roadmap ขั้นที่ 3: สร้างโปรเจกต์นำร่อง `projects/nongton-web-starter/` (Blue & White + TH/EN)
+- สำรองไฟล์ความจำทั้ง 4 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-1933/` โดยคง `AGENTS.md` ไว้เดิม 100% (`23,919 bytes`)
+- สร้างโปรเจกต์นำร่อง `projects/nongton-web-starter/` ด้วย Plain HTML5 + CSS3 (`tokens.css`, `base.css`, `components.css`) + Vanilla JS ES Modules (`src/i18n/translator.js`, `th.json`, `en.json`, `src/features/domains-data.js`, `command-builder.js`, `ui-states-demo.js`, `src/main.js`) และ `scripts/dev-server.js`
+- เพิ่มเอกสาร `ASSETS.md`, `README.md`, `docs/sitemap.md`, `docs/components.md`, `docs/design-tokens.md`, และชุดทดสอบ `tests/starter.test.js` (ตรวจความครบของคำแปล TH/EN, การสร้างคำสั่งและตรวจอินพุต, การกรอง 7 โดเมนและ Empty State, ค่า WCAG 2.2 AA contrast, และตรวจว่าไม่มี hard-coded hex ใน `base.css`/`components.css` ผ่านครบ `5/5`)
+- ทดลองเรียก `browser` subagent เปิดตรวจหน้าจริงผ่าน `http://127.0.0.1:4173` แต่ Chrome บนเครื่องยังไม่ได้เปิด Remote Debugging (`DevToolsActivePort`) จึงปิด dev server ชั่วคราวและส่งสคริปต์ตรวจบนเบราว์เซอร์ให้คุณ `nongton` ทดสอบต่อตามมาตรฐาน `web-design-development.md` ข้อ 10
+
+## [2026-12-06] Action Roadmap ขั้นที่ 1 + 2: แก้ Path ค้างเก่า, ขยายระบบสำรองไฟล์, เพิ่ม `doctor`, Unit Test และ GitHub Actions CI
+- สำรองไฟล์ต้นฉบับทั้งหมด 6 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-1926/` โดยคงไฟล์ `AGENTS.md` ไว้เดิม 100% (`23,919 bytes` ไม่แตะต้องเพื่อคุมเพดาน `24,000 bytes`)
+- แก้ Path ค้างเก่าใน `.nongton-core/bin/cli.js` และ `.nongton-core/context/PROJECT_MEMORY.md` ให้ชี้ตรงไปที่ `.storage/.backups/`, `.storage/_to_delete/`, `.storage/_archive/` และอัปเดตโฟลเดอร์ทำงานหลักเป็น `c:\Users\klaka\Code File\Code Antigravity\nongton`
+- ขยาย `backupExistingRules()` ใน `.nongton-core/bin/cli.js` ให้สำรอง `.gitignore`, `.vscode/settings.json`, และ `.nongton-core/skills-lock.json` เพิ่มเติมก่อนเขียนทับ
+- เพิ่มคำสั่งย่อย `doctor` ใน `.nongton-core/bin/cli.js` (และสคริปต์ `npm run doctor`) สำหรับตรวจความพร้อมทั้ง 29 รายการ, เตือนขนาด `AGENTS.md` เมื่อเข้าใกล้ `24,000` ไบต์, และสแกน Path ค้างเก่าใน `PROJECT_MEMORY.md`
+- สร้างชุดทดสอบอัตโนมัติ `tests/cli.test.js` (`node:test`) และอัปเดต `npm test` ใน `package.json` พร้อมเพิ่มเวิร์กโฟลว์ `.github/workflows/ci.yml` สำหรับรันทดสอบบน Linux และ Windows อัตโนมัติ
+
 ## [2026-11-21] บูรณาการ Professional Web Development Instructions (7 หมวด) และเพิ่มตัวส่งต่อ `bin/cli.js` ขึ้น GitHub (ตรวจระดับ `เข้ม`)
 - สำรองไฟล์ต้นฉบับทั้งหมด 10 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261121-0200/`
 - เพิ่มหัวข้อ 16 (`PROFESSIONAL FULL-STACK WEB DEVELOPMENT INSTRUCTIONS`) ครบทั้ง 7 หมวด (`Before Development`, `Development Standards`, `UI/UX Standards`, `Security and Reliability`, `Testing and Verification`, `Important Rules`, `Final Report` 5 หัวข้อ) ลงใน `.nongton-core/domains/web-design-development.md`

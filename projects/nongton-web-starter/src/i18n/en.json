@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "title": "nongton Web Starter — Blue & White Reusable Hub"
+  },
+  "nav": {
+    "skipToContent": "Skip to main content",
+    "builder": "Command Builder",
+    "domains": "7 Domains",
+    "tokens": "Design System",
+    "guide": "Documentation"
+  },
+  "runtime": {
+    "fetchWarning": "Opening via file:// may block local JSON translations. Run npm run dev inside this folder for full features."
+  },
+  "hero": {
+    "badge": "Pilot Template: Blue & White + WCAG 2.2 AA",
+    "title": "nongton Web Starter & Tool Hub",
+    "lead": "A bilingual (TH/EN) starter website with separated design tokens, input validation, full interactive UI states, and automated tests ready to reuse across projects.",
+    "ctaPrimary": "Build a /nongton Command",
+    "ctaSecondary": "Inspect Design Tokens",
+    "metricReadyValue": "29 / 29",
+    "metricReadyLabel": "Workspace readiness checks",
+    "metricDomainsValue": "7 Packs",
+    "metricDomainsLabel": "Specialized domain modules",
+    "metricRolesValue": "8 Roles",
+    "metricRolesLabel": "Research, verification, and QA team",
+    "metricWcagValue": "AA 4.5:1+",
+    "metricWcagLabel": "Verified WCAG 2.2 contrast"
+  },
+  "builder": {
+    "title": "/nongton Command Builder",
+    "subtitle": "Select a domain pack, pick verification depth, and describe your task to generate a ready-to-use prompt.",
+    "domainLabel": "Select expert domain",
+    "depthLegend": "Verification depth (Claim Ledger)",
+    "depthLightTitle": "Light",
+    "depthLightDesc": "Quick questions or minor tweaks",
+    "depthNormalTitle": "Normal",
+    "depthNormalDesc": "Standard websites and reports",
+    "depthStrictTitle": "Strict",
+    "depthStrictDesc": "High-stakes work with Red-Team",
+    "promptLabel": "Describe your goal or request",
+    "promptPlaceholder": "Example: Design a Blue & White landing page for an online course platform...",
+    "presetPrefix": "Quick examples:",
+    "presetWeb": "Build Web App",
+    "presetResearch": "Compare Options",
+    "presetStudy": "Study Guide",
+    "generateBtn": "Generate /nongton Command",
+    "outputHeading": "Generated Command",
+    "copyBtn": "Copy Command",
+    "copiedBtn": "Copied",
+    "errorTooShort": "Please enter at least 3 characters describing your request before generating.",
+    "copySuccess": "Command copied to clipboard.",
+    "copyFallback": "Automatic clipboard copy is unavailable. Please copy the command from the box above."
+  },
+  "domains": {
+    "title": "7 Specialized Domain Packs",
+    "subtitle": "Search or filter by category, then load any domain directly into the command builder above.",
+    "searchLabel": "Search domains",
+    "searchPlaceholder": "Search e.g. web, game, research...",
+    "filterAll": "All (7)",
+    "filterWebUx": "Web & Design",
+    "filterResearchPlan": "Research & Plan",
+    "filterStudyGame": "Study & Games",
+    "useInBuilder": "Use in Builder",
+    "emptyTitle": "No matching domains found",
+    "emptyDesc": "Try a different keyword or reset the filters to view all 7 domain packs.",
+    "resetFilterBtn": "Reset Filters"
+  },
+  "tokens": {
+    "title": "Design System & Component States",
+    "subtitle": "Click any color swatch to copy its CSS variable from tokens.css and test interactive UI states.",
+    "paletteHeading": "Blue & White Palette (WCAG 2.2 AA)",
+    "copiedTokenPrefix": "Copied CSS token: ",
+    "statesHeading": "Interactive Component States",
+    "stateDefault": "Default Button",
+    "stateDisabled": "Disabled Button",
+    "stateLoadingIdle": "Simulate Loading State",
+    "stateLoadingBusy": "Loading data...",
+    "stateLoadingDone": "Loaded successfully (Success State)",
+    "stateErrorTrigger": "Simulate Error State",
+    "stateErrorDismiss": "Dismiss Error",
+    "stateErrorMessage": "Sample accessible inline alert shown when validation or network request fails (Error State)."
+  },
+  "footer": {
+    "summary": "nongton v2.1.0 — Blue & White Starter Template Pilot (Zero Dependencies)",
+    "guideNote": "See docs/ and ASSETS.md for architecture notes and font licenses."
+  }
+}

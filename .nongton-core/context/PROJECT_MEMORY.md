@@ -1,6 +1,6 @@
 # PROJECT MEMORY - nongton (Personal Assistant AI Agent & Multi-Domain Hub v2.1.0)
 
-Last Updated: 2026-11-21 02:02
+Last Updated: 2026-12-06 19:46
 
 ## 1. Architecture & Key Decisions
 - **Source of Truth:** `.nongton-core/context/PERSONAL_ASSISTANT_AGENT_BRIEF.md` (Version 2.0) + flagship extension `.nongton-core/domains/web-design-development.md` (Web Design & Development Specialist Pack v1.0 + Section 16 Professional Full-Stack Web Development Instructions).
@@ -15,7 +15,7 @@ Last Updated: 2026-11-21 02:02
   - `.nongton-core/bin/cli.js`, `.nongton-core/domains/*.md`, `.nongton-core/context/*.md` (`PERSONAL_ASSISTANT_AGENT_BRIEF.md`, `PROJECT_MEMORY.md`, `DECISIONS.md`, `BACKLOG.md`, `CHANGELOG.md`, `SOURCES.md`), and `.nongton-core/skills-lock.json`.
   - `.storage/_archive/`, `.storage/_to_delete/`, and `.storage/.backups/`.
   - `.vscode/settings.json` configured with Visual File Nesting & Hiding for a clean Antigravity IDE sidebar.
-- **Main Workspace:** `D:\รวมไฟล์\งาน\AntiyCode\nongton` (GitHub Repository: `https://github.com/klakarkhaycturwithy-sketch/nongton`)
+- **Main Workspace:** `c:\Users\klaka\Code File\Code Antigravity\nongton` (เดิม: `D:\รวมไฟล์\งาน\AntiyCode\nongton`, GitHub Repository: `https://github.com/klakarkhaycturwithy-sketch/nongton`)
 - **Core Identity:** **`nongton`** is a **Personal Assistant AI Agent** that acts as a team of experienced experts across a wide range of fields (`ค้นคว้าและวิเคราะห์`, `พัฒนาเว็บและซอฟต์แวร์`, `งานเรียนและการเขียน`, `ดีไซน์และ UX/UI`, `จัดการงานและวางแผน`). While it is **not** a dedicated game-creation engine, it serves as a **central hub for various tools that assist in the design and development of games** alongside all other domains.
 - **Internal Team (8 Roles, 9-Step Workflow):**
   `หัวหน้า (Lead) > รองหัวหน้า (Deputy) > ทีมค้นคว้า (Research) > ทีมตรวจสอบ (Verification: Fact-Checker, Numbers Auditor, Citation Auditor, Red-Team) > ผู้เชี่ยวชาญโดเมน (Specialists) > ทีมสร้างงาน (Build: Design > Backend > Frontend) > QA > ผู้ดูแลความจำ (Memory Keeper)`
@@ -25,10 +25,10 @@ Last Updated: 2026-11-21 02:02
 - **One-Command Trigger (`/nongton` & `npx nongton` v2.1.0):**
   - Single chat command `/nongton <คำสั่ง>` routes automatically across all 7 operational reference modules and 6 `domains/*.md` Domain Packs.
   - Installed Project Skills in `.agents/skills/` (tracked in `skills-lock.json`): `nongton` (central hub), `using-agent-skills` (`addyosmani/agent-skills`), `vercel-react-best-practices` (`vercel-labs/agent-skills`), `web-design-engineer` (`ConardLi/garden-skills`), `supabase` (`supabase/agent-skills`), `agent-browser`, `executing-plans`, `grill-me`, `web-search`.
-  - Single terminal command `npx nongton` backs up existing files, installs/updates rules, Domain Packs, and root memory files (`PROJECT_MEMORY.md`, `DECISIONS.md`, `BACKLOG.md`, `CHANGELOG.md`, `SOURCES.md`), and verifies all 25 workspace status items (cleaned of legacy Gemini/Claude/Vercel root files on 2026-11-18 while preserving the React skill in `.agents/skills/`).
+  - Single terminal command `npx nongton` backs up existing files, installs/updates rules, Domain Packs, and root memory files (`PROJECT_MEMORY.md`, `DECISIONS.md`, `BACKLOG.md`, `CHANGELOG.md`, `SOURCES.md`), verifies all 29 workspace status items, provides `doctor` health checks, Unit Tests (`tests/cli.test.js`), and GitHub Actions CI (`.github/workflows/ci.yml`) (cleaned of legacy Gemini/Claude/Vercel root files on 2026-11-18 while preserving the React skill in `.agents/skills/`).
 - **Archive & Backup Policy:**
-  - Back up any file to `.backups/YYYYMMDD-HHMM/` before editing.
-  - Never delete files; move obsolete files to `_to_delete/` and deprecated standalone game-prompt files to `_archive/` with the deprecation header `"เลิกใช้ - เป็นเนื้อหาของโปรเจกต์เกม ไม่เกี่ยวกับโปรเจกต์นี้"`.
+  - Back up any file to `.storage/.backups/YYYYMMDD-HHMM/` before editing.
+  - Never delete files; move obsolete files to `.storage/_to_delete/` and deprecated standalone game-prompt files to `.storage/_archive/` with the deprecation header `"เลิกใช้ - เป็นเนื้อหาของโปรเจกต์เกม ไม่เกี่ยวกับโปรเจกต์นี้"`.
 
 ## 2. User Profile & Preferences (nongton)
 - Agent / User Naming Convention (Confirmed 2026-11-21): `AGENT_NAME = Nongton`, `USER_ADDRESS = "คุณ nongton"` (user explicitly confirmed keeping `"nongton"` alongside `"คุณ"`).
@@ -44,3 +44,12 @@ Last Updated: 2026-11-21 02:02
 ## 3. Alignment & Past Misunderstandings to Avoid
 - **Critical Identity Rule:** `nongton` is a **Personal Assistant AI Agent** acting as experienced experts across a wide range of fields — NOT a game or a dedicated game-creation engine. However, it DOES serve as a **central hub for tools that assist in game design and development** (`domains/game-design-and-dev.md` and `references/game-dev-hub.md`) whenever requested.
 - Always follow `PERSONAL_ASSISTANT_AGENT_BRIEF.md` v2.0 as the highest source of truth.
+
+## 4. Reusable Web Starter Template (`projects/nongton-web-starter/`)
+- **Pilot Project Completed (2026-12-06):** `projects/nongton-web-starter/` built with zero-dependency HTML5 + CSS3 (`src/styles/tokens.css`, `base.css`, `components.css`) + Vanilla JS ES Modules (`src/i18n/translator.js`, `src/features/domains-data.js`, `command-builder.js`, `ui-states-demo.js`, `src/main.js`) and `scripts/dev-server.js`.
+- **Verified Reusable Modules:** `tokens.css` (Blue & White WCAG 2.2 AA verified programmatically in `tests/starter.test.js`), `base.css` (Thai `line-height: 1.7`, `overflow-wrap`, `:focus-visible`, `scroll-padding-top`), and `src/i18n/` (`th.json`, `en.json`, `translator.js`).
+
+## 5. Sources Registry, Secrets Template & Global Rules Reference (Phase 4)
+- **Sources Registry (`.nongton-core/context/SOURCES.md`):** Expanded to 13 verified Level-1 authoritative sources covering Web/UX (`W3C WAI-ARIA APG`), Security (`OWASP Top 10:2025`), Research (`IETF Datatracker`, `Crossref/DOI`), Academic (`Purdue OWL`, `Royal Society of Thailand Dictionary`), and Planning (`SemVer`, `Conventional Commits`, `ADR`).
+- **Environment Template (`.env.example`):** Added root placeholder template (empty secret keys only; tracked by Git via `!.env.example` in `.gitignore`) ready for Phase 5 (`B-05`).
+- **Global Rules Conflict Guide (`.agents/skills/nongton/references/global-rules-guide.md`):** Documented 4 cross-rule conflicts and safe manual adjustment instructions without modifying any files outside the workspace.

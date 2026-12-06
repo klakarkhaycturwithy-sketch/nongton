@@ -6,6 +6,8 @@ const path = require("path");
 const PACKAGE_ROOT = path.resolve(__dirname, "..", "..");
 const PACKAGE_META = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
 const LEGACY_SKILL_NAMES = ["game-builder", "deploy-helper", "code-coach"];
+const AGENTS_BYTE_LIMIT = 24000;
+const AGENTS_BYTE_WARN = 23000;
 
 function formatTimestamp(nowDate) {
   const padTwo = (num) => String(num).padStart(2, "0");
@@ -27,7 +29,7 @@ Last Updated: ${isoDateStr}
 - Core Identity: Personal Assistant AI Agent acting as experienced experts across a wide range of fields (Research, Web/Software, Academic/Writing, Design, Planning, and a Central Hub for Game Design & Development Tools).
 - Internal Team (8 Roles): \`Lead > Deputy > Research > Verification (Fact-Checker / Numbers Auditor / Citation Auditor / Red-Team) > Specialists > Build (Design/Backend/Frontend) > QA > Memory Keeper\`.
 - Verification System: Claim Ledger with 4 confidence labels (\`[ยืนยันแล้ว]\`, \`[น่าจะถูก]\`, \`[ไม่แน่ใจ]\`, \`[ยังตรวจไม่ได้]\`) and 3 verification depths (\`เบา / ปกติ / เข้ม\`).
-- Backup Policy: Back up any file to \`.backups/YYYYMMDD-HHMM/\` before editing. Never delete files; move obsolete files to \`_to_delete/\` or \`_archive/\`.
+- Backup Policy: Back up any file to \`.storage/.backups/YYYYMMDD-HHMM/\` before editing. Never delete files; move obsolete files to \`.storage/_to_delete/\` or \`.storage/_archive/\`.
 
 ## 2. User Profile & Preferences (nongton)
 - Hardware & OS: Windows, AMD Ryzen 5 5600, 32 GB RAM, AMD Radeon RX Vega GPU (Strictly NO CUDA/NVIDIA tools).
@@ -42,8 +44,8 @@ Last Updated: ${isoDateStr}
 function buildRootMemoryTemplates(isoDateStr) {
   return {
     "DECISIONS.md": `# DECISIONS LOG (บันทึกการตัดสินใจ — Personal Assistant v2.0)\n\n| วันที่ | เรื่อง | ตัวเลือก | ที่เลือก | เหตุผล |\n|---|---|---|---|---|\n| ${isoDateStr} | บทบาทหลักของโปรเจกต์ | เอเจนต์สร้างเกมเฉพาะทาง vs ผู้ช่วยส่วนตัวหลายโดเมน | **Personal Assistant AI Agent & Multi-Domain Central Hub (v2.0)** | เป็นผู้ช่วยส่วนตัวระดับผู้เชี่ยวชาญหลายสาขา พร้อมทีมค้นคว้าและตรวจสอบข้อมูล และเป็นศูนย์กลางรวมเครื่องมือช่วยออกแบบ/พัฒนาเกมและงานทุกด้าน |\n| ${isoDateStr} | คำสั่งเรียกใช้งาน | แยกหลายคำสั่ง vs คำสั่งเดียว | **คำสั่งเดียว \`/nongton\` และ \`npx nongton\`** | สั่งงานทุกโดเมนผ่านคำสั่งเดียวโดยไม่ต้องจำคำสั่งแยก |\n`,
-    "BACKLOG.md": `# BACKLOG (ไอเดียและงานค้าง — Personal Assistant v2.0)\n\n| รหัส | รายการ | สถานะ (เสนอ/อนุมัติ/ปฏิเสธ/เสร็จ) | หมายเหตุ |\n|---|---|---|---|\n| B-01 | อัปเกรดระบบเป็น Personal Assistant AI Agent v2.0 ตาม \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` | เสร็จ | มีครบทั้ง 8 บทบาท, Claim Ledger, \`SOURCES.md\`, และ \`.nongton-core/domains/\` 7 สาขา (รวม Web Design & Dev Specialist Pack) |\n| B-02 | ย้ายไฟล์เฉพาะของโปรเจกต์เกมเดิมไปเก็บใน \`_archive/\` | เสร็จ | ไม่ลบไฟล์ และติดป้ายเลิกใช้ที่บรรทัดแรกเรียบร้อย |\n`,
-    "CHANGELOG.md": `# CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)\n\n## [${isoDateStr}] อัปเกรดสู่ Personal Assistant AI Agent v2.0\n- ติดตั้ง \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` (v2.0) เป็นความจริงหลักของโปรเจกต์\n- อัปเดตทีมภายในเป็น 8 บทบาท พร้อมระบบตรวจสอบ \`Claim Ledger\` (\`Fact-Checker\`, \`Numbers Auditor\`, \`Citation Auditor\`, \`Red-Team\`)\n- สร้างโฟลเดอร์ \`.nongton-core/domains/\` พร้อม Domain Pack 7 สาขา (นำโดย Web Design & Development Specialist Pack และศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม)\n- สร้างไฟล์ \`SOURCES.md\` และย้ายเอกสารเกมเก่าไปเก็บใน \`_archive/\`\n`,
+    "BACKLOG.md": `# BACKLOG (ไอเดียและงานค้าง — Personal Assistant v2.0)\n\n| รหัส | รายการ | สถานะ (เสนอ/อนุมัติ/ปฏิเสธ/เสร็จ) | หมายเหตุ |\n|---|---|---|---|\n| B-01 | อัปเกรดระบบเป็น Personal Assistant AI Agent v2.0 ตาม \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` | เสร็จ | มีครบทั้ง 8 บทบาท, Claim Ledger, \`SOURCES.md\`, และ \`.nongton-core/domains/\` 7 สาขา (รวม Web Design & Dev Specialist Pack) |\n| B-02 | ย้ายไฟล์เฉพาะของโปรเจกต์เกมเดิมไปเก็บใน \`.storage/_archive/\` | เสร็จ | ไม่ลบไฟล์ และติดป้ายเลิกใช้ที่บรรทัดแรกเรียบร้อย |\n`,
+    "CHANGELOG.md": `# CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)\n\n## [${isoDateStr}] อัปเกรดสู่ Personal Assistant AI Agent v2.0\n- ติดตั้ง \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` (v2.0) เป็นความจริงหลักของโปรเจกต์\n- อัปเดตทีมภายในเป็น 8 บทบาท พร้อมระบบตรวจสอบ \`Claim Ledger\` (\`Fact-Checker\`, \`Numbers Auditor\`, \`Citation Auditor\`, \`Red-Team\`)\n- สร้างโฟลเดอร์ \`.nongton-core/domains/\` พร้อม Domain Pack 7 สาขา (นำโดย Web Design & Development Specialist Pack และศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม)\n- สร้างไฟล์ \`SOURCES.md\` และย้ายเอกสารเกมเก่าไปเก็บใน \`.storage/_archive/\`\n`,
     "SOURCES.md": `# SOURCES REGISTRY (ทะเบียนแหล่งข้อมูลที่เชื่อถือได้ — Brief v2.0 ข้อ 5.3 & ข้อ 9)\n\n| ชื่อแหล่งข้อมูล / เอกสาร | โดเมน | ระดับความน่าเชื่อถือ (ระดับ 1–4) | วันที่ตรวจล่าสุด | หมายเหตุ |\n|---|---|---|---|---|\n| MDN Web Docs (developer.mozilla.org) | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐาน HTML/CSS/JS |\n| Python & Node.js Official Docs | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐานภาษาและรันไทม์ |\n| Roblox Creator Docs & Godot Docs | ศูนย์กลางเครื่องมือเกม | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารอ้างอิงเมื่อช่วยออกแบบ/เขียนโค้ดเกม |\n`
   };
 }
@@ -103,7 +105,10 @@ function backupExistingRules(targetDir) {
   const backupFolder = path.join(targetDir, ".storage", ".backups", stamp);
   const rootRuleFiles = [
     "AGENTS.md",
-    path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md")
+    ".gitignore",
+    path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
+    path.join(".nongton-core", "skills-lock.json"),
+    path.join(".vscode", "settings.json")
   ];
   let hasBackedUpAny = false;
 
@@ -235,6 +240,90 @@ function runStatusCommand(targetDir) {
   console.log(`\nReady! Use a single command in chat: "/nongton <สั่งงานได้ทุกโดเมน>"\n`);
 }
 
+function evaluateAgentsSize(targetDir) {
+  const agentsPath = path.join(targetDir, "AGENTS.md");
+  if (!fs.existsSync(agentsPath)) {
+    return { status: "FAIL", message: "AGENTS.md missing" };
+  }
+  const byteSize = fs.statSync(agentsPath).size;
+  if (byteSize > AGENTS_BYTE_LIMIT) {
+    return {
+      status: "FAIL",
+      message: `AGENTS.md exceeds ${AGENTS_BYTE_LIMIT}-byte limit (${byteSize} / ${AGENTS_BYTE_LIMIT} bytes)`
+    };
+  }
+  if (byteSize >= AGENTS_BYTE_WARN) {
+    const remainingBytes = AGENTS_BYTE_LIMIT - byteSize;
+    return {
+      status: "WARN",
+      message: `AGENTS.md is ${byteSize} / ${AGENTS_BYTE_LIMIT} bytes (${remainingBytes} bytes remaining) - expand in .nongton-core/domains/*.md instead`
+    };
+  }
+  return {
+    status: "PASS",
+    message: `AGENTS.md is ${byteSize} / ${AGENTS_BYTE_LIMIT} bytes`
+  };
+}
+
+function evaluateStalePaths(targetDir) {
+  const memoryPath = path.join(targetDir, ".nongton-core", "context", "PROJECT_MEMORY.md");
+  if (!fs.existsSync(memoryPath)) {
+    return { status: "WARN", message: "PROJECT_MEMORY.md missing; skipped stale path scan" };
+  }
+  const memoryLines = fs.readFileSync(memoryPath, "utf8").split(/\r?\n/);
+  const legacyPathPattern = /(?<!\.storage\/)(\.backups\/|_to_delete\/|_archive\/)/;
+  const staleLineNumbers = [];
+  for (let index = 0; index < memoryLines.length; index += 1) {
+    if (legacyPathPattern.test(memoryLines[index])) {
+      staleLineNumbers.push(index + 1);
+    }
+  }
+  if (staleLineNumbers.length > 0) {
+    return {
+      status: "WARN",
+      message: `PROJECT_MEMORY.md contains legacy storage paths on line(s): ${staleLineNumbers.join(", ")}`
+    };
+  }
+  return {
+    status: "PASS",
+    message: "No legacy storage paths found in PROJECT_MEMORY.md"
+  };
+}
+
+function evaluateWorkspaceReadiness(targetDir) {
+  const statusChecks = buildStatusChecks(targetDir);
+  const missingLabels = statusChecks
+    .filter(([, checkPath]) => !fs.existsSync(checkPath))
+    .map(([labelName]) => labelName);
+  if (missingLabels.length > 0) {
+    return {
+      status: "FAIL",
+      message: `Missing ${missingLabels.length} workspace item(s): ${missingLabels.join(", ")}`
+    };
+  }
+  return {
+    status: "PASS",
+    message: `Workspace readiness: ${statusChecks.length}/${statusChecks.length} items ready`
+  };
+}
+
+function runDoctorCommand(targetDir) {
+  const doctorChecks = [
+    evaluateWorkspaceReadiness(targetDir),
+    evaluateAgentsSize(targetDir),
+    evaluateStalePaths(targetDir)
+  ];
+  console.log(`\n[nongton v${PACKAGE_META.version}] Doctor Check: ${targetDir}\n`);
+  for (const checkEntry of doctorChecks) {
+    console.log(`  [${checkEntry.status.padEnd(4)}] ${checkEntry.message}`);
+  }
+  const hasFailure = doctorChecks.some((checkEntry) => checkEntry.status === "FAIL");
+  if (hasFailure) {
+    process.exitCode = 1;
+  }
+  console.log("");
+}
+
 function runSmartSingleCommand(targetDir) {
   const backupLocation = backupExistingRules(targetDir);
   if (backupLocation) {
@@ -253,8 +342,9 @@ Single-Command Usage (Recommended):
 
 Optional Subcommands:
   npx nongton init          Install without overwriting existing files
-  npx nongton update        Back up existing rules to .backups/ and update to latest v2.0 templates
+  npx nongton update        Back up existing rules to .storage/.backups/ and update to latest v2.0 templates
   npx nongton status        Check installed nongton rules, domain packs, and memory files
+  npx nongton doctor        Verify AGENTS.md byte budget, stale paths, and workspace health
   npx nongton --version     Print version
 `);
 }
@@ -279,6 +369,10 @@ function main() {
   }
   if (commandName === "status") {
     runStatusCommand(targetDir);
+    return;
+  }
+  if (commandName === "doctor") {
+    runDoctorCommand(targetDir);
     return;
   }
   runSmartSingleCommand(targetDir);

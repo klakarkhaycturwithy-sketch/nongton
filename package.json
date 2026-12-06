@@ -17,7 +17,8 @@
   ],
   "scripts": {
     "status": "node ./.nongton-core/bin/cli.js status",
-    "test": "node ./.nongton-core/bin/cli.js --version && node ./.nongton-core/bin/cli.js status"
+    "doctor": "node ./.nongton-core/bin/cli.js doctor",
+    "test": "node ./.nongton-core/bin/cli.js --version && node ./.nongton-core/bin/cli.js status && node ./.nongton-core/bin/cli.js doctor && node --test tests/cli.test.js"
   },
   "keywords": [
     "nongton",

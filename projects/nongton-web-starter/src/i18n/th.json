@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "title": "nongton Web Starter — ศูนย์รวมเครื่องมือและแม่แบบ Blue & White"
+  },
+  "nav": {
+    "skipToContent": "ข้ามไปยังเนื้อหาหลัก",
+    "builder": "ตัวสร้างคำสั่ง",
+    "domains": "โดเมนทั้ง 7",
+    "tokens": "Design System",
+    "guide": "คู่มือใช้งาน"
+  },
+  "runtime": {
+    "fetchWarning": "เปิดผ่านไฟล์ตรงอาจโหลดไฟล์คำแปลบางส่วนไม่ได้ แนะนำให้รันผ่าน npm run dev ในโฟลเดอร์นี้ครับ"
+  },
+  "hero": {
+    "badge": "โปรเจกต์นำร่องมาตรฐาน Blue & White + WCAG 2.2 AA",
+    "title": "ศูนย์รวมเครื่องมือและแม่แบบเว็บ nongton",
+    "lead": "แม่แบบเว็บไซต์สองภาษา (TH/EN) ที่แยก Design Tokens, การตรวจสอบอินพุต, สถานะหน้าจอครบชุด, และการทดสอบอัตโนมัติไว้อย่างเป็นระบบ พร้อมนำไปต่อยอดเป็นโปรเจกต์จริงได้ทันที",
+    "ctaPrimary": "ลองสร้างคำสั่ง /nongton",
+    "ctaSecondary": "สำรวจ Design Tokens",
+    "metricReadyValue": "29 / 29",
+    "metricReadyLabel": "รายการตรวจความพร้อมระบบ",
+    "metricDomainsValue": "7 โดเมน",
+    "metricDomainsLabel": "คลังผู้เชี่ยวชาญเฉพาะทาง",
+    "metricRolesValue": "8 บทบาท",
+    "metricRolesLabel": "ทีมค้นคว้า ตรวจสอบ และ QA",
+    "metricWcagValue": "AA 4.5:1+",
+    "metricWcagLabel": "เกณฑ์คอนทราสต์ WCAG 2.2"
+  },
+  "builder": {
+    "title": "ตัวช่วยสร้างคำสั่ง /nongton",
+    "subtitle": "เลือกโดเมนที่ต้องการ ระดับการตรวจสอบ และพิมพ์โจทย์ เพื่อสร้างคำสั่งพร้อมใช้งานในแชท",
+    "domainLabel": "เลือกโดเมนผู้เชี่ยวชาญ",
+    "depthLegend": "เลือกระดับการตรวจสอบ (Claim Ledger)",
+    "depthLightTitle": "เบา",
+    "depthLightDesc": "คำถามทั่วไปหรือแก้ไขจุดเล็ก",
+    "depthNormalTitle": "ปกติ",
+    "depthNormalDesc": "งานสร้างเว็บและรายงานทั่วไป",
+    "depthStrictTitle": "เข้ม",
+    "depthStrictDesc": "ตัดสินใจสำคัญพร้อม Red-Team",
+    "promptLabel": "พิมพ์โจทย์หรือสิ่งที่ต้องการให้ช่วย",
+    "promptPlaceholder": "เช่น ออกแบบหน้า Landing Page สำหรับเว็บขายคอร์สเรียนออนไลน์ โทน Blue & White...",
+    "presetPrefix": "ตัวอย่างด่วน:",
+    "presetWeb": "ออกแบบเว็บแอป",
+    "presetResearch": "เปรียบเทียบข้อมูล",
+    "presetStudy": "สรุปบทเรียน",
+    "generateBtn": "สร้างคำสั่ง /nongton",
+    "outputHeading": "คำสั่งที่สร้างได้",
+    "copyBtn": "คัดลอกคำสั่ง",
+    "copiedBtn": "คัดลอกแล้ว",
+    "errorTooShort": "กรุณาพิมพ์รายละเอียดโจทย์อย่างน้อย 3 ตัวอักษร ก่อนสร้างคำสั่ง",
+    "copySuccess": "คัดลอกคำสั่งลงคลิปบอร์ดเรียบร้อยแล้ว",
+    "copyFallback": "เบราว์เซอร์ไม่อนุญาตให้คัดลอกอัตโนมัติ กรุณากดคัดลอกจากกล่องข้อความด้านบน"
+  },
+  "domains": {
+    "title": "คลังผู้เชี่ยวชาญ 7 Domain Packs",
+    "subtitle": "ค้นหาหรือกรองตามหมวดหมู่ แล้วกดเลือกเพื่อส่งเข้าตัวสร้างคำสั่งด้านบนได้ทันที",
+    "searchLabel": "ค้นหาโดเมน",
+    "searchPlaceholder": "พิมพ์คำค้น เช่น เว็บ, เกม, ค้นคว้า...",
+    "filterAll": "ทั้งหมด (7)",
+    "filterWebUx": "เว็บและดีไซน์",
+    "filterResearchPlan": "ค้นคว้าและวางแผน",
+    "filterStudyGame": "งานเรียนและเกม",
+    "useInBuilder": "ใช้ในตัวสร้างคำสั่ง",
+    "emptyTitle": "ไม่พบโดเมนที่ตรงกับคำค้น",
+    "emptyDesc": "ลองเปลี่ยนคำค้นหาใหม่ หรือกดล้างตัวกรองเพื่อดูโดเมนทั้งหมด",
+    "resetFilterBtn": "ล้างตัวกรอง"
+  },
+  "tokens": {
+    "title": "Design System และตัวอย่างสถานะปุ่ม",
+    "subtitle": "กดที่การ์ดสีเพื่อคัดลอกชื่อตัวแปร CSS จาก tokens.css และทดลองสถานะ UI ที่จำเป็น",
+    "paletteHeading": "ชุดสีหลัก Blue & White (WCAG 2.2 AA)",
+    "copiedTokenPrefix": "คัดลอกตัวแปรแล้ว: ",
+    "statesHeading": "ตัวอย่างสถานะคอมโพเนนต์ (Component States)",
+    "stateDefault": "ปุ่มปกติ (Default)",
+    "stateDisabled": "ปิดใช้งาน (Disabled)",
+    "stateLoadingIdle": "จำลองสถานะ Loading",
+    "stateLoadingBusy": "กำลังโหลดข้อมูล...",
+    "stateLoadingDone": "โหลดข้อมูลสำเร็จ (Success State)",
+    "stateErrorTrigger": "จำลองสถานะ Error",
+    "stateErrorDismiss": "ซ่อนข้อความ Error",
+    "stateErrorMessage": "ตัวอย่างข้อความแจ้งเตือนเมื่อการเชื่อมต่อหรือข้อมูลผิดพลาด (Error State)"
+  },
+  "footer": {
+    "summary": "nongton v2.1.0 — โปรเจกต์นำร่อง Blue & White Starter Template (Zero Dependencies)",
+    "guideNote": "ดูเอกสารโครงสร้างและสัญญาอนุญาตฟอนต์ได้ที่ docs/ และ ASSETS.md"
+  }
+}

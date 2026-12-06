@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nongton Web Starter — ศูนย์รวมเครื่องมือและแม่แบบ Blue &amp; White</title>
+  <meta name="description" content="Blue & White bilingual (TH/EN) starter website and reusable design-token template for nongton.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="nav.skipToContent">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <div id="runtime-warning" class="runtime-warning hidden" role="status" data-i18n="runtime.fetchWarning">
+    เปิดผ่านไฟล์ตรงอาจโหลดไฟล์คำแปลบางส่วนไม่ได้ แนะนำให้รันผ่าน npm run dev ในโฟลเดอร์นี้ครับ
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="#top">
+        <span class="brand-mark" aria-hidden="true">NT</span>
+        <span>nongton</span>
+      </a>
+
+      <div class="header-controls">
+        <nav aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#builder-section" data-i18n="nav.builder">ตัวสร้างคำสั่ง</a></li>
+            <li><a class="nav-link" href="#domains-section" data-i18n="nav.domains">โดเมนทั้ง 7</a></li>
+            <li><a class="nav-link" href="#tokens-section" data-i18n="nav.tokens">Design System</a></li>
+            <li><a class="nav-link" href="#footer-section" data-i18n="nav.guide">คู่มือใช้งาน</a></li>
+          </ul>
+        </nav>
+
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang-choice="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="hero-section">
+      <div class="container">
+        <div class="hero-badge" data-i18n="hero.badge">โปรเจกต์นำร่องมาตรฐาน Blue &amp; White + WCAG 2.2 AA</div>
+        <h1 class="hero-title" data-i18n="hero.title">ศูนย์รวมเครื่องมือและแม่แบบเว็บ nongton</h1>
+        <p class="hero-lead" data-i18n="hero.lead">
+          แม่แบบเว็บไซต์สองภาษา (TH/EN) ที่แยก Design Tokens, การตรวจสอบอินพุต, สถานะหน้าจอครบชุด, และการทดสอบอัตโนมัติไว้อย่างเป็นระบบ พร้อมนำไปต่อยอดเป็นโปรเจกต์จริงได้ทันที
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#builder-section" data-i18n="hero.ctaPrimary">ลองสร้างคำสั่ง /nongton</a>
+          <a class="btn btn-secondary" href="#tokens-section" data-i18n="hero.ctaSecondary">สำรวจ Design Tokens</a>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value" data-i18n="hero.metricReadyValue">29 / 29</div>
+            <p class="metric-label" data-i18n="hero.metricReadyLabel">รายการตรวจความพร้อมระบบ</p>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" data-i18n="hero.metricDomainsValue">7 โดเมน</div>
+            <p class="metric-label" data-i18n="hero.metricDomainsLabel">คลังผู้เชี่ยวชาญเฉพาะทาง</p>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" data-i18n="hero.metricRolesValue">8 บทบาท</div>
+            <p class="metric-label" data-i18n="hero.metricRolesLabel">ทีมค้นคว้า ตรวจสอบ และ QA</p>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" data-i18n="hero.metricWcagValue">AA 4.5:1+</div>
+            <p class="metric-label" data-i18n="hero.metricWcagLabel">เกณฑ์คอนทราสต์ WCAG 2.2</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="builder-section" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="builder.title">ตัวช่วยสร้างคำสั่ง /nongton</h2>
+          <p class="section-subtitle" data-i18n="builder.subtitle">
+            เลือกโดเมนที่ต้องการ ระดับการตรวจสอบ และพิมพ์โจทย์ เพื่อสร้างคำสั่งพร้อมใช้งานในแชท
+          </p>
+        </div>
+
+        <div class="panel-card">
+          <form id="command-builder-form" novalidate>
+            <div class="builder-grid">
+              <div class="field-group">
+                <label class="field-label" for="builder-domain" data-i18n="builder.domainLabel">เลือกโดเมนผู้เชี่ยวชาญ</label>
+                <select id="builder-domain" class="field-control"></select>
+              </div>
+
+              <fieldset class="depth-fieldset">
+                <legend class="field-label" data-i18n="builder.depthLegend">เลือกระดับการตรวจสอบ (Claim Ledger)</legend>
+                <div class="depth-grid">
+                  <div class="depth-option">
+                    <input class="depth-radio" type="radio" id="depth-light" name="depth" value="light">
+                    <label class="depth-label" for="depth-light">
+                      <span class="depth-title" data-i18n="builder.depthLightTitle">เบา</span>
+                      <span class="depth-desc" data-i18n="builder.depthLightDesc">คำถามทั่วไปหรือแก้ไขจุดเล็ก</span>
+                    </label>
+                  </div>
+                  <div class="depth-option">
+                    <input class="depth-radio" type="radio" id="depth-normal" name="depth" value="normal" checked>
+                    <label class="depth-label" for="depth-normal">
+                      <span class="depth-title" data-i18n="builder.depthNormalTitle">ปกติ</span>
+                      <span class="depth-desc" data-i18n="builder.depthNormalDesc">งานสร้างเว็บและรายงานทั่วไป</span>
+                    </label>
+                  </div>
+                  <div class="depth-option">
+                    <input class="depth-radio" type="radio" id="depth-strict" name="depth" value="strict">
+                    <label class="depth-label" for="depth-strict">
+                      <span class="depth-title" data-i18n="builder.depthStrictTitle">เข้ม</span>
+                      <span class="depth-desc" data-i18n="builder.depthStrictDesc">ตัดสินใจสำคัญพร้อม Red-Team</span>
+                    </label>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="builder-prompt" data-i18n="builder.promptLabel">พิมพ์โจทย์หรือสิ่งที่ต้องการให้ช่วย</label>
+              <textarea
+                id="builder-prompt"
+                class="field-control field-textarea"
+                data-i18n-placeholder="builder.promptPlaceholder"
+                placeholder="เช่น ออกแบบหน้า Landing Page สำหรับเว็บขายคอร์สเรียนออนไลน์ โทน Blue & White..."
+              ></textarea>
+            </div>
+
+            <div class="preset-row">
+              <span class="field-label" data-i18n="builder.presetPrefix">ตัวอย่างด่วน:</span>
+              <button type="button" class="chip-btn" data-preset-domain="web-design-development" data-i18n="builder.presetWeb">ออกแบบเว็บแอป</button>
+              <button type="button" class="chip-btn" data-preset-domain="research-and-analysis" data-i18n="builder.presetResearch">เปรียบเทียบข้อมูล</button>
+              <button type="button" class="chip-btn" data-preset-domain="academic-and-writing" data-i18n="builder.presetStudy">สรุปบทเรียน</button>
+            </div>
+
+            <button type="submit" id="generate-command-btn" class="btn btn-primary" data-i18n="builder.generateBtn">สร้างคำสั่ง /nongton</button>
+
+            <div id="builder-error" class="alert-box alert-error hidden" role="alert"></div>
+          </form>
+
+          <div id="command-output-panel" class="command-output-box hidden" aria-live="polite">
+            <div class="command-output-header">
+              <strong data-i18n="builder.outputHeading">คำสั่งที่สร้างได้</strong>
+              <button type="button" id="copy-command-btn" class="btn btn-secondary btn-compact" data-i18n="builder.copyBtn">คัดลอกคำสั่ง</button>
+            </div>
+            <code id="command-output-code" class="command-code"></code>
+            <div id="copy-command-feedback" class="alert-box hidden" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="domains-section" class="section section-surface">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="domains.title">คลังผู้เชี่ยวชาญ 7 Domain Packs</h2>
+          <p class="section-subtitle" data-i18n="domains.subtitle">
+            ค้นหาหรือกรองตามหมวดหมู่ แล้วกดเลือกเพื่อส่งเข้าตัวสร้างคำสั่งด้านบนได้ทันที
+          </p>
+        </div>
+
+        <div class="explorer-toolbar">
+          <div class="search-wrap">
+            <label class="sr-only" for="domain-search-input" data-i18n="domains.searchLabel">ค้นหาโดเมน</label>
+            <input
+              id="domain-search-input"
+              type="search"
+              class="field-control"
+              data-i18n-placeholder="domains.searchPlaceholder"
+              placeholder="พิมพ์คำค้น เช่น เว็บ, เกม, ค้นคว้า..."
+            >
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Domain categories">
+            <button type="button" class="chip-btn" data-filter-category="all" aria-pressed="true" data-i18n="domains.filterAll">ทั้งหมด (7)</button>
+            <button type="button" class="chip-btn" data-filter-category="web-ux" aria-pressed="false" data-i18n="domains.filterWebUx">เว็บและดีไซน์</button>
+            <button type="button" class="chip-btn" data-filter-category="research-plan" aria-pressed="false" data-i18n="domains.filterResearchPlan">ค้นคว้าและวางแผน</button>
+            <button type="button" class="chip-btn" data-filter-category="study-game" aria-pressed="false" data-i18n="domains.filterStudyGame">งานเรียนและเกม</button>
+          </div>
+        </div>
+
+        <div id="domain-grid" class="domain-grid"></div>
+
+        <div id="domain-empty-state" class="empty-state hidden">
+          <h3 data-i18n="domains.emptyTitle">ไม่พบโดเมนที่ตรงกับคำค้น</h3>
+          <p class="section-subtitle" data-i18n="domains.emptyDesc">ลองเปลี่ยนคำค้นหาใหม่ หรือกดล้างตัวกรองเพื่อดูโดเมนทั้งหมด</p>
+          <div style="margin-top: var(--space-3);">
+            <button type="button" id="reset-domain-filters" class="btn btn-secondary" data-i18n="domains.resetFilterBtn">ล้างตัวกรอง</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokens-section" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="tokens.title">Design System และตัวอย่างสถานะปุ่ม</h2>
+          <p class="section-subtitle" data-i18n="tokens.subtitle">
+            กดที่การ์ดสีเพื่อคัดลอกชื่อตัวแปร CSS จาก tokens.css และทดลองสถานะ UI ที่จำเป็น
+          </p>
+        </div>
+
+        <div class="tokens-layout">
+          <div class="panel-card">
+            <h3 class="domain-title" data-i18n="tokens.paletteHeading">ชุดสีหลัก Blue &amp; White (WCAG 2.2 AA)</h3>
+            <div class="swatch-grid">
+              <button type="button" class="swatch-btn" data-token-var="--color-bg">
+                <span class="swatch-preview swatch-bg" aria-hidden="true"></span>
+                <span class="swatch-name">--color-bg (#FFFFFF)</span>
+                <span class="swatch-ratio">Base Page Surface</span>
+              </button>
+              <button type="button" class="swatch-btn" data-token-var="--color-surface">
+                <span class="swatch-preview swatch-surface" aria-hidden="true"></span>
+                <span class="swatch-name">--color-surface (#F4F8FD)</span>
+                <span class="swatch-ratio">Soft Blue Card</span>
+              </button>
+              <button type="button" class="swatch-btn" data-token-var="--color-primary">
+                <span class="swatch-preview swatch-primary" aria-hidden="true"></span>
+                <span class="swatch-name">--color-primary (#1D4ED8)</span>
+                <span class="swatch-ratio">Contrast 6.70:1</span>
+              </button>
+              <button type="button" class="swatch-btn" data-token-var="--color-primary-hover">
+                <span class="swatch-preview swatch-primary-hover" aria-hidden="true"></span>
+                <span class="swatch-name">--color-primary-hover (#1E40AF)</span>
+                <span class="swatch-ratio">Contrast 8.72:1</span>
+              </button>
+              <button type="button" class="swatch-btn" data-token-var="--color-text">
+                <span class="swatch-preview swatch-text" aria-hidden="true"></span>
+                <span class="swatch-name">--color-text (#0F172A)</span>
+                <span class="swatch-ratio">Contrast 17.85:1</span>
+              </button>
+              <button type="button" class="swatch-btn" data-token-var="--color-text-muted">
+                <span class="swatch-preview swatch-muted" aria-hidden="true"></span>
+                <span class="swatch-name">--color-text-muted (#475569)</span>
+                <span class="swatch-ratio">Contrast 7.58:1</span>
+              </button>
+            </div>
+            <div id="token-copy-feedback" class="alert-box hidden" role="status"></div>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="domain-title" data-i18n="tokens.statesHeading">ตัวอย่างสถานะคอมโพเนนต์ (Component States)</h3>
+            <div class="states-row">
+              <button type="button" class="btn btn-primary" data-i18n="tokens.stateDefault">ปุ่มปกติ (Default)</button>
+              <button type="button" class="btn btn-secondary" disabled data-i18n="tokens.stateDisabled">ปิดใช้งาน (Disabled)</button>
+              <button type="button" id="demo-loading-btn" class="btn btn-secondary" data-i18n="tokens.stateLoadingIdle">จำลองสถานะ Loading</button>
+              <button type="button" id="demo-error-btn" class="btn btn-secondary" data-i18n="tokens.stateErrorTrigger">จำลองสถานะ Error</button>
+            </div>
+            <div id="demo-loading-feedback" class="alert-box hidden" role="status"></div>
+            <div id="demo-error-box" class="alert-box alert-error hidden" role="alert" data-i18n="tokens.stateErrorMessage">
+              ตัวอย่างข้อความแจ้งเตือนเมื่อการเชื่อมต่อหรือข้อมูลผิดพลาด (Error State)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer-section" class="site-footer">
+    <div class="container footer-inner">
+      <p style="margin: 0;" data-i18n="footer.summary">nongton v2.1.0 — โปรเจกต์นำร่อง Blue &amp; White Starter Template (Zero Dependencies)</p>
+      <p style="margin: 0;" data-i18n="footer.guideNote">ดูเอกสารโครงสร้างและสัญญาอนุญาตฟอนต์ได้ที่ docs/ และ ASSETS.md</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

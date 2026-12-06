@@ -1,0 +1,136 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const REPO_ROOT = path.resolve(__dirname, "..");
+const CORE_CLI = path.join(REPO_ROOT, ".nongton-core", "bin", "cli.js");
+const BRIDGE_CLI = path.join(REPO_ROOT, "bin", "cli.js");
+const PACKAGE_META = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
+
+function runCli(scriptPath, cliArgs, workingDir) {
+  return spawnSync(process.execPath, [scriptPath, ...cliArgs], {
+    cwd: workingDir,
+    encoding: "utf8"
+  });
+}
+
+function createScratchWorkspace(testContext) {
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), "nongton-cli-suite-"));
+  testContext.after(() => {
+    fs.rmSync(scratchDir, { recursive: true, force: true });
+  });
+  return scratchDir;
+}
+
+test("--version prints package version on both core and legacy bridge CLIs", () => {
+  const coreProcess = runCli(CORE_CLI, ["--version"], REPO_ROOT);
+  assert.equal(coreProcess.status, 0);
+  assert.equal(coreProcess.stdout.trim(), PACKAGE_META.version);
+
+  const bridgeProcess = runCli(BRIDGE_CLI, ["--version"], REPO_ROOT);
+  assert.equal(bridgeProcess.status, 0);
+  assert.equal(bridgeProcess.stdout.trim(), PACKAGE_META.version);
+});
+
+test("init scaffolds complete workspace and status reports all READY", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  const initProcess = runCli(CORE_CLI, ["init"], workspaceDir);
+  assert.equal(initProcess.status, 0);
+
+  const statusProcess = runCli(CORE_CLI, ["status"], workspaceDir);
+  assert.equal(statusProcess.status, 0);
+  assert.match(statusProcess.stdout, /\[READY\s*\] AGENTS\.md/);
+  assert.doesNotMatch(statusProcess.stdout, /\[MISSING\]/);
+});
+
+test("init without --force preserves customized memory files", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+
+  const memoryDocs = [
+    "PROJECT_MEMORY.md",
+    "DECISIONS.md",
+    "BACKLOG.md",
+    "CHANGELOG.md",
+    "SOURCES.md"
+  ];
+  const sentinelLine = "\n<!-- custom-user-note -->\n";
+  for (const docName of memoryDocs) {
+    const docPath = path.join(workspaceDir, ".nongton-core", "context", docName);
+    fs.appendFileSync(docPath, sentinelLine, "utf8");
+  }
+
+  const secondInit = runCli(CORE_CLI, ["init"], workspaceDir);
+  assert.equal(secondInit.status, 0);
+
+  for (const docName of memoryDocs) {
+    const docPath = path.join(workspaceDir, ".nongton-core", "context", docName);
+    const preservedContent = fs.readFileSync(docPath, "utf8");
+    assert.ok(preservedContent.includes("<!-- custom-user-note -->"), `${docName} should be preserved`);
+  }
+});
+
+test("update backs up all overwritable files including .vscode/settings.json and skills-lock.json", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+
+  const trackedFiles = [
+    "AGENTS.md",
+    ".gitignore",
+    path.join(".vscode", "settings.json"),
+    path.join(".nongton-core", "skills-lock.json"),
+    path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
+    path.join(".nongton-core", "domains", "web-design-development.md"),
+    path.join(".agents", "skills", "nongton", "SKILL.md")
+  ];
+
+  for (const relativePath of trackedFiles) {
+    const fullPath = path.join(workspaceDir, relativePath);
+    fs.writeFileSync(fullPath, `MARKER:${relativePath}`, "utf8");
+  }
+
+  const updateProcess = runCli(CORE_CLI, ["update"], workspaceDir);
+  assert.equal(updateProcess.status, 0);
+
+  const backupsRoot = path.join(workspaceDir, ".storage", ".backups");
+  const backupBatches = fs.readdirSync(backupsRoot);
+  assert.equal(backupBatches.length, 1);
+
+  const batchDir = path.join(backupsRoot, backupBatches[0]);
+  for (const relativePath of trackedFiles) {
+    const backedUpPath = path.join(batchDir, relativePath);
+    assert.ok(fs.existsSync(backedUpPath), `Missing backup for ${relativePath}`);
+    assert.equal(fs.readFileSync(backedUpPath, "utf8"), `MARKER:${relativePath}`);
+  }
+});
+
+test("doctor passes on a freshly initialized workspace and reports AGENTS.md bytes", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+
+  const doctorProcess = runCli(CORE_CLI, ["doctor"], workspaceDir);
+  assert.equal(doctorProcess.status, 0);
+  assert.match(doctorProcess.stdout, /Workspace readiness:/);
+  assert.match(doctorProcess.stdout, /AGENTS\.md is \d+ \/ 24000 bytes/);
+  assert.match(doctorProcess.stdout, /No legacy storage paths found in PROJECT_MEMORY\.md/);
+});
+
+test("doctor fails when AGENTS.md exceeds 24000 bytes or required files are missing", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+
+  const agentsPath = path.join(workspaceDir, "AGENTS.md");
+  fs.writeFileSync(agentsPath, "A".repeat(24005), "utf8");
+  const oversizeDoctor = runCli(CORE_CLI, ["doctor"], workspaceDir);
+  assert.equal(oversizeDoctor.status, 1);
+  assert.match(oversizeDoctor.stdout, /\[FAIL\] AGENTS\.md exceeds 24000-byte limit/);
+
+  fs.writeFileSync(agentsPath, "# Small AGENTS\n", "utf8");
+  fs.rmSync(path.join(workspaceDir, ".vscode", "settings.json"), { force: true });
+  const missingDoctor = runCli(CORE_CLI, ["doctor"], workspaceDir);
+  assert.equal(missingDoctor.status, 1);
+  assert.match(missingDoctor.stdout, /\[FAIL\] Missing 1 workspace item\(s\)/);
+});
