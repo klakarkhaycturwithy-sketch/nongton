@@ -1,6 +1,7 @@
 import { MODEL_HYDROGEN, MODEL_NEON } from "./model-router.js";
 
-const GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1/interactions";
+const GEMINI_INTERACTIONS_V1_URL = "https://generativelanguage.googleapis.com/v1/interactions";
+const GEMINI_INTERACTIONS_V1BETA_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const TRANSIENT_STATUS_CODES = new Set([500, 502, 503, 504]);
 const FALLBACK_STATUS_CODES = new Set([429, 500, 502, 503, 504]);
 const MAX_RETRY_ATTEMPTS = 1;
@@ -143,7 +144,8 @@ async function callGeminiOnce({
   imageAttachment,
   fetchImpl
 }) {
-  const httpResponse = await fetchImpl(GEMINI_INTERACTIONS_URL, {
+  const endpointUrl = imageAttachment ? GEMINI_INTERACTIONS_V1BETA_URL : GEMINI_INTERACTIONS_V1_URL;
+  const httpResponse = await fetchImpl(endpointUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

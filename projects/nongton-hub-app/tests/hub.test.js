@@ -390,10 +390,12 @@ test("Dashboard i18n files have identical keys and styles contain zero hard-code
 
 test("POST /api/chat supports multimodal image-only auto-analysis and blocks invalid image MIME", async (testContext) => {
   let capturedInput = null;
+  let capturedEndpoint = "";
   const tinyPngBase64 =
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=";
 
-  const mockFetch = async (_targetUrl, fetchInit) => {
+  const mockFetch = async (targetUrl, fetchInit) => {
+    capturedEndpoint = targetUrl;
     const sentBody = JSON.parse(fetchInit.body);
     capturedInput = sentBody.input;
     return {
@@ -447,6 +449,7 @@ test("POST /api/chat supports multimodal image-only auto-analysis and blocks inv
   const validImageBody = await validImageResp.json();
   assert.equal(validImageBody.hasImage, true);
   assert.equal(validImageBody.reply, "Analyzed image cleanly.");
+  assert.equal(capturedEndpoint, "https://generativelanguage.googleapis.com/v1beta/interactions");
   assert.ok(Array.isArray(capturedInput));
   assert.equal(capturedInput[0].type, "image");
   assert.equal(capturedInput[0].mime_type, "image/png");
