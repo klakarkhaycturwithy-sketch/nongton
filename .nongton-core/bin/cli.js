@@ -349,6 +349,26 @@ function evaluateWorkspaceReadiness(targetDir) {
   };
 }
 
+function findInvalidRouteIssue(routesList, targetDir) {
+  const validTiers = new Set(["fast-high", "deep-high"]);
+  for (const routeEntry of routesList) {
+    if (!validTiers.has(routeEntry.reasoningTier)) {
+      return `invalid tier "${routeEntry.reasoningTier}" in route ${routeEntry.intent}`;
+    }
+    const refs = [
+      ...(routeEntry.agents || []),
+      ...(routeEntry.domainPacks || []),
+      ...(routeEntry.references || []),
+      ...(routeEntry.workflow ? [routeEntry.workflow] : [])
+    ];
+    const missingRef = refs.find((relPath) => !fs.existsSync(path.join(targetDir, relPath)));
+    if (missingRef) {
+      return `route ${routeEntry.intent} references missing file: ${missingRef}`;
+    }
+  }
+  return "";
+}
+
 function evaluateRoutingMatrix(targetDir) {
   const matrixPath = path.join(targetDir, ".nongton-core", "routing-matrix.json");
   if (!fs.existsSync(matrixPath)) {
@@ -359,6 +379,10 @@ function evaluateRoutingMatrix(targetDir) {
     const routesList = Array.isArray(matrixDoc.routes) ? matrixDoc.routes : [];
     if (routesList.length === 0) {
       return { status: "FAIL", message: "routing-matrix.json has no routes defined" };
+    }
+    const routeIssue = findInvalidRouteIssue(routesList, targetDir);
+    if (routeIssue) {
+      return { status: "FAIL", message: `routing-matrix.json ${routeIssue}` };
     }
     return {
       status: "PASS",
@@ -471,12 +495,20 @@ function main() {
     return;
   }
   const commandRunners = {
+    auto: runSmartSingleCommand,
+    update: runSmartSingleCommand,
     init: (dir) => runInitCommand(dir, hasForceFlag),
     status: runStatusCommand,
     doctor: runDoctorCommand,
     eval: runEvalCommand
   };
-  const selectedRunner = commandRunners[commandName] || runSmartSingleCommand;
+  const selectedRunner = commandRunners[commandName];
+  if (!selectedRunner) {
+    console.error(`\n[ERROR] Unknown command "${commandName}". No files were modified.`);
+    printHelpBanner();
+    process.exitCode = 1;
+    return;
+  }
   selectedRunner(targetDir);
 }
 

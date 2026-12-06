@@ -16,7 +16,7 @@
   "modelHydrogen": "Gemini 4 Hydrogen (High)",
   "memoryHeading": "Memory Vault (.nongton-core)",
   "setupHeading": "Enable Live Mode (Gemini API)",
-  "setupNote": "Copy root .env.example to .env, add GEMINI_API_KEY from Google AI Studio (ai.google.dev), and restart npm run dev. Your key stays strictly server-side.",
+  "setupNote": "Copy projects/nongton-hub-app/.env.example to projects/nongton-hub-app/.env, add GEMINI_API_KEY from Google AI Studio (ai.google.dev), and restart npm run dev. Your key stays strictly server-side.",
   "chatHeading": "Chat with Nongton",
   "clearChatBtn": "Clear Chat",
   "welcomeMeta": "Nongton (Ready)",
@@ -38,5 +38,8 @@
   "sendingBtn": "Processing...",
   "userLabel": "nongton",
   "errorEmpty": "Please enter at least 2 characters or attach an image before sending.",
+  "errorUnauthorized": "Please enter a valid HUB_ACCESS_TOKEN in the sidebar before sending.",
+  "accessTokenLabel": "Access Token (HUB_ACCESS_TOKEN)",
+  "accessTokenPlaceholder": "Enter cloud access token...",
   "errorNetwork": "Unable to reach the backend API. Confirm the local server is running."
 }

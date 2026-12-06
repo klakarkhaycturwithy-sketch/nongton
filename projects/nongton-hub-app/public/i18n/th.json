@@ -16,7 +16,7 @@
   "modelHydrogen": "Gemini 4 Hydrogen (High)",
   "memoryHeading": "สถานะคลังความจำ (.nongton-core)",
   "setupHeading": "วิธีเปิดโหมด Live (Gemini API)",
-  "setupNote": "คัดลอก .env.example ที่โฟลเดอร์หลักเป็น .env แล้วใส่ GEMINI_API_KEY จาก Google AI Studio (ai.google.dev) จากนั้นรีสตาร์ต npm run dev (API Key จะถูกเก็บเฉพาะฝั่ง Server ไม่ส่งมาที่เบราว์เซอร์)",
+  "setupNote": "คัดลอก projects/nongton-hub-app/.env.example เป็น projects/nongton-hub-app/.env แล้วใส่ GEMINI_API_KEY จาก Google AI Studio (ai.google.dev) จากนั้นรีสตาร์ต npm run dev (API Key จะถูกเก็บเฉพาะฝั่ง Server ไม่ส่งมาที่เบราว์เซอร์)",
   "chatHeading": "ห้องสนทนากับผู้ช่วย Nongton",
   "clearChatBtn": "ล้างประวัติแชท",
   "welcomeMeta": "Nongton (พร้อมใช้งาน)",
@@ -38,5 +38,8 @@
   "sendingBtn": "กำลังประมวลผล...",
   "userLabel": "คุณ nongton",
   "errorEmpty": "กรุณาพิมพ์ข้อความอย่างน้อย 2 ตัวอักษร หรือแนบรูปภาพก่อนส่งครับ",
+  "errorUnauthorized": "กรุณากรอก HUB_ACCESS_TOKEN ที่ถูกต้องในช่องด้านซ้ายก่อนส่งคำสั่ง",
+  "accessTokenLabel": "รหัสเข้าถึง (HUB_ACCESS_TOKEN)",
+  "accessTokenPlaceholder": "กรอกรหัสผ่านสำหรับใช้งานบนคลาวด์...",
   "errorNetwork": "ไม่สามารถเชื่อมต่อ Backend API ได้ กรุณาตรวจว่าเซิร์ฟเวอร์กำลังรันอยู่"
 }

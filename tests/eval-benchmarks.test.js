@@ -38,6 +38,9 @@ test("classifyPromptIntent handles both Thai and English prompts accurately", ()
   assert.equal(classifyPromptIntent("Please audit deployment security and secrets"), "security_audit");
   assert.equal(classifyPromptIntent("ช่วยดีบัค bug error 500 ที่ webhook"), "bug_investigation");
   assert.equal(classifyPromptIntent("Build a new feature function with unit test"), "code_implementation");
+  assert.equal(classifyPromptIntent("How do I deploy a website?"), "web_architecture");
+  assert.equal(classifyPromptIntent("Design an error state UI for a website"), "web_architecture");
+  assert.equal(classifyPromptIntent("ช่วยทำเว็บไซต์ 2 ภาษา"), "web_architecture");
   assert.equal(classifyPromptIntent("What is a clean API?"), "quick_question");
 });
 

@@ -54,6 +54,12 @@ export function loadWorkspaceEnv(workspaceRoot, processEnv = process.env) {
   const lineChannelSecret = String(mergedVars.LINE_CHANNEL_SECRET || "").trim();
   const lineChannelAccessToken = String(mergedVars.LINE_CHANNEL_ACCESS_TOKEN || "").trim();
   const lineConfigured = lineChannelSecret.length > 0 && lineChannelAccessToken.length > 0;
+  const hubAccessToken = String(mergedVars.HUB_ACCESS_TOKEN || "").trim();
+  const rawRateMax = Number(mergedVars.RATE_LIMIT_MAX || 20);
+  const rawRateWindow = Number(mergedVars.RATE_LIMIT_WINDOW_MS || 60000);
+  const rateLimitMax = Number.isFinite(rawRateMax) && rawRateMax > 0 ? rawRateMax : 20;
+  const rateLimitWindowMs =
+    Number.isFinite(rawRateWindow) && rawRateWindow >= 1000 ? rawRateWindow : 60000;
 
   const keyByProvider = {
     gemini: geminiApiKey,
@@ -78,6 +84,9 @@ export function loadWorkspaceEnv(workspaceRoot, processEnv = process.env) {
     lineChannelSecret,
     lineChannelAccessToken,
     lineConfigured,
+    hubAccessToken,
+    rateLimitMax,
+    rateLimitWindowMs,
     host: activeHost,
     port: Number.isFinite(hubPort) && hubPort >= 0 ? hubPort : 4180
   };
@@ -93,6 +102,7 @@ export function buildPublicRuntimeStatus(runtimeConfig) {
     thinkingLevel: ENFORCED_THINKING_LEVEL,
     hasApiKey: runtimeConfig.hasApiKey,
     lineConfigured: Boolean(runtimeConfig.lineConfigured),
+    authRequired: Boolean(runtimeConfig.hubAccessToken),
     version: "1.0.0"
   };
 }

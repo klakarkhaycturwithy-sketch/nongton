@@ -458,3 +458,71 @@ test("POST /api/chat supports multimodal image-only auto-analysis and blocks inv
   assert.equal(capturedInput[1].type, "text");
   assert.ok(capturedInput[1].text.length > 10);
 });
+
+test("Server enforces HUB_ACCESS_TOKEN, rate limiting (429), and sanitized 502 errors without leaking secrets", async (testContext) => {
+  const accessToken = "super-secret-hub-token-999";
+  const failingFetch = async () => {
+    throw new Error("Sensitive upstream stack details");
+  };
+
+  const baseUrl = await startTestServer(testContext, {
+    runtimeConfig: {
+      provider: "gemini",
+      model: MODEL_HYDROGEN,
+      apiKey: "unit-test-secret-token",
+      hasApiKey: true,
+      mode: "live",
+      hubAccessToken: accessToken,
+      rateLimitMax: 2,
+      rateLimitWindowMs: 60000,
+      retryDelayMs: 0,
+      port: 0
+    },
+    fetchImpl: failingFetch
+  });
+
+  const healthResp = await fetch(`${baseUrl}/api/health`);
+  const healthText = await healthResp.text();
+  assert.equal(healthResp.status, 200);
+  assert.equal(JSON.parse(healthText).authRequired, true);
+  assert.equal(healthText.includes(accessToken), false);
+  assert.ok(healthResp.headers.get("content-security-policy"));
+
+  const unauthContext = await fetch(`${baseUrl}/api/context`);
+  assert.equal(unauthContext.status, 401);
+
+  const wrongChat = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-hub-token": "wrong-token" },
+    body: JSON.stringify({ message: "test auth" })
+  });
+  assert.equal(wrongChat.status, 401);
+
+  const authChat1 = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-hub-token": accessToken },
+    body: JSON.stringify({ message: "first request triggers sanitized 502" })
+  });
+  assert.equal(authChat1.status, 502);
+  const authBody1 = await authChat1.json();
+  assert.equal(authBody1.errorCode, "PROVIDER_ERROR");
+  assert.equal(authBody1.errorMessage, "AI service temporarily unavailable.");
+  assert.equal(JSON.stringify(authBody1).includes("Sensitive upstream"), false);
+
+  const authContext = await fetch(`${baseUrl}/api/context`, {
+    headers: { Authorization: `Bearer ${accessToken}` }
+  });
+  assert.equal(authContext.status, 200);
+
+  const rateLimitedResp = await fetch(`${baseUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-hub-token": accessToken },
+    body: JSON.stringify({ message: "third request hits rate limit" })
+  });
+  assert.equal(rateLimitedResp.status, 429);
+  assert.equal((await rateLimitedResp.json()).errorCode, "RATE_LIMITED");
+  assert.ok(Number(rateLimitedResp.headers.get("retry-after")) >= 1);
+
+  const healthAfterLimit = await fetch(`${baseUrl}/api/health`);
+  assert.equal(healthAfterLimit.status, 200);
+});

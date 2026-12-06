@@ -7,6 +7,7 @@ import { buildPublicRuntimeStatus, loadWorkspaceEnv } from "./env-loader.js";
 import { readContextOverview } from "./context-reader.js";
 import { processAgentMessage } from "./agent-brain.js";
 import { handleLineWebhookRequest } from "./line-webhook.js";
+import { createRateLimiter, extractClientAddress, verifyAccessToken } from "./security-guard.js";
 
 const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const APP_ROOT = path.resolve(SERVER_DIR, "..");
@@ -26,38 +27,84 @@ const MIME_TYPES = {
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
-  "Referrer-Policy": "no-referrer"
+  "Referrer-Policy": "no-referrer",
+  "Content-Security-Policy":
+    "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 };
 
-function sendJson(httpResponse, statusCode, bodyObject) {
+function sendJson(httpResponse, statusCode, bodyObject, extraHeaders = {}) {
   httpResponse.writeHead(statusCode, {
     ...SECURITY_HEADERS,
+    ...extraHeaders,
     "Content-Type": "application/json; charset=utf-8"
   });
   httpResponse.end(JSON.stringify(bodyObject));
+}
+
+function parseRequestPathname(rawUrl) {
+  try {
+    return new URL(rawUrl || "/", "http://127.0.0.1").pathname;
+  } catch (urlError) {
+    console.warn("[HUB_INVALID_URL]", urlError.message);
+    return null;
+  }
+}
+
+function enforceApiAccessAndRate(httpRequest, httpResponse, runtimeConfig, rateLimiter) {
+  if (!verifyAccessToken(httpRequest, runtimeConfig.hubAccessToken)) {
+    sendJson(httpResponse, 401, {
+      ok: false,
+      errorCode: "UNAUTHORIZED",
+      errorMessage: "Valid access token required."
+    });
+    return false;
+  }
+  const rateOutcome = rateLimiter.consume(extractClientAddress(httpRequest));
+  if (!rateOutcome.allowed) {
+    sendJson(
+      httpResponse,
+      429,
+      {
+        ok: false,
+        errorCode: "RATE_LIMITED",
+        errorMessage: `Too many requests. Retry in ${rateOutcome.retryAfterSeconds}s.`
+      },
+      { "Retry-After": String(rateOutcome.retryAfterSeconds) }
+    );
+    return false;
+  }
+  return true;
 }
 
 function readRequestBody(httpRequest, maxBytes) {
   return new Promise((resolve, reject) => {
     const bodyChunks = [];
     let totalBytes = 0;
+    let exceeded = false;
 
     httpRequest.on("data", (chunkBuffer) => {
+      if (exceeded) {
+        return;
+      }
       totalBytes += chunkBuffer.length;
       if (totalBytes > maxBytes) {
+        exceeded = true;
         reject(new Error("BODY_TOO_LARGE"));
-        httpRequest.destroy();
         return;
       }
       bodyChunks.push(chunkBuffer);
     });
 
     httpRequest.on("end", () => {
-      resolve(Buffer.concat(bodyChunks).toString("utf8"));
+      if (!exceeded) {
+        resolve(Buffer.concat(bodyChunks).toString("utf8"));
+      }
     });
 
     httpRequest.on("error", (streamError) => {
-      reject(streamError);
+      if (!exceeded) {
+        reject(streamError);
+      }
     });
   });
 }
@@ -105,7 +152,7 @@ async function handleChatEndpoint(httpRequest, httpResponse, workspaceRoot, runt
     sendJson(httpResponse, 502, {
       ok: false,
       errorCode: "PROVIDER_ERROR",
-      errorMessage: providerError.message || "AI provider request failed."
+      errorMessage: "AI service temporarily unavailable."
     });
   }
 }
@@ -144,9 +191,64 @@ async function handleLineWebhookEndpoint(
     sendJson(httpResponse, 502, {
       ok: false,
       errorCode: "LINE_WEBHOOK_ERROR",
-      errorMessage: webhookError.message || "LINE webhook processing failed."
+      errorMessage: "LINE webhook processing failed."
     });
   }
+}
+
+function handleContextRequest(httpRequest, httpResponse, hubContext) {
+  const { workspaceRoot, runtimeConfig, rateLimiter } = hubContext;
+  if (!enforceApiAccessAndRate(httpRequest, httpResponse, runtimeConfig, rateLimiter)) {
+    return;
+  }
+  sendJson(httpResponse, 200, { ok: true, overview: readContextOverview(workspaceRoot) });
+}
+
+async function handleProtectedChatRequest(httpRequest, httpResponse, hubContext) {
+  const { workspaceRoot, runtimeConfig, fetchImpl, rateLimiter } = hubContext;
+  if (!enforceApiAccessAndRate(httpRequest, httpResponse, runtimeConfig, rateLimiter)) {
+    return;
+  }
+  await handleChatEndpoint(httpRequest, httpResponse, workspaceRoot, runtimeConfig, fetchImpl);
+}
+
+async function routeHubRequest(httpRequest, httpResponse, hubContext) {
+  const pathname = parseRequestPathname(httpRequest.url);
+  if (!pathname) {
+    sendJson(httpResponse, 400, {
+      ok: false,
+      errorCode: "INVALID_URL",
+      errorMessage: "Malformed request URL."
+    });
+    return;
+  }
+
+  const routeKey = `${httpRequest.method} ${pathname}`;
+  const exactHandlers = {
+    "GET /api/health": () =>
+      sendJson(httpResponse, 200, buildPublicRuntimeStatus(hubContext.runtimeConfig)),
+    "GET /api/context": () => handleContextRequest(httpRequest, httpResponse, hubContext),
+    "POST /api/chat": () => handleProtectedChatRequest(httpRequest, httpResponse, hubContext),
+    "POST /api/line/webhook": () =>
+      handleLineWebhookEndpoint(
+        httpRequest,
+        httpResponse,
+        hubContext.workspaceRoot,
+        hubContext.runtimeConfig,
+        hubContext.fetchImpl,
+        hubContext.awaitLineEvents
+      )
+  };
+
+  if (Object.hasOwn(exactHandlers, routeKey)) {
+    await exactHandlers[routeKey]();
+    return;
+  }
+  if (httpRequest.method === "GET") {
+    serveStaticAsset(pathname, httpResponse);
+    return;
+  }
+  sendJson(httpResponse, 405, { ok: false, errorMessage: "Method not allowed." });
 }
 
 export function createHubServer(options = {}) {
@@ -154,44 +256,23 @@ export function createHubServer(options = {}) {
   const runtimeConfig = options.runtimeConfig || loadWorkspaceEnv(workspaceRoot);
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   const awaitLineEvents = options.awaitLineEvents === true;
+  const rateLimiter =
+    options.rateLimiter ||
+    createRateLimiter({
+      maxRequests: runtimeConfig.rateLimitMax,
+      windowMs: runtimeConfig.rateLimitWindowMs
+    });
+
+  const hubContext = {
+    workspaceRoot,
+    runtimeConfig,
+    fetchImpl,
+    awaitLineEvents,
+    rateLimiter
+  };
 
   return http.createServer(async (httpRequest, httpResponse) => {
-    const requestUrl = new URL(httpRequest.url || "/", "http://127.0.0.1");
-    const pathname = requestUrl.pathname;
-
-    if (httpRequest.method === "GET" && pathname === "/api/health") {
-      sendJson(httpResponse, 200, buildPublicRuntimeStatus(runtimeConfig));
-      return;
-    }
-
-    if (httpRequest.method === "GET" && pathname === "/api/context") {
-      sendJson(httpResponse, 200, { ok: true, overview: readContextOverview(workspaceRoot) });
-      return;
-    }
-
-    if (httpRequest.method === "POST" && pathname === "/api/chat") {
-      await handleChatEndpoint(httpRequest, httpResponse, workspaceRoot, runtimeConfig, fetchImpl);
-      return;
-    }
-
-    if (httpRequest.method === "POST" && pathname === "/api/line/webhook") {
-      await handleLineWebhookEndpoint(
-        httpRequest,
-        httpResponse,
-        workspaceRoot,
-        runtimeConfig,
-        fetchImpl,
-        awaitLineEvents
-      );
-      return;
-    }
-
-    if (httpRequest.method === "GET") {
-      serveStaticAsset(pathname, httpResponse);
-      return;
-    }
-
-    sendJson(httpResponse, 405, { ok: false, errorMessage: "Method not allowed." });
+    await routeHubRequest(httpRequest, httpResponse, hubContext);
   });
 }
 

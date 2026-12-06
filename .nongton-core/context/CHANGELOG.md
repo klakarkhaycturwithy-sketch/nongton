@@ -1,5 +1,17 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-06] เสริมความปลอดภัยระดับ HIGH ให้ `projects/nongton-hub-app/` (`B-17`)
+- สำรองไฟล์ทั้ง 13 รายการก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2312/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
+- **Token Auth & Rate Limiting:** สร้าง `projects/nongton-hub-app/server/security-guard.js` รองรับ `HUB_ACCESS_TOKEN` (ตรวจด้วย `SHA-256` + `crypto.timingSafeEqual` ผ่าน header `x-hub-token` หรือ `Authorization: Bearer`) และ Rate Limiter ต่อ IP (`RATE_LIMIT_MAX=20` / `RATE_LIMIT_WINDOW_MS=60000`, คืนค่า `HTTP 429` + `Retry-After`) สำหรับ `/api/chat` และ `/api/context` โดยคง `/api/health` และ LINE Webhook ไว้ตามปกติ
+- **Server & UI Hardening:** เพิ่ม `Content-Security-Policy` header, ดัก `new URL(...)` ผิดรูปด้วย `400 INVALID_URL`, ซ่อนข้อความ error ดิบจาก upstream ใน `502 PROVIDER_ERROR`/`LINE_WEBHOOK_ERROR`, เปลี่ยน `renderContextList()` ใน `public/app.js` จาก `innerHTML` เป็น `textContent`, และเพิ่มช่องกรอก `HUB_ACCESS_TOKEN` บนหน้า Dashboard อัตโนมัติเมื่อ `authRequired: true`
+- **Tests & Docs:** เพิ่ม Unit Test ตรวจ Auth (`401`), Rate Limit (`429`), CSP, และการซ่อน error ดิบใน `tests/hub.test.js` พร้อมอัปเดต `.env.example` และ `README.md`
+
+## [2026-12-06] แก้ประเด็นระดับ MEDIUM ทั้ง 4 ข้อจากรายงานตรวจสอบ (`B-16`)
+- สำรองไฟล์ทั้ง 16 รายการไว้ที่ `.storage/.backups/20261206-2312/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
+- **คู่มือ `.env.example` และ `start` Script (`nongton-hub-app/`):** อัปเดตเส้นทางจาก root เป็น `projects/nongton-hub-app/.env.example` ครบทั้ง 5 จุด (`docs/line-bot-setup.md`, `README.md`, `public/index.html`, `public/i18n/th.json`, `en.json`), เพิ่ม `"start": "node ./server/app-server.js"` ใน `projects/nongton-hub-app/package.json`, และเพิ่ม `tests/line-webhook.test.js` ใน `PROJECT_SCOPE.md`
+- **ความปลอดภัยของ CLI & Portability (`cli.js`, `routing-eval.js`):** ป้องกันคำสั่งย่อยที่พิมพ์ผิด (เช่น `doctr`) ไม่ให้เขียนทับไฟล์ระบบโดยแจ้ง `[ERROR]` และ Exit Code `1`, เพิ่มการตรวจไฟล์อ้างอิงใน `evaluateRoutingMatrix` ของ `doctor`, และปรับ `E-11`/`E-12` ให้รองรับการรัน `eval` ในโฟลเดอร์ที่ติดตั้งใหม่ผ่าน `init`
+- **Weighted Intent Scoring & Security Alignment:** อัปเกรด `classifyPromptIntent()` ใน `.nongton-core/lib/routing-eval.js` จาก first-match-wins เป็น Weighted Scoring ไม่ให้คำว่า `deploy`/`error` แย่งหมวดประโยคสร้างเว็บ, และเพิ่มบทบาท `qa-verifier` ใน `WF-01` (`deep-research-verify.md`) สำหรับ `security_audit`
+
 ## [2026-12-06] เปลี่ยนคำสั่งเรียกใช้ Multi-Agent จาก `nongton` เป็น `st-orchestrator` (`B-15`, `Q1:C, Q2:A, Q3:A`)
 - สำรองไฟล์ต้นฉบับและโฟลเดอร์ `.agents/skills/` ทั้งหมดก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2322/` และเก็บ `.agents/skills/nongton/SKILL.md` เดิมไว้ที่ `.storage/_archive/skill-nongton-v3.0.md`
 - **สกิลหลัก & กฎระบบ (`Q2=A, Q3=A`):** ย้ายสกิลหลักไปที่ `.agents/skills/st-orchestrator/SKILL.md` (`name: st-orchestrator`) พร้อม `references/` ครบ 9 ไฟล์, ปรับ `.agents/skills/nongton/` เป็นไฟล์ `REFERENCE.md` เพื่อไม่ให้เมนู `/` ซ้ำซ้อน, และอัปเดต `AGENTS.md` หัวข้อ 2 เป็น `st-orchestrator` / `/st-orchestrator` โดยคงขนาดอยู่ที่ `23,941 bytes` (`<= 24,000 bytes`)

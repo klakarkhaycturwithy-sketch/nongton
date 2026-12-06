@@ -8,7 +8,7 @@
 ## 1. ขอบเขตของโปรเจกต์นี้ (What Belongs Here)
 - **Web Dashboard (Blue & White TH/EN)** สำหรับสนทนาและแนบภาพ/ถ่ายภาพ (`projects/nongton-hub-app/public/`)
 - **Shared Brain Backend & LINE Bot Webhook** (`projects/nongton-hub-app/server/`)
-- **Automated Tests เฉพาะของแอปนี้** (`projects/nongton-hub-app/tests/hub.test.js`)
+- **Automated Tests เฉพาะของแอปนี้** (`projects/nongton-hub-app/tests/hub.test.js`, `tests/line-webhook.test.js`)
 - **Cloud Deploy & Env Templates** (`projects/nongton-hub-app/railway.json`, `projects/nongton-hub-app/.env.example`)
 
 ## 2. สิ่งที่ไม่รวมอยู่ในโปรเจกต์นี้ (Out of Scope — Owned by Core Workspace)

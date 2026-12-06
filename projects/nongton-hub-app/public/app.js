@@ -171,23 +171,44 @@ function renderDomainDropdown() {
   domainSelect.value = currentSelection;
 }
 
+function buildAuthHeaders(extraHeaders = {}) {
+  const tokenInput = document.getElementById("hub-access-token");
+  const activeToken = String(tokenInput?.value || sessionStorage.getItem("nongton_hub_token") || "").trim();
+  if (!activeToken) {
+    return { ...extraHeaders };
+  }
+  return { ...extraHeaders, "x-hub-token": activeToken };
+}
+
+function createContextRow(nameText, metaText) {
+  const rowElement = document.createElement("li");
+  rowElement.className = "context-row";
+
+  const nameSpan = document.createElement("span");
+  nameSpan.className = "context-name";
+  nameSpan.textContent = nameText;
+
+  const metaSpan = document.createElement("span");
+  metaSpan.className = "context-meta";
+  metaSpan.textContent = metaText;
+
+  rowElement.append(nameSpan, metaSpan);
+  return rowElement;
+}
+
 function renderContextList(overview) {
   const listElement = document.getElementById("context-status-list");
   if (!listElement || !overview) {
     return;
   }
   listElement.innerHTML = "";
-  const agentsRow = document.createElement("li");
-  agentsRow.className = "context-row";
-  agentsRow.innerHTML = `<span class="context-name">AGENTS.md</span><span class="context-meta">${overview.agentsBytes} / ${overview.agentsLimit} B</span>`;
-  listElement.appendChild(agentsRow);
+  listElement.appendChild(
+    createContextRow("AGENTS.md", `${overview.agentsBytes} / ${overview.agentsLimit} B`)
+  );
 
   for (const fileEntry of overview.contextFiles || []) {
-    const rowElement = document.createElement("li");
-    rowElement.className = "context-row";
     const statusText = fileEntry.exists ? `${fileEntry.bytes} B` : "MISSING";
-    rowElement.innerHTML = `<span class="context-name">${fileEntry.name}</span><span class="context-meta">${statusText}</span>`;
-    listElement.appendChild(rowElement);
+    listElement.appendChild(createContextRow(fileEntry.name, statusText));
   }
 }
 
@@ -237,19 +258,35 @@ async function loadLanguage(langCode) {
   applyDashboardText();
 }
 
-async function loadServerBootstrap() {
-  const [healthResponse, contextResponse] = await Promise.all([
-    fetch("/api/health"),
-    fetch("/api/context")
-  ]);
-  if (healthResponse.ok) {
-    hubState.runtime = await healthResponse.json();
+function syncAccessTokenVisibility() {
+  const tokenGroup = document.getElementById("access-token-group");
+  const tokenInput = document.getElementById("hub-access-token");
+  if (!tokenGroup) {
+    return;
   }
+  const requiresAuth = Boolean(hubState.runtime.authRequired);
+  tokenGroup.classList.toggle("hidden", !requiresAuth);
+  if (requiresAuth && tokenInput && !tokenInput.value) {
+    tokenInput.value = sessionStorage.getItem("nongton_hub_token") || "";
+  }
+}
+
+async function refreshContextOverview() {
+  const contextResponse = await fetch("/api/context", { headers: buildAuthHeaders() });
   if (contextResponse.ok) {
     const contextBody = await contextResponse.json();
     hubState.domains = contextBody.overview?.domains || [];
     renderContextList(contextBody.overview);
   }
+}
+
+async function loadServerBootstrap() {
+  const healthResponse = await fetch("/api/health");
+  if (healthResponse.ok) {
+    hubState.runtime = await healthResponse.json();
+    syncAccessTokenVisibility();
+  }
+  await refreshContextOverview();
 }
 
 async function sendChatRequest({ promptText, domainId, depthLevel, modelPreference, imageAttachment }) {
@@ -268,10 +305,14 @@ async function sendChatRequest({ promptText, domainId, depthLevel, modelPreferen
   }
   const httpResponse = await fetch("/api/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: buildAuthHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(requestBody)
   });
   const chatBody = await httpResponse.json();
+  if (httpResponse.status === 401) {
+    document.getElementById("hub-access-token")?.focus();
+    throw new Error(getLabel("errorUnauthorized", chatBody.errorMessage || "Access token required."));
+  }
   if (!httpResponse.ok || !chatBody.ok) {
     throw new Error(chatBody.errorMessage || "Request failed");
   }
@@ -385,6 +426,16 @@ async function initDashboard() {
       }
     });
   }
+
+  document.getElementById("hub-access-token")?.addEventListener("change", (eventObject) => {
+    const tokenValue = String(eventObject.target.value || "").trim();
+    if (tokenValue) {
+      sessionStorage.setItem("nongton_hub_token", tokenValue);
+    } else {
+      sessionStorage.removeItem("nongton_hub_token");
+    }
+    void refreshContextOverview();
+  });
 
   document.getElementById("hub-chat-form")?.addEventListener("submit", submitChatPrompt);
   document.getElementById("clear-chat-btn")?.addEventListener("click", resetTimelineWithWelcome);

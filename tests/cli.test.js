@@ -141,3 +141,25 @@ test("doctor fails when AGENTS.md exceeds 24000 bytes or required files are miss
   assert.equal(missingDoctor.status, 1);
   assert.match(missingDoctor.stdout, /\[FAIL\] Missing 1 workspace item\(s\)/);
 });
+
+test("unknown subcommand fails fast without overwriting customized files", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+
+  const agentsPath = path.join(workspaceDir, "AGENTS.md");
+  fs.writeFileSync(agentsPath, "# Custom Sentinel AGENTS", "utf8");
+
+  const typoProcess = runCli(CORE_CLI, ["doctr"], workspaceDir);
+  assert.equal(typoProcess.status, 1);
+  assert.match(typoProcess.stderr, /\[ERROR\] Unknown command "doctr"/);
+  assert.equal(fs.readFileSync(agentsPath, "utf8"), "# Custom Sentinel AGENTS");
+});
+
+test("eval passes 12/12 on a freshly initialized standalone workspace", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+
+  const evalProcess = runCli(CORE_CLI, ["eval"], workspaceDir);
+  assert.equal(evalProcess.status, 0);
+  assert.match(evalProcess.stdout, /Score: 12\/12 \(100%\)/);
+});

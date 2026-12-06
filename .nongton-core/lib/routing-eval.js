@@ -7,35 +7,119 @@ const MINIMUM_LESSON_COUNT = 7;
 const INTENT_RULES = [
   {
     intent: "security_audit",
-    keywords: ["security", "secret", "audit", "deploy", "vulnerability", "ความปลอดภัย", "ช่องโหว่", "รหัสลับ", "ความลับ"]
+    signals: [
+      { keyword: "security", weight: 3 },
+      { keyword: "ความปลอดภัย", weight: 3 },
+      { keyword: "secret", weight: 3 },
+      { keyword: "ความลับ", weight: 3 },
+      { keyword: "รหัสลับ", weight: 3 },
+      { keyword: "vulnerability", weight: 3 },
+      { keyword: "ช่องโหว่", weight: 3 },
+      { keyword: "audit", weight: 2 },
+      { keyword: "deploy", weight: 1 }
+    ]
   },
   {
     intent: "bug_investigation",
-    keywords: ["bug", "error", "fix", "fail", "debug", "debugging", "crash", "พัง", "บัค", "แก้บัค", "ผิดพลาด", "ล้มเหลว"]
+    signals: [
+      { keyword: "bug", weight: 3 },
+      { keyword: "บัค", weight: 3 },
+      { keyword: "แก้บัค", weight: 3 },
+      { keyword: "debug", weight: 3 },
+      { keyword: "debugging", weight: 3 },
+      { keyword: "crash", weight: 3 },
+      { keyword: "พัง", weight: 2 },
+      { keyword: "ล้มเหลว", weight: 2 },
+      { keyword: "ผิดพลาด", weight: 2 },
+      { keyword: "fix", weight: 2 },
+      { keyword: "fail", weight: 2 },
+      { keyword: "error", weight: 1 }
+    ]
   },
   {
     intent: "academic_writing",
-    keywords: ["academic", "essay", "citation", "thesis", "รายงานวิชาการ", "วิชาการ", "อาจารย์", "บทความวิชาการ"]
+    signals: [
+      { keyword: "academic", weight: 3 },
+      { keyword: "citation", weight: 3 },
+      { keyword: "thesis", weight: 3 },
+      { keyword: "รายงานวิชาการ", weight: 3 },
+      { keyword: "บทความวิชาการ", weight: 3 },
+      { keyword: "วิชาการ", weight: 3 },
+      { keyword: "อาจารย์", weight: 2 },
+      { keyword: "essay", weight: 2 }
+    ]
   },
   {
     intent: "game_dev_hub",
-    keywords: ["game", "godot", "roblox", "luau", "gdscript", "เกม", "สร้างเกม"]
+    signals: [
+      { keyword: "godot", weight: 3 },
+      { keyword: "roblox", weight: 3 },
+      { keyword: "luau", weight: 3 },
+      { keyword: "gdscript", weight: 3 },
+      { keyword: "สร้างเกม", weight: 3 },
+      { keyword: "เกม", weight: 3 },
+      { keyword: "game", weight: 3 }
+    ]
   },
   {
     intent: "web_architecture",
-    keywords: ["website", "web app", "ui", "ux", "wcag", "frontend", "เว็บไซต์", "หน้าเว็บ", "ดีไซน์เว็บ", "2 ภาษา"]
+    signals: [
+      { keyword: "website", weight: 3 },
+      { keyword: "web app", weight: 3 },
+      { keyword: "เว็บไซต์", weight: 3 },
+      { keyword: "ทำเว็บ", weight: 3 },
+      { keyword: "สร้างเว็บ", weight: 3 },
+      { keyword: "หน้าเว็บ", weight: 3 },
+      { keyword: "ดีไซน์เว็บ", weight: 3 },
+      { keyword: "wcag", weight: 3 },
+      { keyword: "frontend", weight: 2 },
+      { keyword: "ui", weight: 2 },
+      { keyword: "ux", weight: 2 },
+      { keyword: "2 ภาษา", weight: 2 },
+      { keyword: "design", weight: 1 }
+    ]
   },
   {
     intent: "planning_roadmap",
-    keywords: ["roadmap", "milestone", "backlog", "schedule", "วางแผน", "แผนงาน", "แบ่งงาน", "ตารางเวลา"]
+    signals: [
+      { keyword: "roadmap", weight: 3 },
+      { keyword: "milestone", weight: 3 },
+      { keyword: "backlog", weight: 3 },
+      { keyword: "แผนงาน", weight: 3 },
+      { keyword: "แบ่งงาน", weight: 3 },
+      { keyword: "ตารางเวลา", weight: 2 },
+      { keyword: "schedule", weight: 2 },
+      { keyword: "วางแผน", weight: 2 }
+    ]
   },
   {
     intent: "deep_research",
-    keywords: ["research", "compare", "pdpa", "evidence", "ค้นคว้า", "วิจัย", "เปรียบเทียบ", "แหล่งอ้างอิง", "สถิติ"]
+    signals: [
+      { keyword: "research", weight: 3 },
+      { keyword: "ค้นคว้า", weight: 3 },
+      { keyword: "วิจัย", weight: 3 },
+      { keyword: "แหล่งอ้างอิง", weight: 3 },
+      { keyword: "pdpa", weight: 3 },
+      { keyword: "evidence", weight: 2 },
+      { keyword: "compare", weight: 2 },
+      { keyword: "เปรียบเทียบ", weight: 2 },
+      { keyword: "สถิติ", weight: 2 }
+    ]
   },
   {
     intent: "code_implementation",
-    keywords: ["implement", "feature", "function", "cli", "test", "refactor", "สร้างฟังก์ชัน", "เขียนโค้ด", "พัฒนาฟีเจอร์", "unit test"]
+    signals: [
+      { keyword: "implement", weight: 3 },
+      { keyword: "feature", weight: 3 },
+      { keyword: "function", weight: 3 },
+      { keyword: "สร้างฟังก์ชัน", weight: 3 },
+      { keyword: "เขียนโค้ด", weight: 3 },
+      { keyword: "พัฒนาฟีเจอร์", weight: 3 },
+      { keyword: "refactor", weight: 3 },
+      { keyword: "unit test", weight: 3 },
+      { keyword: "cli", weight: 2 },
+      { keyword: "test", weight: 2 }
+    ]
   }
 ];
 
@@ -56,22 +140,34 @@ function readJsonFile(filePath) {
 }
 
 function matchesKeyword(normalizedPrompt, keyword) {
-  if (/^[a-z0-9/-]+$/.test(keyword)) {
+  if (/^[a-z0-9/ -]+$/.test(keyword)) {
     const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`\\b${escaped}\\b`, "i").test(normalizedPrompt);
   }
   return normalizedPrompt.includes(keyword);
 }
 
+function scoreIntentRule(normalizedPrompt, ruleEntry) {
+  return ruleEntry.signals.reduce((runningScore, signalEntry) => (
+    matchesKeyword(normalizedPrompt, signalEntry.keyword)
+      ? runningScore + signalEntry.weight
+      : runningScore
+  ), 0);
+}
+
 function classifyPromptIntent(promptText) {
   const normalizedPrompt = String(promptText || "").toLowerCase();
+  let bestIntent = "quick_question";
+  let highestScore = 0;
+
   for (const ruleEntry of INTENT_RULES) {
-    const matched = ruleEntry.keywords.some((keyword) => matchesKeyword(normalizedPrompt, keyword));
-    if (matched) {
-      return ruleEntry.intent;
+    const candidateScore = scoreIntentRule(normalizedPrompt, ruleEntry);
+    if (candidateScore > highestScore) {
+      highestScore = candidateScore;
+      bestIntent = ruleEntry.intent;
     }
   }
-  return "quick_question";
+  return bestIntent;
 }
 
 function collectRouteReferencedPaths(routeEntry) {
@@ -162,9 +258,12 @@ function evaluateGovernanceAndMemory(benchmarkCase, targetDir, matrixDoc) {
     return { id: benchmarkCase.id, passed: false, reason: "maxCriticLoops must be <= 2" };
   }
   const lessonsPath = path.join(targetDir, ".nongton-core", "context", "LESSONS_LEARNED.md");
-  const lessonsText = fs.existsSync(lessonsPath) ? fs.readFileSync(lessonsPath, "utf8") : "";
-  const lessonHeaders = lessonsText.match(/^### LL-\d{2}/gm) || [];
-  if (lessonHeaders.length < MINIMUM_LESSON_COUNT) {
+  if (!fs.existsSync(lessonsPath)) {
+    return { id: benchmarkCase.id, passed: false, reason: "LESSONS_LEARNED.md missing" };
+  }
+  const isSourceRepo = fs.existsSync(path.join(targetDir, "projects", "nongton-hub-app"));
+  const lessonHeaders = fs.readFileSync(lessonsPath, "utf8").match(/^### LL-\d{2}/gm) || [];
+  if (isSourceRepo && lessonHeaders.length < MINIMUM_LESSON_COUNT) {
     return { id: benchmarkCase.id, passed: false, reason: `Found ${lessonHeaders.length} lessons; expected >= ${MINIMUM_LESSON_COUNT}` };
   }
   const workflowFiles = Object.values(matrixDoc.workflows || {});
@@ -172,7 +271,8 @@ function evaluateGovernanceAndMemory(benchmarkCase, targetDir, matrixDoc) {
   if (workflowFiles.length < 3 || missingWorkflow) {
     return { id: benchmarkCase.id, passed: false, reason: missingWorkflow ? `Missing ${missingWorkflow}` : "Expected 3 workflows" };
   }
-  return { id: benchmarkCase.id, passed: true, reason: `${lessonHeaders.length} lessons, ${workflowFiles.length} workflows` };
+  const lessonLabel = isSourceRepo ? `${lessonHeaders.length} lessons` : "episodic memory ready";
+  return { id: benchmarkCase.id, passed: true, reason: `${lessonLabel}, ${workflowFiles.length} workflows` };
 }
 
 function evaluateScopeSeparation(benchmarkCase, targetDir) {
@@ -181,6 +281,9 @@ function evaluateScopeSeparation(benchmarkCase, targetDir) {
     if (fs.existsSync(path.join(targetDir, rootName))) {
       return { id: benchmarkCase.id, passed: false, reason: `Root still contains ${rootName}` };
     }
+  }
+  if (!fs.existsSync(path.join(targetDir, "projects", "nongton-hub-app"))) {
+    return { id: benchmarkCase.id, passed: true, reason: "Standalone workspace clean" };
   }
   const requiredFiles = [
     path.join("projects", "nongton-hub-app", "railway.json"),

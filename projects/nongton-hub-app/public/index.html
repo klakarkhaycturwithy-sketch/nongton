@@ -59,10 +59,22 @@
           </select>
         </div>
 
+        <div id="access-token-group" class="field-group hidden">
+          <label class="field-label" for="hub-access-token" data-i18n="accessTokenLabel">รหัสเข้าถึง (HUB_ACCESS_TOKEN)</label>
+          <input
+            id="hub-access-token"
+            type="password"
+            class="field-control"
+            autocomplete="off"
+            data-i18n-placeholder="accessTokenPlaceholder"
+            placeholder="กรอกรหัสผ่านสำหรับใช้งานบนคลาวด์..."
+          >
+        </div>
+
         <div class="setup-note">
           <strong data-i18n="setupHeading">วิธีเปิดโหมด Live (Gemini API)</strong>
           <p style="margin: var(--space-1) 0 0;" data-i18n="setupNote">
-            คัดลอก .env.example ที่โฟลเดอร์หลักเป็น .env แล้วใส่ GEMINI_API_KEY จาก Google AI Studio (ai.google.dev) จากนั้นรีสตาร์ต npm run dev
+            คัดลอก projects/nongton-hub-app/.env.example เป็น projects/nongton-hub-app/.env แล้วใส่ GEMINI_API_KEY จาก Google AI Studio (ai.google.dev) จากนั้นรีสตาร์ต npm run dev
           </p>
         </div>
       </section>
