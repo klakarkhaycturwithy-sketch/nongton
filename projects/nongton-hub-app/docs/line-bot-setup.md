@@ -1,6 +1,6 @@
 # คู่มือเชื่อมต่อ LINE Bot กับ `nongton-hub-app` (Phase 5B)
 
-เอกสารนี้แนะนำวิธีนำ **LINE Channel Secret** และ **LINE Channel Access Token** ที่คุณ `nongton` เตรียมไว้แล้ว มาเชื่อมต่อกับสมองกลาง `/nongton` อย่างปลอดภัยโดยไม่ให้ข้อมูลลับหลุดขึ้น GitHub
+เอกสารนี้แนะนำวิธีนำ **LINE Channel Secret** และ **LINE Channel Access Token** ที่คุณ `nongton` เตรียมไว้แล้ว มาเชื่อมต่อกับสมองกลาง `/st-orchestrator` อย่างปลอดภัยโดยไม่ให้ข้อมูลลับหลุดขึ้น GitHub
 
 ---
 

@@ -16,7 +16,7 @@
     "badge": "โปรเจกต์นำร่องมาตรฐาน Blue & White + WCAG 2.2 AA",
     "title": "ศูนย์รวมเครื่องมือและแม่แบบเว็บ nongton",
     "lead": "แม่แบบเว็บไซต์สองภาษา (TH/EN) ที่แยก Design Tokens, การตรวจสอบอินพุต, สถานะหน้าจอครบชุด, และการทดสอบอัตโนมัติไว้อย่างเป็นระบบ พร้อมนำไปต่อยอดเป็นโปรเจกต์จริงได้ทันที",
-    "ctaPrimary": "ลองสร้างคำสั่ง /nongton",
+    "ctaPrimary": "ลองสร้างคำสั่ง /st-orchestrator",
     "ctaSecondary": "สำรวจ Design Tokens",
     "metricReadyValue": "29 / 29",
     "metricReadyLabel": "รายการตรวจความพร้อมระบบ",
@@ -28,7 +28,7 @@
     "metricWcagLabel": "เกณฑ์คอนทราสต์ WCAG 2.2"
   },
   "builder": {
-    "title": "ตัวช่วยสร้างคำสั่ง /nongton",
+    "title": "ตัวช่วยสร้างคำสั่ง /st-orchestrator",
     "subtitle": "เลือกโดเมนที่ต้องการ ระดับการตรวจสอบ และพิมพ์โจทย์ เพื่อสร้างคำสั่งพร้อมใช้งานในแชท",
     "domainLabel": "เลือกโดเมนผู้เชี่ยวชาญ",
     "depthLegend": "เลือกระดับการตรวจสอบ (Claim Ledger)",
@@ -44,7 +44,7 @@
     "presetWeb": "ออกแบบเว็บแอป",
     "presetResearch": "เปรียบเทียบข้อมูล",
     "presetStudy": "สรุปบทเรียน",
-    "generateBtn": "สร้างคำสั่ง /nongton",
+    "generateBtn": "สร้างคำสั่ง /st-orchestrator",
     "outputHeading": "คำสั่งที่สร้างได้",
     "copyBtn": "คัดลอกคำสั่ง",
     "copiedBtn": "คัดลอกแล้ว",

@@ -6,7 +6,7 @@ const { runEvalSuite } = require("../lib/routing-eval");
 
 const PACKAGE_ROOT = path.resolve(__dirname, "..", "..");
 const PACKAGE_META = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
-const LEGACY_SKILL_NAMES = ["game-builder", "deploy-helper", "code-coach"];
+const LEGACY_SKILL_NAMES = ["game-builder", "deploy-helper", "code-coach", "nongton"];
 const AGENTS_BYTE_LIMIT = 24000;
 const AGENTS_BYTE_WARN = 23000;
 
@@ -44,7 +44,7 @@ Last Updated: ${isoDateStr}
 
 function buildRootMemoryTemplates(isoDateStr) {
   return {
-    "DECISIONS.md": `# DECISIONS LOG (บันทึกการตัดสินใจ — Personal Assistant v2.0)\n\n| วันที่ | เรื่อง | ตัวเลือก | ที่เลือก | เหตุผล |\n|---|---|---|---|---|\n| ${isoDateStr} | บทบาทหลักของโปรเจกต์ | เอเจนต์สร้างเกมเฉพาะทาง vs ผู้ช่วยส่วนตัวหลายโดเมน | **Personal Assistant AI Agent & Multi-Domain Central Hub (v2.0)** | เป็นผู้ช่วยส่วนตัวระดับผู้เชี่ยวชาญหลายสาขา พร้อมทีมค้นคว้าและตรวจสอบข้อมูล และเป็นศูนย์กลางรวมเครื่องมือช่วยออกแบบ/พัฒนาเกมและงานทุกด้าน |\n| ${isoDateStr} | คำสั่งเรียกใช้งาน | แยกหลายคำสั่ง vs คำสั่งเดียว | **คำสั่งเดียว \`/nongton\` และ \`npx nongton\`** | สั่งงานทุกโดเมนผ่านคำสั่งเดียวโดยไม่ต้องจำคำสั่งแยก |\n`,
+    "DECISIONS.md": `# DECISIONS LOG (บันทึกการตัดสินใจ — Personal Assistant v2.0)\n\n| วันที่ | เรื่อง | ตัวเลือก | ที่เลือก | เหตุผล |\n|---|---|---|---|---|\n| ${isoDateStr} | บทบาทหลักของโปรเจกต์ | เอเจนต์สร้างเกมเฉพาะทาง vs ผู้ช่วยส่วนตัวหลายโดเมน | **Personal Assistant AI Agent & Multi-Domain Central Hub (v2.0)** | เป็นผู้ช่วยส่วนตัวระดับผู้เชี่ยวชาญหลายสาขา พร้อมทีมค้นคว้าและตรวจสอบข้อมูล และเป็นศูนย์กลางรวมเครื่องมือช่วยออกแบบ/พัฒนาเกมและงานทุกด้าน |\n| ${isoDateStr} | คำสั่งเรียกใช้งาน | แยกหลายคำสั่ง vs คำสั่งเดียว | **คำสั่งเดียว \`/st-orchestrator\` และ \`npx st-orchestrator\`** | สั่งงานทุกโดเมนผ่านคำสั่งเดียวโดยไม่ต้องจำคำสั่งแยก |\n`,
     "BACKLOG.md": `# BACKLOG (ไอเดียและงานค้าง — Personal Assistant v2.0)\n\n| รหัส | รายการ | สถานะ (เสนอ/อนุมัติ/ปฏิเสธ/เสร็จ) | หมายเหตุ |\n|---|---|---|---|\n| B-01 | อัปเกรดระบบเป็น Personal Assistant AI Agent v2.0 ตาม \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` | เสร็จ | มีครบทั้ง 8 บทบาท, Claim Ledger, \`SOURCES.md\`, และ \`.nongton-core/domains/\` 7 สาขา (รวม Web Design & Dev Specialist Pack) |\n| B-02 | ย้ายไฟล์เฉพาะของโปรเจกต์เกมเดิมไปเก็บใน \`.storage/_archive/\` | เสร็จ | ไม่ลบไฟล์ และติดป้ายเลิกใช้ที่บรรทัดแรกเรียบร้อย |\n`,
     "CHANGELOG.md": `# CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)\n\n## [${isoDateStr}] อัปเกรดสู่ Personal Assistant AI Agent v2.0\n- ติดตั้ง \`PERSONAL_ASSISTANT_AGENT_BRIEF.md\` (v2.0) เป็นความจริงหลักของโปรเจกต์\n- อัปเดตทีมภายในเป็น 8 บทบาท พร้อมระบบตรวจสอบ \`Claim Ledger\` (\`Fact-Checker\`, \`Numbers Auditor\`, \`Citation Auditor\`, \`Red-Team\`)\n- สร้างโฟลเดอร์ \`.nongton-core/domains/\` พร้อม Domain Pack 7 สาขา (นำโดย Web Design & Development Specialist Pack และศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม)\n- สร้างไฟล์ \`SOURCES.md\` และย้ายเอกสารเกมเก่าไปเก็บใน \`.storage/_archive/\`\n`,
     "SOURCES.md": `# SOURCES REGISTRY (ทะเบียนแหล่งข้อมูลที่เชื่อถือได้ — Brief v2.0 ข้อ 5.3 & ข้อ 9)\n\n| ชื่อแหล่งข้อมูล / เอกสาร | โดเมน | ระดับความน่าเชื่อถือ (ระดับ 1–4) | วันที่ตรวจล่าสุด | หมายเหตุ |\n|---|---|---|---|---|\n| MDN Web Docs (developer.mozilla.org) | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐาน HTML/CSS/JS |\n| Python & Node.js Official Docs | พัฒนาเว็บและซอฟต์แวร์ | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารมาตรฐานภาษาและรันไทม์ |\n| Roblox Creator Docs & Godot Docs | ศูนย์กลางเครื่องมือเกม | ระดับ 1 (แหล่งต้นทางทางการ) | ${isoDateStr} | เอกสารอ้างอิงเมื่อช่วยออกแบบ/เขียนโค้ดเกม |\n`,
@@ -175,7 +175,7 @@ function runInitCommand(targetDir, allowOverwrite) {
   }
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".agents"), path.join(targetDir, ".agents"), allowOverwrite);
-  console.log(`  - .agents/                           : installed (rules + unified /nongton skill & orchestrator references)`);
+  console.log(`  - .agents/                           : installed (rules + unified /st-orchestrator skill & references)`);
 
   copyDirectoryRecursive(path.join(PACKAGE_ROOT, ".nongton-core", "domains"), path.join(targetDir, ".nongton-core", "domains"), allowOverwrite);
   console.log(`  - .nongton-core/domains/             : installed (7 multi-domain expert packs incl. Web Design & Dev Specialist)`);
@@ -214,7 +214,7 @@ function runInitCommand(targetDir, allowOverwrite) {
 }
 
 function buildStatusChecks(targetDir) {
-  const refDir = path.join(targetDir, ".agents", "skills", "nongton", "references");
+  const refDir = path.join(targetDir, ".agents", "skills", "st-orchestrator", "references");
   const coreDir = path.join(targetDir, ".nongton-core");
   const ctxDir = path.join(coreDir, "context");
   const domDir = path.join(coreDir, "domains");
@@ -236,7 +236,8 @@ function buildStatusChecks(targetDir) {
     ["Core Lock: .nongton-core/skills-lock.json", path.join(coreDir, "skills-lock.json")],
     ["IDE Config: .vscode/settings.json", path.join(targetDir, ".vscode", "settings.json")],
     ["Rule: project-standards", path.join(targetDir, ".agents", "rules", "project-standards.md")],
-    ["Unified Skill: /nongton", path.join(targetDir, ".agents", "skills", "nongton", "SKILL.md")],
+    ["Unified Skill: /st-orchestrator", path.join(targetDir, ".agents", "skills", "st-orchestrator", "SKILL.md")],
+    ["Skill Pointer: nongton -> st-orchestrator", path.join(targetDir, ".agents", "skills", "nongton", "REFERENCE.md")],
     ["Ref: master-brief-v2.0 (Unlimited)", path.join(refDir, "master-brief-v2.0.md")],
     ["Ref: research-verification (Claim Ledger)", path.join(refDir, "research-verification.md")],
     ["Ref: web-studio (Blue & White)", path.join(refDir, "web-studio.md")],
@@ -278,7 +279,7 @@ function runStatusCommand(targetDir) {
     const existsFlag = fs.existsSync(checkPath) ? "READY" : "MISSING";
     console.log(`  [${existsFlag.padEnd(7)}] ${labelName}`);
   }
-  console.log(`\nReady! Use a single command in chat: "/nongton <สั่งงานได้ทุกโดเมน>"\n`);
+  console.log(`\nReady! Use a single command in chat: "/st-orchestrator <สั่งงานได้ทุกโดเมน>"\n`);
 }
 
 function evaluateAgentsSize(targetDir) {
@@ -440,15 +441,15 @@ function printHelpBanner() {
 nongton v${PACKAGE_META.version} — Personal Assistant AI Agent & Multi-Domain Expert Hub
 
 Single-Command Usage (Recommended):
-  npx nongton               Auto-backup, install/update Personal Assistant v2.0 rules, domains, memory, and verify status
+  npx st-orchestrator       Auto-backup, install/update Multi-Agent Core v3.0 rules, domains, memory, and verify status
 
-Optional Subcommands:
-  npx nongton init          Install without overwriting existing files
-  npx nongton update        Back up existing rules to .storage/.backups/ and update to latest v2.0 templates
-  npx nongton status        Check installed nongton rules, domain packs, and memory files
-  npx nongton doctor        Verify AGENTS.md byte budget, stale paths, and workspace health
-  npx nongton eval          Run 12 Multi-Agent routing and core invariant eval benchmarks
-  npx nongton --version     Print version
+Optional Subcommands (also supports npx nongton):
+  npx st-orchestrator init      Install without overwriting existing files
+  npx st-orchestrator update    Back up existing rules to .storage/.backups/ and update to latest templates
+  npx st-orchestrator status    Check installed rules, sub-agents, workflows, domain packs, and memory files
+  npx st-orchestrator doctor    Verify AGENTS.md byte budget, stale paths, and workspace health
+  npx st-orchestrator eval      Run 12 Multi-Agent routing and core invariant eval benchmarks
+  npx st-orchestrator --version Print version
 `);
 }
 

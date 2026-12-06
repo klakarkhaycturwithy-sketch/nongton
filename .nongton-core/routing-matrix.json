@@ -34,8 +34,8 @@
         ".nongton-core/domains/research-and-analysis.md"
       ],
       "references": [
-        ".agents/skills/nongton/references/code-coach-unblock.md",
-        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+        ".agents/skills/st-orchestrator/references/code-coach-unblock.md",
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ]
     },
     {
@@ -52,8 +52,8 @@
         ".nongton-core/domains/research-and-analysis.md"
       ],
       "references": [
-        ".agents/skills/nongton/references/research-verification.md",
-        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+        ".agents/skills/st-orchestrator/references/research-verification.md",
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ],
       "workflow": ".nongton-core/workflows/deep-research-verify.md"
     },
@@ -75,8 +75,8 @@
         ".nongton-core/domains/web-and-software.md"
       ],
       "references": [
-        ".agents/skills/nongton/references/web-studio.md",
-        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+        ".agents/skills/st-orchestrator/references/web-studio.md",
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ],
       "workflow": ".nongton-core/workflows/feature-build-critic-qa.md"
     },
@@ -96,8 +96,8 @@
         ".nongton-core/domains/web-and-software.md"
       ],
       "references": [
-        ".agents/skills/nongton/references/multi-agent-orchestrator.md",
-        ".agents/skills/nongton/references/session-manager.md"
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md",
+        ".agents/skills/st-orchestrator/references/session-manager.md"
       ],
       "workflow": ".nongton-core/workflows/feature-build-critic-qa.md"
     },
@@ -117,8 +117,8 @@
         ".nongton-core/domains/web-and-software.md"
       ],
       "references": [
-        ".agents/skills/nongton/references/multi-agent-orchestrator.md",
-        ".agents/skills/nongton/references/code-coach-unblock.md"
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md",
+        ".agents/skills/st-orchestrator/references/code-coach-unblock.md"
       ],
       "workflow": ".nongton-core/workflows/debug-root-cause.md"
     },
@@ -138,9 +138,9 @@
         ".nongton-core/domains/web-design-development.md"
       ],
       "references": [
-        ".agents/skills/nongton/references/deploy-security.md",
-        ".agents/skills/nongton/references/research-verification.md",
-        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+        ".agents/skills/st-orchestrator/references/deploy-security.md",
+        ".agents/skills/st-orchestrator/references/research-verification.md",
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ],
       "workflow": ".nongton-core/workflows/deep-research-verify.md"
     },
@@ -159,8 +159,8 @@
         ".nongton-core/domains/research-and-analysis.md"
       ],
       "references": [
-        ".agents/skills/nongton/references/research-verification.md",
-        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+        ".agents/skills/st-orchestrator/references/research-verification.md",
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ],
       "workflow": ".nongton-core/workflows/deep-research-verify.md"
     },
@@ -177,8 +177,8 @@
         ".nongton-core/domains/planning-and-management.md"
       ],
       "references": [
-        ".agents/skills/nongton/references/session-manager.md",
-        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+        ".agents/skills/st-orchestrator/references/session-manager.md",
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ]
     },
     {
@@ -190,14 +190,15 @@
       "agents": [
         ".nongton-core/agents/architect.md",
         ".nongton-core/agents/builder.md",
+        ".nongton-core/agents/critic-redteam.md",
         ".nongton-core/agents/qa-verifier.md"
       ],
       "domainPacks": [
         ".nongton-core/domains/game-design-and-dev.md"
       ],
       "references": [
-        ".agents/skills/nongton/references/game-dev-hub.md",
-        ".agents/skills/nongton/references/multi-agent-orchestrator.md"
+        ".agents/skills/st-orchestrator/references/game-dev-hub.md",
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ],
       "workflow": ".nongton-core/workflows/feature-build-critic-qa.md"
     }

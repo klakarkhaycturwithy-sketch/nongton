@@ -86,7 +86,7 @@ test("buildNongtonCommand validates prompt length and formats TH/EN commands", (
     langCode: "th"
   });
   assert.equal(thaiOutcome.ok, true);
-  assert.match(thaiOutcome.commandText, /^\/nongton \[โดเมน: .+ \| ระดับตรวจ: เข้ม\] สร้างหน้า Landing Page$/);
+  assert.match(thaiOutcome.commandText, /^\/st-orchestrator \[โดเมน: .+ \| ระดับตรวจ: เข้ม\] สร้างหน้า Landing Page$/);
 
   const englishOutcome = buildNongtonCommand({
     domainId: "research-and-analysis",
@@ -95,7 +95,7 @@ test("buildNongtonCommand validates prompt length and formats TH/EN commands", (
     langCode: "en"
   });
   assert.equal(englishOutcome.ok, true);
-  assert.match(englishOutcome.commandText, /^\/nongton \[Domain: Research & Analysis \| Verification: light\] Compare Vite and Next\.js$/);
+  assert.match(englishOutcome.commandText, /^\/st-orchestrator \[Domain: Research & Analysis \| Verification: light\] Compare Vite and Next\.js$/);
 });
 
 test("filterDomains returns all 7 domains and handles category, search, and empty cases", () => {

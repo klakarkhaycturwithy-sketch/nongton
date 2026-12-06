@@ -1,5 +1,11 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-06] เปลี่ยนคำสั่งเรียกใช้ Multi-Agent จาก `nongton` เป็น `st-orchestrator` (`B-15`, `Q1:C, Q2:A, Q3:A`)
+- สำรองไฟล์ต้นฉบับและโฟลเดอร์ `.agents/skills/` ทั้งหมดก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2322/` และเก็บ `.agents/skills/nongton/SKILL.md` เดิมไว้ที่ `.storage/_archive/skill-nongton-v3.0.md`
+- **สกิลหลัก & กฎระบบ (`Q2=A, Q3=A`):** ย้ายสกิลหลักไปที่ `.agents/skills/st-orchestrator/SKILL.md` (`name: st-orchestrator`) พร้อม `references/` ครบ 9 ไฟล์, ปรับ `.agents/skills/nongton/` เป็นไฟล์ `REFERENCE.md` เพื่อไม่ให้เมนู `/` ซ้ำซ้อน, และอัปเดต `AGENTS.md` หัวข้อ 2 เป็น `st-orchestrator` / `/st-orchestrator` โดยคงขนาดอยู่ที่ `23,941 bytes` (`<= 24,000 bytes`)
+- **CLI, Domains & Hub/Starter Apps (`Q1=C`):** เพิ่ม `bin.st-orchestrator` ใน `package.json`, อัปเดต `.nongton-core/bin/cli.js` (`status`/`init`/`update`/help banner), อัปเดต `routing-matrix.json`, `evals/benchmarks.json`, `routing-eval.js`, โดเมนที่เกี่ยวข้อง, `projects/nongton-hub-app/server/line-webhook.js` (รองรับคำนำหน้า `/st-orchestrator`), และ `projects/nongton-web-starter/` Command Builder
+- **อุดช่องโหว่จากการตรวจ WF-01 ไปพร้อมกัน:** เพิ่ม `.nongton-core/agents/critic-redteam.md` ลงในเส้นทาง `game_dev_hub` + เพิ่ม test บังคับทุกเส้นทาง `parallel-critic` ใน `tests/multi-agent-core.test.js`, แก้ลิงก์ค้างใน `game-builder/REFERENCE.md`, แก้ Path ค้างใน `deploy-security.md` และ `web-and-software.md`, และปรับ `hub.test.js` ไม่ให้ผูกค่าตัวเลข `agentsBytes` แบบตายตัว
+
 ## [2026-12-06] Multi-Agent AI Core v3.0 รอบที่ 2 (`B-14` — M3: 3 Workflows + 12 Eval Benchmarks)
 - สำรองไฟล์เดิมทั้ง 11 ไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261206-2304/` โดยคง `AGENTS.md` (`23,919 bytes`) และ `.env` จริงไว้เดิม 100%
 - **3 Reusable Multi-Agent Workflows (`.nongton-core/workflows/`):** สร้าง `README.md`, `deep-research-verify.md`, `feature-build-critic-qa.md`, และ `debug-root-cause.md` พร้อมเชื่อมเส้นทางลงใน `.nongton-core/routing-matrix.json`

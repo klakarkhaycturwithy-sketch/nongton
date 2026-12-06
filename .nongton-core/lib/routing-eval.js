@@ -136,7 +136,7 @@ function evaluateModelAgnosticPurity(benchmarkCase, targetDir) {
     path.join(targetDir, ".nongton-core", "routing-matrix.json"),
     path.join(targetDir, ".nongton-core", "evals", "benchmarks.json"),
     path.join(targetDir, ".nongton-core", "lib", "routing-eval.js"),
-    path.join(targetDir, ".agents", "skills", "nongton", "references", "multi-agent-orchestrator.md"),
+    path.join(targetDir, ".agents", "skills", "st-orchestrator", "references", "multi-agent-orchestrator.md"),
     ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "agents")),
     ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "workflows"))
   ];

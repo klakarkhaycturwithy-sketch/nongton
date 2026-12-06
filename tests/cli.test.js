@@ -89,7 +89,7 @@ test("update backs up all overwritable files including .vscode/settings.json and
     path.join(".nongton-core", "agents", "handoff-schema.md"),
     path.join(".nongton-core", "workflows", "deep-research-verify.md"),
     path.join(".nongton-core", "evals", "benchmarks.json"),
-    path.join(".agents", "skills", "nongton", "SKILL.md")
+    path.join(".agents", "skills", "st-orchestrator", "SKILL.md")
   ];
 
   for (const relativePath of trackedFiles) {

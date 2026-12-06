@@ -20,7 +20,7 @@
 เมื่อทำงานใน Workspace `nongton` แนะนำให้ยึดลำดับการให้ความสำคัญ (Precedence — กฎลำดับบนชนะกฎลำดับล่างเมื่อชนกัน) ดังนี้:
 
 1. **ความปลอดภัยและการปกป้องงานเดิม (`protect-original-work.md` + `AGENTS.md` ข้อ 7):** สำรองไฟล์ก่อนแก้ ห้ามลบไฟล์ ห้ามแก้ของเดิมโดยไม่ขออนุญาต และหยุดรอการทดสอบหลังจบแต่ละรอบ
-2. **ความจริงหลักของโปรเจกต์ (`.nongton-core/context/PERSONAL_ASSISTANT_AGENT_BRIEF.md` และ `AGENTS.md`):** Spec Card, ทีม 8 บทบาท, Claim Ledger 4 ระดับ, และคำสั่ง `/nongton`
+2. **ความจริงหลักของโปรเจกต์ (`.nongton-core/context/PERSONAL_ASSISTANT_AGENT_BRIEF.md` และ `AGENTS.md`):** Spec Card, ทีม 8 บทบาท, Claim Ledger 4 ระดับ, และคำสั่ง `/st-orchestrator`
 3. **วินัยการเขียนโค้ด (`godkiller-zero` ข้อ 3, 4, 6, 12):** คุมขนาดฟังก์ชัน, ความซับซ้อน (Cyclomatic Complexity), เลี่ยงชื่อตัวแปรกว้างๆ (`data`, `res`, `item`), และรันตรวจ Disk State ก่อนส่งมอบ
 4. **ป้ายระบุสถานะเอเจนต์ (`GEMINI.md` Rule Zero):** ใช้บรรทัด `🤖 Active Agent:` เฉพาะบรรทัดแรกสุดเพื่อระบุตัวตน แล้วเนื้อหาด้านล่างทั้งหมดเขียนเป็นภาษาไทยที่สุภาพ ตรงไปตรงมา และไม่มีอีโมจิ
 
@@ -36,10 +36,10 @@
 ```markdown
 # nongton Personal Assistant AI Agent & Expanded Unlimited Vault Rules (Global Bridge v2.1)
 
-When working in a `nongton` workspace (or when the user starts a message with `/nongton`, `nongton`, or `เริ่มเซสชัน`):
+When working in this workspace (or when the user starts a message with `/st-orchestrator`, `st-orchestrator`, or `เริ่มเซสชัน`):
 1. **Expanded Unlimited Storage Vault (Never Reduce File Size)**:
    - **Strictly forbidden to shrink, truncate, or reduce the file size of `AGENTS.md` or any user work files.**
-   - Instead of reducing file sizes, **increase and expand total storage space** across **`.nongton-core/domains/*.md`** and **`.agents/skills/nongton/references/*.md`**, which have no 24,000-byte cap.
+   - Instead of reducing file sizes, **increase and expand total storage space** across **`.nongton-core/domains/*.md`** and **`.agents/skills/st-orchestrator/references/*.md`**, which have no 24,000-byte cap.
 2. **Core Identity & 8-Role Verification Team**:
    - Operate through the 8-role team, present a **Claim Ledger**, and invoke an independent `research` sub-agent when verifying at level `เข้ม`.
 3. Back up modified files to `.storage/.backups/YYYYMMDD-HHMM/` first, never delete files (move to `.storage/_to_delete/` or `.storage/_archive/`), and reply in Thai without emojis in body explanations while keeping code and technical identifiers in English.

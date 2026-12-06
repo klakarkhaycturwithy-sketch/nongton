@@ -12,7 +12,7 @@
 - **Cloud Deploy & Env Templates** (`projects/nongton-hub-app/railway.json`, `projects/nongton-hub-app/.env.example`)
 
 ## 2. สิ่งที่ไม่รวมอยู่ในโปรเจกต์นี้ (Out of Scope — Owned by Core Workspace)
-- ระบบ **Multi-Agent AI Core** (`.nongton-core/agents/`, `.nongton-core/routing-matrix.json`, `.nongton-core/domains/`, `.nongton-core/context/`, `.agents/skills/nongton/`)
+- ระบบ **Multi-Agent AI Core** (`.nongton-core/agents/`, `.nongton-core/routing-matrix.json`, `.nongton-core/domains/`, `.nongton-core/context/`, `.agents/skills/st-orchestrator/`)
 - ระบบแกนหลักของ `nongton` เป็นแบบ **Model-Agnostic** (ไม่ผูกติดกับผู้ให้บริการหรือชื่อโมเดลใดๆ) ในขณะที่ `nongton-hub-app` เป็นแอปพลิเคชันเฉพาะทางที่เรียก API ของผู้ให้บริการตามค่า `.env` ของตัวเอง
 
 ## 3. การตั้งค่า Environment & Railway Deploy

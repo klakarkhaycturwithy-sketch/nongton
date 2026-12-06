@@ -16,7 +16,7 @@
     "badge": "Pilot Template: Blue & White + WCAG 2.2 AA",
     "title": "nongton Web Starter & Tool Hub",
     "lead": "A bilingual (TH/EN) starter website with separated design tokens, input validation, full interactive UI states, and automated tests ready to reuse across projects.",
-    "ctaPrimary": "Build a /nongton Command",
+    "ctaPrimary": "Build a /st-orchestrator Command",
     "ctaSecondary": "Inspect Design Tokens",
     "metricReadyValue": "29 / 29",
     "metricReadyLabel": "Workspace readiness checks",
@@ -28,7 +28,7 @@
     "metricWcagLabel": "Verified WCAG 2.2 contrast"
   },
   "builder": {
-    "title": "/nongton Command Builder",
+    "title": "/st-orchestrator Command Builder",
     "subtitle": "Select a domain pack, pick verification depth, and describe your task to generate a ready-to-use prompt.",
     "domainLabel": "Select expert domain",
     "depthLegend": "Verification depth (Claim Ledger)",
@@ -44,7 +44,7 @@
     "presetWeb": "Build Web App",
     "presetResearch": "Compare Options",
     "presetStudy": "Study Guide",
-    "generateBtn": "Generate /nongton Command",
+    "generateBtn": "Generate /st-orchestrator Command",
     "outputHeading": "Generated Command",
     "copyBtn": "Copy Command",
     "copiedBtn": "Copied",

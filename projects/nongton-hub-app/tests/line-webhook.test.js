@@ -44,7 +44,7 @@ test("verifyLineSignature validates genuine HMAC-SHA256 signatures and rejects t
   assert.equal(verifyLineSignature(rawBody, "", secretKey), false);
 });
 
-test("parseLineCommand handles plain messages, /nongton prefix, !help, and domain/depth shortcuts", () => {
+test("parseLineCommand handles plain messages, /st-orchestrator prefix, !help, and domain/depth shortcuts", () => {
   const helpCmd = parseLineCommand("!help");
   assert.equal(helpCmd.isHelp, true);
 
@@ -54,7 +54,7 @@ test("parseLineCommand handles plain messages, /nongton prefix, !help, and domai
   assert.equal(plainCmd.depthLevel, "normal");
   assert.equal(plainCmd.messageText, "ช่วยอธิบาย REST API");
 
-  const webStrictCmd = parseLineCommand("/nongton !web !strict ออกแบบระบบ auth");
+  const webStrictCmd = parseLineCommand("/st-orchestrator !web !strict ออกแบบระบบ auth");
   assert.equal(webStrictCmd.domainId, "web-design-development");
   assert.equal(webStrictCmd.depthLevel, "strict");
   assert.equal(webStrictCmd.messageText, "ออกแบบระบบ auth");

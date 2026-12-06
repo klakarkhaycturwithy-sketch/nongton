@@ -11,15 +11,16 @@ trigger: always_on
 │   ├── rules/
 │   │   └── project-standards.md       โครงสร้างโปรเจกต์และมาตรฐานเริ่มต้น (ไฟล์นี้)
 │   └── skills/
-│       ├── nongton/                   คำสั่งเดียวรวมศูนย์ (/nongton Personal Assistant Hub v2.0 — Method 2 Vault)
+│       ├── st-orchestrator/           คำสั่งเดียวรวมศูนย์ (/st-orchestrator Multi-Agent AI Core v3.0 — Unlimited Vault)
 │       │   ├── SKILL.md               ตัวดึงคลังความรู้ไร้เพดานอัตโนมัติ (Unlimited Vault Router)
-│       │   └── references/            คลังคู่มือไร้เพดาน 7 โมดูล (master-brief-v2.0, research, web, coach, deploy, session, game-hub)
-│       ├── game-builder/REFERENCE.md  เชื่อมต่อไปยังศูนย์กลางเครื่องมือเกมของ /nongton
-│       ├── deploy-helper/REFERENCE.md เชื่อมต่อไปยังโมดูลความปลอดภัยและการส่งมอบงานของ /nongton
-│       └── code-coach/REFERENCE.md    เชื่อมต่อไปยังโมดูลสอนหลักคิดและปลดล็อกของ /nongton
+│       │   └── references/            คลังคู่มือไร้เพดาน (master-brief-v2.0, research, web, coach, deploy, session, game-hub, orchestrator)
+│       ├── nongton/REFERENCE.md       ตัวส่งต่อคำสั่งเดิมไปยัง /st-orchestrator
+│       ├── game-builder/REFERENCE.md  เชื่อมต่อไปยังศูนย์กลางเครื่องมือเกมของ /st-orchestrator
+│       ├── deploy-helper/REFERENCE.md เชื่อมต่อไปยังโมดูลความปลอดภัยและการส่งมอบงานของ /st-orchestrator
+│       └── code-coach/REFERENCE.md    เชื่อมต่อไปยังโมดูลสอนหลักคิดและปลดล็อกของ /st-orchestrator
 ├── .nongton-core/                     ศูนย์รวมเอนจิน ความจำ และคลังความเชี่ยวชาญ (Portable Engine & Memory Container)
 │   ├── bin/
-│   │   └── cli.js                     สคริปต์ CLI สำหรับคำสั่ง npx nongton
+│   │   └── cli.js                     สคริปต์ CLI สำหรับคำสั่ง npx st-orchestrator / npx nongton
 │   ├── domains/                       Domain Pack ความเชี่ยวชาญเชิงลึกแต่ละสาขา (ข้อ 3.1)
 │   │   ├── web-design-development.md  Web Design & Development Specialist Pack (v1.0 — เว็บไซต์/เว็บแอปขนาดใหญ่)
 │   │   ├── research-and-analysis.md   โดเมนค้นคว้าและวิเคราะห์ข้อมูล

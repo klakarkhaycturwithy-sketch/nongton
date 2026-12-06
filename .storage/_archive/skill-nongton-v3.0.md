@@ -1,3 +1,4 @@
+﻿<!-- เลิกใช้ - ย้ายคำสั่งหลักไปที่ .agents/skills/st-orchestrator/SKILL.md (/st-orchestrator) แล้ว -->
 ---
 name: nongton
 description: >-
@@ -50,3 +51,4 @@ description: >-
 
 ### ขั้นที่ 2: ดำเนินงานตามสายงาน 9 ขั้น (8 บทบาทภายใน)
 `1. INTAKE (อ่าน Memory + เปิดคลัง domains/ & references/) > 2. หัวหน้า (ALIGNMENT / Spec Card) > 3. รองหัวหน้า (แตกงาน) > 4. ทีมค้นคว้า (หาหลักฐาน) > 5. ผู้เชี่ยวชาญโดเมน / ทีมสร้างงาน (Design > Backend > Frontend) > 6. ทีมตรวจสอบ (ตรวจ Claim Ledger ครบ 4 ด้าน) > 7. QA (ทดสอบจริง) > 8. หัวหน้าตรวจรับ > 9. ผู้ดูแลความจำอัปเดต Memory & ส่งมอบ`
+

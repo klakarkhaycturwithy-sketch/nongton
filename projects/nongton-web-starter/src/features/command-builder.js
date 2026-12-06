@@ -32,8 +32,8 @@ export function buildNongtonCommand({ domainId, depthLevel, promptText, langCode
 
   const commandText =
     safeLang === "en"
-      ? `/nongton [Domain: ${matchedDomain.titleEn} | Verification: ${depthText}] ${cleanedPrompt}`
-      : `/nongton [โดเมน: ${matchedDomain.titleTh} | ระดับตรวจ: ${depthText}] ${cleanedPrompt}`;
+      ? `/st-orchestrator [Domain: ${matchedDomain.titleEn} | Verification: ${depthText}] ${cleanedPrompt}`
+      : `/st-orchestrator [โดเมน: ${matchedDomain.titleTh} | ระดับตรวจ: ${depthText}] ${cleanedPrompt}`;
 
   return {
     ok: true,

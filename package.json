@@ -3,6 +3,7 @@
   "version": "2.1.0",
   "description": "nongton Personal Assistant AI Agent & Multi-Domain Expert Central Hub (8-Role Research, Verification & Execution Team + Game Design/Dev Tool Hub)",
   "bin": {
+    "st-orchestrator": "./.nongton-core/bin/cli.js",
     "nongton": "./.nongton-core/bin/cli.js",
     "nongton-agent": "./.nongton-core/bin/cli.js"
   },

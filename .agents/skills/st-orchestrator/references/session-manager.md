@@ -1,6 +1,6 @@
 # Session & Memory Manager Reference (Brief v2.0 ข้อ 9)
 
-คู่มือจัดการความจำข้ามเซสชัน (`Memory Keeper`) และการสำรองไฟล์ประจำผู้ช่วยส่วนตัว `/nongton`
+คู่มือจัดการความจำข้ามเซสชัน (`Memory Keeper`) และการสำรองไฟล์ประจำระบบ Multi-Agent `/st-orchestrator`
 
 ## 1. โครงสร้างไฟล์ความจำใน `.nongton-core/` และ `.storage/`
 - `.nongton-core/context/PERSONAL_ASSISTANT_AGENT_BRIEF.md` — ความจริงหลักของโปรเจกต์ (เวอร์ชัน 2.0)

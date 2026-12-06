@@ -96,7 +96,7 @@
         "verificationDepth": "strict",
         "orchestrationMode": "parallel-critic",
         "requiredPaths": [
-          ".agents/skills/nongton/references/deploy-security.md",
+          ".agents/skills/st-orchestrator/references/deploy-security.md",
           ".nongton-core/agents/critic-redteam.md",
           ".nongton-core/agents/qa-verifier.md"
         ]
@@ -146,7 +146,7 @@
         "orchestrationMode": "parallel-critic",
         "requiredPaths": [
           ".nongton-core/domains/game-design-and-dev.md",
-          ".agents/skills/nongton/references/game-dev-hub.md"
+          ".agents/skills/st-orchestrator/references/game-dev-hub.md"
         ]
       }
     },

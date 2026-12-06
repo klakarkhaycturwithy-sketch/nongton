@@ -46,7 +46,7 @@ export function verifyLineSignature(rawBody, signatureHeader, channelSecret) {
 export function buildLineHelpMessage() {
   return [
     "คู่มือคำสั่งสั้นสำหรับ Nongton LINE Bot (High Only: Neon & Hydrogen)",
-    "- พิมพ์คุยปกติได้เลยทันทีโดยไม่ต้องใส่คำสั่งนำหน้า",
+    "- พิมพ์คุยปกติได้เลยทันที หรือนำหน้าด้วย /st-orchestrator <โจทย์>",
     "- !web <โจทย์> : โดเมนออกแบบและพัฒนาเว็บไซต์ (เลือก Neon High)",
     "- !software <โจทย์> : โดเมนพัฒนาซอฟต์แวร์ (เลือก Neon High)",
     "- !research <โจทย์> : ค้นคว้าและตรวจสอบข้อมูล",
@@ -61,8 +61,9 @@ export function buildLineHelpMessage() {
 
 export function parseLineCommand(rawText) {
   let workingText = String(rawText || "").trim();
-  if (workingText.toLowerCase().startsWith("/nongton ")) {
-    workingText = workingText.slice(9).trim();
+  const commandPrefix = "/st-orchestrator ";
+  if (workingText.toLowerCase().startsWith(commandPrefix)) {
+    workingText = workingText.slice(commandPrefix.length).trim();
   }
   if (workingText.toLowerCase() === "!help") {
     return { isHelp: true, domainId: "research-and-analysis", depthLevel: "normal", messageText: "" };

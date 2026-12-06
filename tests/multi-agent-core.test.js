@@ -10,7 +10,7 @@ const ORCHESTRATOR_REF = path.join(
   REPO_ROOT,
   ".agents",
   "skills",
-  "nongton",
+  "st-orchestrator",
   "references",
   "multi-agent-orchestrator.md"
 );
@@ -64,6 +64,12 @@ test("routing-matrix.json is valid, model-agnostic, and all referenced files exi
     assertRelativePathsExist(routeEntry.references, routeEntry.intent);
     if (routeEntry.workflow) {
       assertRelativePathsExist([routeEntry.workflow], routeEntry.intent);
+    }
+    if (routeEntry.orchestrationMode === "parallel-critic") {
+      assert.ok(
+        routeEntry.agents.includes(".nongton-core/agents/critic-redteam.md"),
+        `Parallel-critic route "${routeEntry.intent}" must include critic-redteam.md`
+      );
     }
   }
 });
@@ -119,5 +125,12 @@ test("chatbot app configs are separated into projects/nongton-hub-app and legacy
   );
   assert.equal(fs.existsSync(legacyRoutingPath), false);
   assert.ok(fs.existsSync(archivedRoutingPath));
+  const legacySkillPath = path.join(REPO_ROOT, ".agents", "skills", "nongton", "SKILL.md");
+  const activeSkillPath = path.join(REPO_ROOT, ".agents", "skills", "st-orchestrator", "SKILL.md");
+  const pointerSkillRefPath = path.join(REPO_ROOT, ".agents", "skills", "nongton", "REFERENCE.md");
+  assert.equal(fs.existsSync(legacySkillPath), false);
+  assert.ok(fs.existsSync(activeSkillPath));
+  assert.ok(fs.existsSync(pointerSkillRefPath));
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, ".storage", "_archive", "skill-nongton-v3.0.md")));
   assert.ok(fs.existsSync(path.join(REPO_ROOT, ".nongton-core", "context", "LESSONS_LEARNED.md")));
 });
