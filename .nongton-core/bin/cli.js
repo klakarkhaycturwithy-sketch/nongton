@@ -554,10 +554,12 @@ function runDoctorCommand(targetDir) {
     : [
         evaluateWorkspaceReadiness(targetDir, false),
         evaluateAgentsSize(targetDir),
+        evaluateRoutingMatrix(targetDir),
+        evaluateAgentRegistry(targetDir),
         evaluateStalePaths(targetDir),
         {
           status: "PASS",
-          message: "Workspace mode: lite (run \"nongton init --full\" for 81-agent registry & 76 evals)"
+          message: "Workspace mode: portable-core (all skills + 81 agents ready; run \"npx-nongton-init --full\" for evals)"
         }
       ];
   const bundleCheck = evaluateBundleManifest(targetDir);
@@ -620,21 +622,15 @@ function printHelpBanner() {
   console.log(`
 nongton v${PACKAGE_META.version} — Personal Assistant AI Agent & Multi-Domain Expert Hub
 
-Quick Install in Any Real Project (Portable Lite Mode — default):
-  npx-nongton-init                        Install in current project folder
-  npx-nongton-init "D:\\path\\to\\project"  Install into a specific project folder
-  npx-nongton-init --global               Install /st-orchestrator globally (~/.gemini/config/skills/) for all projects
-  npx-nongton-init --full --bundle        Install Full Core (81 agents, 76 evals) + 9 lossless compiled bundles
-  npx-nongton-init doctor                 Check workspace health (and "npx-nongton-init eval" in Full mode)
+Quick Install in Any Real Project (Portable All-Skills Core — default):
+  npx-nongton-init                        Install all skills, /st-orchestrator, 81 agents, 7 domains & memory
   (1-time on a new PC: npm i -g github:klakarkhaycturwithy-sketch/nongton)
 
 Commands & Flags:
-  init [path] [--lite]                    Install portable AGENTS.md, /st-orchestrator skill, domains & context
-  init [path] --full                      Install full 81-agent hierarchy, 76 eval benchmarks, .vscode/settings.json & projects/
-  init [path] --global                    Install /st-orchestrator globally for every workspace on this machine
-  update                                  Back up existing files to .storage/.backups/ and update (preserves current lite/full mode)
+  init [--lite]                           Install portable AGENTS.md, all skills & multi-agent core (no projects/evals/.vscode overwrite)
+  init --full                             Install full workspace including evals/, .vscode/settings.json & projects/
+  update                                  Back up existing files to .storage/.backups/ and update
   bundle                                  Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
-  --with-external-skills                  Include installed 3rd-party skills in .agents/skills/ when present
   status / doctor / eval                  Check workspace readiness, health, and (in Full mode) 76 eval benchmarks
   --version                               Print version
 

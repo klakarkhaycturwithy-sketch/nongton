@@ -62,14 +62,14 @@ function buildPortableAgentsMd() {
 }
 
 function buildLiteStarterMemory(isoDateStr) {
-  return `# PROJECT MEMORY (Portable Lite Core)
+  return `# PROJECT MEMORY (Portable Multi-Agent Core)
 
 Last Updated: ${isoDateStr}
 
 ## Project Notes
-- Installed with \`nongton init\` (Portable Lite Mode).
-- Active command trigger: \`/st-orchestrator\` (optional for full 8-role orchestration; normal prompts can edit code directly).
-- Domain packs available in \`.nongton-core/domains/\`.
+- Installed with \`npx-nongton-init\` (all skills + 81-agent core, without projects/evals/.vscode bloat).
+- Active command trigger: \`/st-orchestrator\` (full 8-role orchestration; normal prompts can also edit code directly).
+- Domain packs & agents available in \`.nongton-core/\`.
 `;
 }
 
@@ -88,13 +88,17 @@ function buildLiteStatusChecks(targetDir) {
     ["Unified Skill: /st-orchestrator", path.join(skillDir, "SKILL.md")],
     ["Refs: .agents/skills/st-orchestrator/references/", path.join(skillDir, "references")],
     ["Domains: .nongton-core/domains/ (7 packs)", path.join(coreDir, "domains", "web-design-development.md")],
+    ["Agents: .nongton-core/agents/ (81 roles)", path.join(coreDir, "agents", "handoff-schema.md")],
+    ["Registry: .nongton-core/agent-registry.json", path.join(coreDir, "agent-registry.json")],
+    ["Matrix: .nongton-core/routing-matrix.json", path.join(coreDir, "routing-matrix.json")],
+    ["Workflows: .nongton-core/workflows/", path.join(coreDir, "workflows", "README.md")],
     ["Memory: .nongton-core/context/PROJECT_MEMORY.md", path.join(coreDir, "context", "PROJECT_MEMORY.md")],
     ["Memory: .nongton-core/context/LESSONS_LEARNED.md", path.join(coreDir, "context", "LESSONS_LEARNED.md")],
     ["Storage: .storage/.backups/", path.join(targetDir, ".storage", ".backups")]
   ];
 }
 
-function installLiteAgentsDir(packageRoot, targetDir, allowOverwrite, withExternalSkills) {
+function installLiteAgentsDir(packageRoot, targetDir, allowOverwrite) {
   copyDirectoryRecursive(
     path.join(packageRoot, ".agents", "rules"),
     path.join(targetDir, ".agents", "rules"),
@@ -102,16 +106,32 @@ function installLiteAgentsDir(packageRoot, targetDir, allowOverwrite, withExtern
   );
   const srcSkillsDir = path.join(packageRoot, ".agents", "skills");
   const destSkillsDir = path.join(targetDir, ".agents", "skills");
-  if (withExternalSkills && fs.existsSync(srcSkillsDir)) {
-    copyDirectoryRecursive(srcSkillsDir, destSkillsDir, allowOverwrite);
-    return "full-skills";
+  const skillDirs = fs.existsSync(srcSkillsDir)
+    ? fs.readdirSync(srcSkillsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+    : [];
+  copyDirectoryRecursive(srcSkillsDir, destSkillsDir, allowOverwrite);
+  return `${skillDirs.length} skill packs`;
+}
+
+function installPortableCoreDirectories(packageRoot, targetDir, allowOverwrite) {
+  const coreFiles = [
+    path.join(".nongton-core", "routing-matrix.json"),
+    path.join(".nongton-core", "agent-registry.json"),
+    path.join(".nongton-core", "skills-lock.json"),
+    path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
+    path.join(".nongton-core", "context", "LESSONS_LEARNED.md")
+  ];
+  for (const relPath of coreFiles) {
+    copyFileSafe(path.join(packageRoot, relPath), path.join(targetDir, relPath), allowOverwrite);
   }
-  copyDirectoryRecursive(
-    path.join(srcSkillsDir, "st-orchestrator"),
-    path.join(destSkillsDir, "st-orchestrator"),
-    allowOverwrite
-  );
-  return "st-orchestrator only";
+  for (const subDir of ["domains", "agents", "workflows"]) {
+    copyDirectoryRecursive(
+      path.join(packageRoot, ".nongton-core", subDir),
+      path.join(targetDir, ".nongton-core", subDir),
+      allowOverwrite
+    );
+  }
+  console.log("  - .nongton-core/                     : installed (7 domains + 81 agents + 3 workflows + registry)");
 }
 
 function runLiteInit(packageRoot, targetDir, allowOverwrite, installOptions) {
@@ -119,32 +139,15 @@ function runLiteInit(packageRoot, targetDir, allowOverwrite, installOptions) {
   const agentsPath = path.join(targetDir, "AGENTS.md");
   if (!fs.existsSync(agentsPath) || allowOverwrite) {
     fs.writeFileSync(agentsPath, buildPortableAgentsMd(), "utf8");
-    console.log("  - AGENTS.md                          : installed (portable lite)");
+    console.log("  - AGENTS.md                          : installed (portable)");
   } else {
     console.log("  - AGENTS.md                          : skipped (preserved existing)");
   }
 
-  const skillLabel = installLiteAgentsDir(
-    packageRoot,
-    targetDir,
-    allowOverwrite,
-    Boolean(activeOptions.withExternalSkills)
-  );
-  console.log(`  - .agents/                           : installed (${skillLabel})`);
+  const skillLabel = installLiteAgentsDir(packageRoot, targetDir, allowOverwrite);
+  console.log(`  - .agents/                           : installed (${skillLabel} + rules)`);
 
-  copyDirectoryRecursive(
-    path.join(packageRoot, ".nongton-core", "domains"),
-    path.join(targetDir, ".nongton-core", "domains"),
-    allowOverwrite
-  );
-  console.log("  - .nongton-core/domains/             : installed (7 domain packs)");
-
-  const lessonsStatus = copyFileSafe(
-    path.join(packageRoot, ".nongton-core", "context", "LESSONS_LEARNED.md"),
-    path.join(targetDir, ".nongton-core", "context", "LESSONS_LEARNED.md"),
-    allowOverwrite
-  );
-  console.log(`  - .nongton-core/context/LESSONS_LEARNED.md : ${lessonsStatus}`);
+  installPortableCoreDirectories(packageRoot, targetDir, allowOverwrite);
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const memoryPath = path.join(targetDir, ".nongton-core", "context", "PROJECT_MEMORY.md");
@@ -162,6 +165,13 @@ function runLiteInit(packageRoot, targetDir, allowOverwrite, installOptions) {
   const gitignoreStatus = installGitignoreWithFallback(packageRoot, targetDir, false);
   console.log(`  - .gitignore                         : ${gitignoreStatus} (existing project rules untouched)`);
   console.log("  - .vscode/settings.json              : untouched (preserved host project IDE config)");
+
+  if (process.env.NONGTON_SKIP_GLOBAL !== "1") {
+    const globalDir = runGlobalSkillInstall(packageRoot, activeOptions.homeOverride, true);
+    if (globalDir) {
+      console.log(`  - global skills                      : synced to ${globalDir}`);
+    }
+  }
 }
 
 function isUnsafeRootDir(targetDir, homeOverride) {
@@ -176,23 +186,33 @@ function isUnsafeRootDir(targetDir, homeOverride) {
   return cleanTarget === cleanRoot || cleanTarget === cleanHome;
 }
 
-function runGlobalSkillInstall(packageRoot, homeOverride) {
+function runGlobalSkillInstall(packageRoot, homeOverride, quietMode) {
   const baseHome = path.resolve(homeOverride || os.homedir());
-  const globalSkillDir = path.join(baseHome, ".gemini", "config", "skills", "st-orchestrator");
-  const srcSkillDir = path.join(packageRoot, ".agents", "skills", "st-orchestrator");
+  const globalSkillsRoot = path.join(baseHome, ".gemini", "config", "skills");
+  const globalOrchestratorDir = path.join(globalSkillsRoot, "st-orchestrator");
+  const srcSkillsDir = path.join(packageRoot, ".agents", "skills");
   const srcDomainsDir = path.join(packageRoot, ".nongton-core", "domains");
 
-  const skillFiles = copyDirectoryRecursive(srcSkillDir, globalSkillDir, true);
-  const domainFiles = copyDirectoryRecursive(
-    srcDomainsDir,
-    path.join(globalSkillDir, "domains"),
-    true
-  );
-  console.log(`\n[nongton] Installed global /st-orchestrator skill to: ${globalSkillDir}`);
-  console.log(`  - SKILL.md & references/ : ${skillFiles} file(s) synced`);
-  console.log(`  - domains/               : ${domainFiles} domain pack(s) synced`);
-  console.log("  - Reload/open any workspace in Antigravity IDE to use /st-orchestrator everywhere.\n");
-  return globalSkillDir;
+  try {
+    const skillFiles = copyDirectoryRecursive(srcSkillsDir, globalSkillsRoot, true);
+    const domainFiles = copyDirectoryRecursive(
+      srcDomainsDir,
+      path.join(globalOrchestratorDir, "domains"),
+      true
+    );
+    if (!quietMode) {
+      console.log(`\n[nongton] Installed global skills & /st-orchestrator to: ${globalSkillsRoot}`);
+      console.log(`  - .agents/skills/        : ${skillFiles} file(s) synced`);
+      console.log(`  - domains/               : ${domainFiles} domain pack(s) synced`);
+      console.log("  - Reload/open any workspace in Antigravity IDE to use /st-orchestrator everywhere.\n");
+    }
+    return globalSkillsRoot;
+  } catch (syncError) {
+    if (!quietMode) {
+      throw syncError;
+    }
+    return "";
+  }
 }
 
 module.exports = {

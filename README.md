@@ -18,31 +18,18 @@
 
 ## 2. วิธีติดตั้งในโปรเจกต์งานจริง (`npx-nongton-init`)
 
-ติดตั้งคำสั่งลงเครื่อง 1 ครั้ง (สำหรับเครื่องใหม่ที่ยังไม่มีคำสั่งนี้ในระบบ; บนเครื่องหลักที่รัน `npm link` แล้วข้ามขั้นนี้ได้เลย):
+ติดตั้งคำสั่งลงเครื่อง 1 ครั้ง (สำหรับเครื่องใหม่ที่ยังไม่มีคำสั่งนี้ในระบบ):
 ```powershell
 npm i -g github:klakarkhaycturwithy-sketch/nongton
 ```
-*(บน Windows PowerShell ถ้ารันไฟล์ `.ps1` ไม่ผ่าน ให้รัน `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` 1 ครั้ง)*
 
-จากนั้นเปิดโฟลเดอร์งานใดก็ได้ (สังเกตใน Terminal ว่า `PS ...>` อยู่ในโฟลเดอร์โปรเจกต์นั้น ไม่ใช่ `D:\>`) แล้วพิมพ์สั้นๆ แค่นี้เลย:
+จากนั้นเปิด Terminal ในโฟลเดอร์โปรเจกต์ใหม่ของคุณ แล้วรันคำสั่งเดียวจบ:
 ```powershell
 # โหมดเบาสำหรับโปรเจกต์งานจริง (ค่าเริ่มต้น)
 npx-nongton-init
-
-# หรือระบุโฟลเดอร์โปรเจกต์ตรงๆ จากหน้าไหนก็ได้
-npx-nongton-init "D:\path\to\project"
-
-# หรือติดตั้ง /st-orchestrator แบบ Global ใช้ได้ทุกโปรเจกต์บนเครื่องนี้ทันที
-npx-nongton-init --global
-
-# โหมดเต็มพร้อมไฟล์รวม Lossless 9 ชุด
-npx-nongton-init --full --bundle
-
-# ตรวจสุขภาพระบบและรันทดสอบ 76 Eval Benchmarks (ในโหมดเต็ม)
-npx-nongton-init doctor; npx-nongton-init eval
 ```
 
-*(หากต้องการรันจาก GitHub โดยไม่ลง global ใช้ `npx --yes github:klakarkhaycturwithy-sketch/nongton init` หรือถ้าต้องการ `npx nongton init` บนทุกเครื่องให้รัน `npm login` แล้ว `npm publish` ก่อน)*
+*(บน Windows PowerShell ถ้ารัน `.ps1` ไม่ได้ให้รัน `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` 1 ครั้ง)*
 
 ---
 

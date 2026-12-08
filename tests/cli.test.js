@@ -13,9 +13,10 @@ const BRIDGE_CLI = path.join(REPO_ROOT, "bin", "cli.js");
 const SHORT_INIT_CLI = path.join(REPO_ROOT, "bin", "npx-nongton-init.js");
 const PACKAGE_META = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
 
-function runCli(scriptPath, cliArgs, workingDir) {
+function runCli(scriptPath, cliArgs, workingDir, envOverrides) {
   return spawnSync(process.execPath, [scriptPath, ...cliArgs], {
     cwd: workingDir,
+    env: { ...process.env, NONGTON_SKIP_GLOBAL: "1", ...(envOverrides || {}) },
     encoding: "utf8"
   });
 }
@@ -38,7 +39,7 @@ test("--version prints package version on both core and legacy bridge CLIs", () 
   assert.equal(bridgeProcess.stdout.trim(), PACKAGE_META.version);
 });
 
-test("init (default lite) installs portable AGENTS.md, /st-orchestrator, domains without projects/evals/.vscode bloat", (testContext) => {
+test("init (default portable core) installs all skills, /st-orchestrator, 81 agents, domains without projects/evals/.vscode bloat", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
   const hostVscodeDir = path.join(workspaceDir, ".vscode");
   fs.mkdirSync(hostVscodeDir, { recursive: true });
@@ -51,7 +52,13 @@ test("init (default lite) installs portable AGENTS.md, /st-orchestrator, domains
 
   assert.ok(fs.existsSync(path.join(workspaceDir, "AGENTS.md")));
   assert.ok(fs.existsSync(path.join(workspaceDir, ".agents", "skills", "st-orchestrator", "SKILL.md")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".agents", "skills", "vercel-react-best-practices")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".agents", "skills", "web-design-engineer")));
   assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "domains", "web-design-development.md")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "agents", "handoff-schema.md")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "agent-registry.json")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "routing-matrix.json")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "workflows", "README.md")));
   assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "context", "PROJECT_MEMORY.md")));
   assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "context", "LESSONS_LEARNED.md")));
 
@@ -61,7 +68,6 @@ test("init (default lite) installs portable AGENTS.md, /st-orchestrator, domains
 
   assert.equal(fs.existsSync(path.join(workspaceDir, "projects")), false);
   assert.equal(fs.existsSync(path.join(workspaceDir, ".nongton-core", "evals")), false);
-  assert.equal(fs.existsSync(path.join(workspaceDir, ".nongton-core", "agents")), false);
   assert.equal(fs.readFileSync(path.join(hostVscodeDir, "settings.json"), "utf8"), hostSettings);
   assert.equal(fs.readFileSync(path.join(workspaceDir, ".gitignore"), "utf8"), "dist/\n");
 
@@ -72,7 +78,8 @@ test("init (default lite) installs portable AGENTS.md, /st-orchestrator, domains
 
   const doctorProcess = runCli(CORE_CLI, ["doctor"], workspaceDir);
   assert.equal(doctorProcess.status, 0);
-  assert.match(doctorProcess.stdout, /Workspace mode: lite/);
+  assert.match(doctorProcess.stdout, /Workspace mode: portable-core/);
+  assert.match(doctorProcess.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\)/);
 
   assert.equal(runCli(CORE_CLI, ["init", "--lite", "--full"], workspaceDir).status, 1);
 });
@@ -210,15 +217,27 @@ test("eval passes 76/76 on a freshly initialized full standalone workspace", (te
   assert.match(evalProcess.stdout, /Score: 76\/76 \(100%\)/);
 });
 
-test("default init installs st-orchestrator + LL-01..LL-07 without 3rd-party skill bloat, and --full --with-external-skills includes extras", (testContext) => {
+test("default init installs ALL skills + LL-01..LL-07 + 81-agent core automatically", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
-  const initProcess = runCli(CORE_CLI, ["init"], workspaceDir);
+  const fakeHomeDir = createScratchWorkspace(testContext);
+  const initProcess = runCli(
+    SHORT_INIT_CLI,
+    [],
+    workspaceDir,
+    { NONGTON_SKIP_GLOBAL: "0", HOME: fakeHomeDir, USERPROFILE: fakeHomeDir }
+  );
   assert.equal(initProcess.status, 0);
 
   const skillsDir = path.join(workspaceDir, ".agents", "skills");
   assert.ok(fs.existsSync(path.join(skillsDir, "st-orchestrator", "SKILL.md")));
-  assert.equal(fs.existsSync(path.join(skillsDir, "vercel-react-best-practices")), false);
-  assert.equal(fs.existsSync(path.join(skillsDir, "web-design-engineer")), false);
+  assert.ok(fs.existsSync(path.join(skillsDir, "vercel-react-best-practices")));
+  assert.ok(fs.existsSync(path.join(skillsDir, "web-design-engineer")));
+  assert.ok(fs.existsSync(path.join(skillsDir, "supabase")));
+
+  const globalSkillDir = path.join(fakeHomeDir, ".gemini", "config", "skills", "st-orchestrator");
+  assert.ok(fs.existsSync(path.join(globalSkillDir, "SKILL.md")));
+  assert.ok(fs.existsSync(path.join(globalSkillDir, "domains", "web-design-development.md")));
+  assert.ok(fs.existsSync(path.join(fakeHomeDir, ".gemini", "config", "skills", "vercel-react-best-practices")));
 
   const lessonsText = fs.readFileSync(
     path.join(workspaceDir, ".nongton-core", "context", "LESSONS_LEARNED.md"),
@@ -226,10 +245,6 @@ test("default init installs st-orchestrator + LL-01..LL-07 without 3rd-party ski
   );
   const lessonIds = lessonsText.match(/^### LL-\d{2}/gm) || [];
   assert.ok(lessonIds.length >= 7, `Expected >= 7 transferred lessons, found ${lessonIds.length}`);
-
-  const fullInitDir = createScratchWorkspace(testContext);
-  assert.equal(runCli(CORE_CLI, ["init", "--full", "--with-external-skills"], fullInitDir).status, 0);
-  assert.ok(fs.existsSync(path.join(fullInitDir, ".agents", "skills", "vercel-react-best-practices")));
 });
 
 test("--bundle generates 9 lossless compiled packs preserving 100% of specialist content", (testContext) => {
