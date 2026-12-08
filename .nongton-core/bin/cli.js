@@ -13,6 +13,8 @@ const {
   buildLiteStatusChecks,
   isFullWorkspace,
   isUnsafeRootDir,
+  stripSurroundingQuotes,
+  promptInteractiveTarget,
   runGlobalSkillInstall,
   runLiteInit
 } = require("../lib/lite-installer");
@@ -247,6 +249,30 @@ function runFullInitCommand(targetDir, allowOverwrite, activeOptions) {
   }
 }
 
+function handleInteractiveRootFallback(targetDir, allowOverwrite, activeOptions) {
+  runGlobalSkillInstall(PACKAGE_ROOT, activeOptions.homeOverride, false);
+  console.log(`[!] Current terminal folder is a drive/home root (${targetDir}).`);
+  const questionLabel =
+    "    Drag & drop or paste your project folder path to also install inside that project (or press Enter to finish): ";
+  return promptInteractiveTarget(questionLabel).then((rawProjectPath) => {
+    if (!rawProjectPath) {
+      return;
+    }
+    const chosenDir = path.resolve(stripSurroundingQuotes(rawProjectPath));
+    if (!fs.existsSync(chosenDir) || !fs.statSync(chosenDir).isDirectory()) {
+      console.error(`\n[ERROR] Project folder not found: ${chosenDir}\n`);
+      process.exitCode = 1;
+      return;
+    }
+    if (isUnsafeRootDir(chosenDir) && !allowOverwrite) {
+      console.error(`\n[ERROR] Refusing to install into drive or home root: ${chosenDir}\n`);
+      process.exitCode = 1;
+      return;
+    }
+    runInitCommand(chosenDir, allowOverwrite, activeOptions);
+  });
+}
+
 function runInitCommand(targetDir, allowOverwrite, installOptions) {
   const activeOptions = installOptions || {};
   if (activeOptions.globalMode) {
@@ -254,6 +280,9 @@ function runInitCommand(targetDir, allowOverwrite, installOptions) {
     return;
   }
   if (isUnsafeRootDir(targetDir) && !allowOverwrite) {
+    if (process.stdin.isTTY) {
+      return handleInteractiveRootFallback(targetDir, allowOverwrite, activeOptions);
+    }
     console.error(`\n[ERROR] Refusing to install into drive or home root: ${targetDir}`);
     console.error(`  - cd into your project folder first, or pass a project path: npx-nongton-init "D:\\path\\to\\project"`);
     console.error(`  - Or install /st-orchestrator for all projects: npx-nongton-init --global\n`);

@@ -215,11 +215,28 @@ function runGlobalSkillInstall(packageRoot, homeOverride, quietMode) {
   }
 }
 
+function stripSurroundingQuotes(rawInput) {
+  return String(rawInput || "").trim().replace(/^['"]+|['"]+$/g, "").trim();
+}
+
+function promptInteractiveTarget(promptText) {
+  const readline = require("readline");
+  const rlInterface = readline.createInterface({ input: process.stdin, output: process.stdout });
+  return new Promise((resolve) => {
+    rlInterface.question(promptText, (answerText) => {
+      rlInterface.close();
+      resolve(stripSurroundingQuotes(answerText));
+    });
+  });
+}
+
 module.exports = {
   buildPortableAgentsMd,
   buildLiteStatusChecks,
   isFullWorkspace,
   isUnsafeRootDir,
+  stripSurroundingQuotes,
+  promptInteractiveTarget,
   runGlobalSkillInstall,
   runLiteInit
 };

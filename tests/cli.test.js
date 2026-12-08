@@ -6,6 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 
 const { installGitignoreWithFallback } = require("../.nongton-core/lib/bundle-packager");
+const { stripSurroundingQuotes } = require("../.nongton-core/lib/lite-installer");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const CORE_CLI = path.join(REPO_ROOT, ".nongton-core", "bin", "cli.js");
@@ -332,4 +333,7 @@ test("npx-nongton-init refuses drive/home root, accepts explicit target path, an
   assert.ok(fs.existsSync(path.join(globalSkillRoot, "SKILL.md")));
   assert.ok(fs.existsSync(path.join(globalSkillRoot, "references", "web-studio.md")));
   assert.ok(fs.existsSync(path.join(globalSkillRoot, "domains", "web-design-development.md")));
+
+  assert.equal(stripSurroundingQuotes(`"D:\\Hunting Action MMORPG"`), "D:\\Hunting Action MMORPG");
+  assert.equal(stripSurroundingQuotes(` 'D:\\My Project' `), "D:\\My Project");
 });
