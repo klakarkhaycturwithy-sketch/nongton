@@ -5,7 +5,8 @@
   "bin": {
     "st-orchestrator": "./.nongton-core/bin/cli.js",
     "nongton": "./.nongton-core/bin/cli.js",
-    "nongton-agent": "./.nongton-core/bin/cli.js"
+    "nongton-agent": "./.nongton-core/bin/cli.js",
+    "npx-nongton-init": "./bin/npx-nongton-init.js"
   },
   "files": [
     ".nongton-core/agent-registry.json",

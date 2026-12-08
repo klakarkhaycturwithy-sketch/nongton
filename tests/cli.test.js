@@ -10,6 +10,7 @@ const { installGitignoreWithFallback } = require("../.nongton-core/lib/bundle-pa
 const REPO_ROOT = path.resolve(__dirname, "..");
 const CORE_CLI = path.join(REPO_ROOT, ".nongton-core", "bin", "cli.js");
 const BRIDGE_CLI = path.join(REPO_ROOT, "bin", "cli.js");
+const SHORT_INIT_CLI = path.join(REPO_ROOT, "bin", "npx-nongton-init.js");
 const PACKAGE_META = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
 
 function runCli(scriptPath, cliArgs, workingDir) {
@@ -272,4 +273,23 @@ test("installGitignoreWithFallback creates secret-safe .gitignore when npm omits
   fs.appendFileSync(path.join(targetDir, ".gitignore"), "\n# user-rule\n", "utf8");
   assert.equal(installGitignoreWithFallback(pkgWithoutGitignore, targetDir, false), "skipped");
   assert.match(fs.readFileSync(path.join(targetDir, ".gitignore"), "utf8"), /# user-rule/);
+});
+
+test("npx-nongton-init wrapper defaults to portable lite init and forwards --version and --full", (testContext) => {
+  const versionRun = runCli(SHORT_INIT_CLI, ["--version"], REPO_ROOT);
+  assert.equal(versionRun.status, 0);
+  assert.equal(versionRun.stdout.trim(), PACKAGE_META.version);
+
+  const liteDir = createScratchWorkspace(testContext);
+  const liteRun = runCli(SHORT_INIT_CLI, [], liteDir);
+  assert.equal(liteRun.status, 0);
+  assert.ok(fs.existsSync(path.join(liteDir, "AGENTS.md")));
+  assert.ok(fs.existsSync(path.join(liteDir, ".agents", "skills", "st-orchestrator", "SKILL.md")));
+  assert.equal(fs.existsSync(path.join(liteDir, "projects")), false);
+
+  const fullDir = createScratchWorkspace(testContext);
+  const fullRun = runCli(SHORT_INIT_CLI, ["--full"], fullDir);
+  assert.equal(fullRun.status, 0);
+  assert.ok(fs.existsSync(path.join(fullDir, "projects")));
+  assert.ok(fs.existsSync(path.join(fullDir, ".nongton-core", "evals", "benchmarks.json")));
 });

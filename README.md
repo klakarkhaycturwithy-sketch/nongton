@@ -18,15 +18,16 @@
 
 ## 2. วิธีติดตั้งในโปรเจกต์งานจริง (แบบสั้นและพร้อมใช้งาน)
 
-### แบบที่ 1: คำสั่งสั้นที่สุดในเครื่องนี้ (`nongton init` หรือ `st-orchestrator init`)
+### แบบที่ 1: คำสั่งสั้นที่สุดในเครื่องนี้ (`npx-nongton-init` หรือ `nongton init`)
 รันครั้งเดียวในโฟลเดอร์หลัก `nongton` (หรือติดตั้ง global จาก GitHub):
 ```powershell
 npm link
 # หรือในเครื่องอื่นที่ยังไม่มี repo: npm i -g github:klakarkhaycturwithy-sketch/nongton
 ```
-จากนั้นเข้าไปที่โฟลเดอร์งานใดก็ได้แล้วพิมพ์สั้นๆ:
+จากนั้นเข้าไปที่โฟลเดอร์งานใดก็ได้แล้วพิมพ์คำสั่งสั้นๆ:
 ```powershell
-nongton init          # โหมดเบา (ค่าเริ่มต้น): ลง AGENTS.md แบบพกพา, /st-orchestrator, domains และ memory โดยไม่สร้าง projects/evals และไม่ทับ .vscode/settings.json
+npx-nongton-init      # คำสั่งสั้นคำเดียว: ติดตั้งโหมดเบา (AGENTS.md แบบพกพา, /st-orchestrator, domains, memory โดยไม่ทับ .vscode/settings.json)
+nongton init          # ผลลัพธ์เหมือน npx-nongton-init
 nongton init --full   # โหมดเต็ม: ลงครบ 81 Agents, 76 Evals, .vscode/settings.json และ projects/
 ```
 
@@ -41,6 +42,11 @@ npx --yes github:klakarkhaycturwithy-sketch/nongton init --full --bundle
 # ตรวจสุขภาพระบบและรันทดสอบ 76 Eval Benchmarks (ในโหมดเต็ม)
 nongton doctor; nongton eval
 ```
+
+### แบบที่ 3: เตรียม `npm publish` เพื่อใช้ `npx nongton init` ได้ทุกเครื่อง
+1. ล็อกอินบัญชี npm ของคุณครั้งเดียว: `npm login`
+2. ตรวจสอบก่อนปล่อยแพ็กเกจ: `npm test` และ `npm pack --dry-run`
+3. เผยแพร่ขึ้น registry: `npm publish` (จากนั้นทุกเครื่องจะรัน `npx nongton init` หรือ `npx nongton-init` ได้ทันที)
 
 ### แก้ปัญหา PowerShell บล็อกไฟล์ `.ps1` (`npx.ps1` / `nongton.ps1` รันไม่ได้)
 รันคำสั่งนี้ครั้งเดียวใน PowerShell เพื่อให้เรียก `npm`, `npx`, `nongton`, และ `st-orchestrator` ได้โดยตรง (หรือเรียกผ่าน `npx.cmd` / `install.ps1`):
