@@ -598,9 +598,10 @@ function printHelpBanner() {
 nongton v${PACKAGE_META.version} — Personal Assistant AI Agent & Multi-Domain Expert Hub
 
 Quick Install in Any Real Project (Portable Lite Mode — default):
-  npx-nongton-init                        (shortest single command after "npm link" or global install)
-  nongton init                            (same as above)
-  npx --yes github:klakarkhaycturwithy-sketch/nongton init
+  npx-nongton-init                        Install portable AGENTS.md, /st-orchestrator skill, domains & context
+  npx-nongton-init --full --bundle        Install Full Core (81 agents, 76 evals) + 9 lossless compiled bundles
+  npx-nongton-init doctor                 Check workspace health (and "npx-nongton-init eval" in Full mode)
+  (1-time on a new PC: npm i -g github:klakarkhaycturwithy-sketch/nongton)
 
 Commands & Flags:
   init [--lite]                           Install portable AGENTS.md, /st-orchestrator skill, domains & context (no projects/evals/.vscode overwrite)
