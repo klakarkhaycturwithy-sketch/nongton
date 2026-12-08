@@ -1,5 +1,11 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-08] ปลดล็อกกฎ `/st-orchestrator` + เพิ่มโหมดติดตั้งเบา (`init` / `--lite`) + คำสั่งสั้นและแก้ PowerShell `.ps1` (`B-23`)
+- สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261208-1848/`
+- **ปลดล็อก `AGENTS.md` ข้อ 2:** เปลี่ยนกฎ Command Trigger ให้ข้อความปกติสามารถตอบและแก้ไขโค้ด/ไฟล์ในโปรเจกต์ได้ทันทีโดยไม่ต้องขึ้นต้นด้วย `/st-orchestrator` ส่วน `/st-orchestrator` ใช้เรียกทีมเต็ม 8 บทบาทพร้อมโหลดคลังความรู้
+- **โหมดติดตั้งแบบเบาสำหรับโปรเจกต์งานจริง (`.nongton-core/lib/lite-installer.js` + `cli.js`):** ปรับ `init` (และ `--lite`) ให้ติดตั้งเฉพาะ `AGENTS.md` แบบพกพา + `.agents/skills/st-orchestrator/` + `rules/` + `domains/` + `context/` (`PROJECT_MEMORY.md`, `LESSONS_LEARNED.md`) + `.storage/.backups/` โดยไม่สร้าง `projects/`, `evals/`, `agents/` 81 ตัว และไม่ทับ `.vscode/settings.json` หรือ `.gitignore` เดิมของโปรเจกต์ปลายทาง (ส่วนชุดเต็มย้ายไปที่ `init --full` และ `status`/`doctor`/`update` ตรวจจับโหมด Lite/Full อัตโนมัติ)
+- **คำสั่งติดตั้งสั้นและแก้ปัญหา PowerShell `.ps1`:** เพิ่ม `install.ps1` (และใส่ใน `package.json` `"files"`), อัปเดต `README.md` + `tests/cli.test.js`, ตั้ง `ExecutionPolicy RemoteSigned` (`CurrentUser`) และรัน `npm link` ในเครื่องให้เรียก `nongton init` / `st-orchestrator init` ได้ทันที
+
 ## [2026-12-07] ปรับคู่มือ CLI และ `README.md` แก้ปัญหา `npx st-orchestrator` ขึ้น E404 บนเครื่องอื่น
 - สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261207-0302/` โดยคง `AGENTS.md` (`23,941 bytes`) ไว้เดิม 100%
 - อัปเดต `printHelpBanner()` ใน `.nongton-core/bin/cli.js` และ `README.md` ให้ระบุคำสั่งติดตั้งจริงผ่าน GitHub (`npx --yes github:klakarkhaycturwithy-sketch/nongton init`) และวิธีใช้งาน `st-orchestrator` หลัง `npm link` แทน `npx st-orchestrator` เปล่าๆ ที่ติด npm registry E404 พร้อมอัปเดตรายละเอียดระบบ 72+9 Agents / 76 Evals / Selective Core

@@ -29,6 +29,7 @@
     ".vscode/",
     "AGENTS.md",
     ".gitignore",
+    "install.ps1",
     "README.md"
   ],
   "scripts": {

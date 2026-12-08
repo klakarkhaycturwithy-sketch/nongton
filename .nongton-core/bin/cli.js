@@ -9,6 +9,11 @@ const {
   evaluateBundleManifest,
   installGitignoreWithFallback
 } = require("../lib/bundle-packager");
+const {
+  buildLiteStatusChecks,
+  isFullWorkspace,
+  runLiteInit
+} = require("../lib/lite-installer");
 
 const PACKAGE_ROOT = path.resolve(__dirname, "..", "..");
 const PACKAGE_META = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8"));
@@ -171,9 +176,8 @@ function runBundleCommand(targetDir) {
   return manifestDoc;
 }
 
-function runInitCommand(targetDir, allowOverwrite, installOptions) {
-  const activeOptions = installOptions || {};
-  console.log(`\n[nongton v${PACKAGE_META.version}] Setting up Personal Assistant AI Agent & Multi-Domain Hub in: ${targetDir}\n`);
+function runFullInitCommand(targetDir, allowOverwrite, activeOptions) {
+  console.log(`\n[nongton v${PACKAGE_META.version}] Setting up Full Multi-Agent Core & Domain Hub in: ${targetDir}\n`);
 
   const rootFiles = [
     "AGENTS.md",
@@ -239,6 +243,17 @@ function runInitCommand(targetDir, allowOverwrite, installOptions) {
   if (activeOptions.withBundle) {
     runBundleCommand(targetDir);
   }
+}
+
+function runInitCommand(targetDir, allowOverwrite, installOptions) {
+  const activeOptions = installOptions || {};
+  const useFullMode = Boolean(activeOptions.fullMode || activeOptions.withBundle);
+  if (useFullMode) {
+    runFullInitCommand(targetDir, allowOverwrite, activeOptions);
+    return;
+  }
+  console.log(`\n[nongton v${PACKAGE_META.version}] Setting up Portable Lite AI Agent in: ${targetDir}\n`);
+  runLiteInit(PACKAGE_ROOT, targetDir, allowOverwrite, activeOptions);
 }
 
 function buildStatusChecks(targetDir) {
@@ -315,13 +330,15 @@ function buildStatusChecks(targetDir) {
 }
 
 function runStatusCommand(targetDir) {
-  const checks = buildStatusChecks(targetDir);
-  console.log(`\n[nongton v${PACKAGE_META.version}] Personal Assistant Workspace Status: ${targetDir}\n`);
+  const fullMode = isFullWorkspace(targetDir);
+  const checks = fullMode ? buildStatusChecks(targetDir) : buildLiteStatusChecks(targetDir);
+  const modeLabel = fullMode ? "Full Core" : "Portable Lite";
+  console.log(`\n[nongton v${PACKAGE_META.version}] Workspace Status (${modeLabel}): ${targetDir}\n`);
   for (const [labelName, checkPath] of checks) {
     const existsFlag = fs.existsSync(checkPath) ? "READY" : "MISSING";
     console.log(`  [${existsFlag.padEnd(7)}] ${labelName}`);
   }
-  console.log(`\nReady! Use a single command in chat: "/st-orchestrator <สั่งงานได้ทุกโดเมน>"\n`);
+  console.log(`\nReady! Use "/st-orchestrator <task>" for 8-role orchestration or chat normally to work right away.\n`);
 }
 
 function evaluateAgentsSize(targetDir) {
@@ -374,8 +391,8 @@ function evaluateStalePaths(targetDir) {
   };
 }
 
-function evaluateWorkspaceReadiness(targetDir) {
-  const statusChecks = buildStatusChecks(targetDir);
+function evaluateWorkspaceReadiness(targetDir, useFullChecks) {
+  const statusChecks = useFullChecks ? buildStatusChecks(targetDir) : buildLiteStatusChecks(targetDir);
   const missingLabels = statusChecks
     .filter(([, checkPath]) => !fs.existsSync(checkPath))
     .map(([labelName]) => labelName);
@@ -511,14 +528,25 @@ function evaluateAgentRegistry(targetDir) {
 }
 
 function runDoctorCommand(targetDir) {
-  const doctorChecks = [
-    evaluateWorkspaceReadiness(targetDir),
-    evaluateAgentsSize(targetDir),
-    evaluateRoutingMatrix(targetDir),
-    evaluateAgentRegistry(targetDir),
-    evaluateEvalBenchmarks(targetDir),
-    evaluateStalePaths(targetDir)
-  ];
+  const fullMode = isFullWorkspace(targetDir);
+  const doctorChecks = fullMode
+    ? [
+        evaluateWorkspaceReadiness(targetDir, true),
+        evaluateAgentsSize(targetDir),
+        evaluateRoutingMatrix(targetDir),
+        evaluateAgentRegistry(targetDir),
+        evaluateEvalBenchmarks(targetDir),
+        evaluateStalePaths(targetDir)
+      ]
+    : [
+        evaluateWorkspaceReadiness(targetDir, false),
+        evaluateAgentsSize(targetDir),
+        evaluateStalePaths(targetDir),
+        {
+          status: "PASS",
+          message: "Workspace mode: lite (run \"nongton init --full\" for 81-agent registry & 76 evals)"
+        }
+      ];
   const bundleCheck = evaluateBundleManifest(targetDir);
   if (bundleCheck) {
     doctorChecks.push(bundleCheck);
@@ -535,6 +563,11 @@ function runDoctorCommand(targetDir) {
 }
 
 function runEvalCommand(targetDir) {
+  if (!isFullWorkspace(targetDir)) {
+    console.error(`\n[INFO] Eval benchmarks require Full mode ("nongton init --full").\n`);
+    process.exitCode = 1;
+    return;
+  }
   const evalSummary = runEvalSuite(targetDir);
   console.log(`\n[nongton v${PACKAGE_META.version}] Multi-Agent Eval Benchmarks: ${targetDir}\n`);
   for (const outcome of evalSummary.benchmarkOutcomes) {
@@ -548,11 +581,15 @@ function runEvalCommand(targetDir) {
 }
 
 function runSmartSingleCommand(targetDir, installOptions) {
+  const activeOptions = installOptions || {};
   const backupLocation = backupExistingRules(targetDir);
   if (backupLocation) {
     console.log(`\n[nongton v${PACKAGE_META.version}] Backed up existing files to: ${backupLocation}`);
   }
-  runInitCommand(targetDir, true, installOptions);
+  const resolvedFullMode = activeOptions.liteMode
+    ? false
+    : Boolean(activeOptions.fullMode || activeOptions.withBundle || isFullWorkspace(targetDir));
+  runInitCommand(targetDir, true, { ...activeOptions, fullMode: resolvedFullMode });
   runStatusCommand(targetDir);
 }
 
@@ -560,22 +597,22 @@ function printHelpBanner() {
   console.log(`
 nongton v${PACKAGE_META.version} — Personal Assistant AI Agent & Multi-Domain Expert Hub
 
-GitHub Direct Install (Recommended in any new project folder):
-  npx --yes github:klakarkhaycturwithy-sketch/nongton init
+Quick Install in Any Real Project (Portable Lite Mode — default):
+  nongton init                            (after "npm link" or "npm i -g github:klakarkhaycturwithy-sketch/nongton")
+  npx.cmd --yes github:klakarkhaycturwithy-sketch/nongton init
 
-Local Global Link (Run "npm link" once in nongton repo, then use "st-orchestrator" without "npx"):
-  st-orchestrator init                    Install selective nongton Core (agents, domains, lessons, evals, .gitignore)
-  st-orchestrator                         Auto-backup & update Core files, then verify readiness status
-  st-orchestrator update                  Back up existing files to .storage/.backups/ and update Core templates
-  st-orchestrator bundle                  Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
-  st-orchestrator --bundle                Install/update Core AND generate 9 lossless compiled bundles
-  st-orchestrator --with-external-skills  Include installed 3rd-party skills in .agents/skills/ when present
-  st-orchestrator status                  Check installed rules, sub-agents, supervisors, domains, and memory files
-  st-orchestrator doctor                  Verify AGENTS.md byte budget, registry, evals, bundles, and stale paths
-  st-orchestrator eval                    Run 76 Multi-Agent routing, specialist, and invariant eval benchmarks
-  st-orchestrator --version               Print version
+Commands & Flags:
+  init [--lite]                           Install portable AGENTS.md, /st-orchestrator skill, domains & context (no projects/evals/.vscode overwrite)
+  init --full                             Install full 81-agent hierarchy, 76 eval benchmarks, .vscode/settings.json & projects/
+  init --full --bundle                    Install Full Core AND generate 9 lossless compiled bundles
+  update                                  Back up existing files to .storage/.backups/ and update (preserves current lite/full mode)
+  bundle                                  Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
+  --with-external-skills                  Include installed 3rd-party skills in .agents/skills/ when present
+  status / doctor / eval                  Check workspace readiness, health, and (in Full mode) 76 eval benchmarks
+  --version                               Print version
 
-Note: Bare "npx st-orchestrator" hits registry.npmjs.org (404 until published to npm); use the GitHub URL or "st-orchestrator" after "npm link".
+Windows PowerShell Tip:
+  If PowerShell blocks .ps1 scripts, run once: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 `);
 }
 
@@ -585,6 +622,8 @@ const ALLOWED_CLI_FLAGS = new Set([
   "--help",
   "-h",
   "--force",
+  "--lite",
+  "--full",
   "--bundle",
   "--with-external-skills"
 ]);
@@ -593,9 +632,12 @@ function parseCliInvocation(cliArgs) {
   const flagList = cliArgs.filter((argValue) => argValue.startsWith("-"));
   const invalidFlag = flagList.find((flagName) => !ALLOWED_CLI_FLAGS.has(flagName));
   if (invalidFlag) {
-    return { commandName: invalidFlag, hasForceFlag: false, withBundle: false, withExternalSkills: false };
+    return { commandName: invalidFlag, hasForceFlag: false, liteMode: false, fullMode: false, withBundle: false, withExternalSkills: false };
   }
   const flagSet = new Set(flagList);
+  if (flagSet.has("--lite") && flagSet.has("--full")) {
+    return { commandName: "--lite+--full", hasForceFlag: false, liteMode: false, fullMode: false, withBundle: false, withExternalSkills: false };
+  }
   const positionals = cliArgs.filter((argValue) => !argValue.startsWith("-"));
   const metaCommands = new Set(["--version", "-v", "version", "--help", "-h", "help"]);
   const firstToken = cliArgs[0] || "";
@@ -603,6 +645,8 @@ function parseCliInvocation(cliArgs) {
   return {
     commandName,
     hasForceFlag: flagSet.has("--force"),
+    liteMode: flagSet.has("--lite"),
+    fullMode: flagSet.has("--full"),
     withBundle: flagSet.has("--bundle"),
     withExternalSkills: flagSet.has("--with-external-skills")
   };
@@ -624,6 +668,8 @@ function main() {
     return;
   }
   const installOptions = {
+    liteMode: parsedArgs.liteMode,
+    fullMode: parsedArgs.fullMode,
     withBundle: parsedArgs.withBundle,
     withExternalSkills: parsedArgs.withExternalSkills
   };
@@ -638,7 +684,10 @@ function main() {
   };
   const selectedRunner = commandRunners[parsedArgs.commandName];
   if (!selectedRunner) {
-    console.error(`\n[ERROR] Unknown command "${parsedArgs.commandName}". No files were modified.`);
+    const errorReason = parsedArgs.commandName === "--lite+--full"
+      ? `[ERROR] Cannot combine "--lite" and "--full". No files were modified.`
+      : `[ERROR] Unknown command "${parsedArgs.commandName}". No files were modified.`;
+    console.error(`\n${errorReason}`);
     printHelpBanner();
     process.exitCode = 1;
     return;

@@ -16,26 +16,39 @@
 
 ---
 
-## 2. วิธีติดตั้งหรืออัปเดตใน Terminal (`github:klakarkhaycturwithy-sketch/nongton` หรือ `st-orchestrator`)
+## 2. วิธีติดตั้งในโปรเจกต์งานจริง (แบบสั้นและพร้อมใช้งาน)
 
+### แบบที่ 1: คำสั่งสั้นที่สุดในเครื่องนี้ (`nongton init` หรือ `st-orchestrator init`)
+รันครั้งเดียวในโฟลเดอร์หลัก `nongton` (หรือติดตั้ง global จาก GitHub):
 ```powershell
-# ติดตั้งจาก GitHub โดยตรงในโฟลเดอร์โปรเจกต์ใหม่ (ส่งเฉพาะ Core: 72+9 Agents, 7 Domains, 76 Evals, LL-01..LL-07, .gitignore — ไม่มีสกิลภายนอก 135 ไฟล์ติดไป)
+npm link
+# หรือในเครื่องอื่นที่ยังไม่มี repo: npm i -g github:klakarkhaycturwithy-sketch/nongton
+```
+จากนั้นเข้าไปที่โฟลเดอร์งานใดก็ได้แล้วพิมพ์สั้นๆ:
+```powershell
+nongton init          # โหมดเบา (ค่าเริ่มต้น): ลง AGENTS.md แบบพกพา, /st-orchestrator, domains และ memory โดยไม่สร้าง projects/evals และไม่ทับ .vscode/settings.json
+nongton init --full   # โหมดเต็ม: ลงครบ 81 Agents, 76 Evals, .vscode/settings.json และ projects/
+```
+
+### แบบที่ 2: ติดตั้งตรงจาก GitHub (ไม่ต้อง clone ก่อน)
+```powershell
+# โหมดเบาสำหรับโปรเจกต์งานจริง (ค่าเริ่มต้น)
 npx --yes github:klakarkhaycturwithy-sketch/nongton init
 
-# ติดตั้งพร้อมสร้างไฟล์รวม 9 ชุดแบบ Lossless 100% ใน .nongton-core/bundles/
-npx --yes github:klakarkhaycturwithy-sketch/nongton init --bundle
+# โหมดเต็มพร้อมไฟล์รวม Lossless 9 ชุด
+npx --yes github:klakarkhaycturwithy-sketch/nongton init --full --bundle
 
-# ตรวจสุขภาพระบบและรันทดสอบ 76 Eval Benchmarks
-npx --yes github:klakarkhaycturwithy-sketch/nongton doctor; npx --yes github:klakarkhaycturwithy-sketch/nongton eval
+# ตรวจสุขภาพระบบและรันทดสอบ 76 Eval Benchmarks (ในโหมดเต็ม)
+nongton doctor; nongton eval
 ```
 
-หากต้องการเรียกสั้นๆ ว่า `st-orchestrator` (ไม่ต้องพิมพ์ `npx` นำหน้า เพราะยังไม่ได้ publish ขึ้น npmjs.org) ให้รัน `npm link` ในโฟลเดอร์หลักของ `nongton` 1 ครั้ง จากนั้นเรียกใช้ในโฟลเดอร์ใดก็ได้:
-
+### แก้ปัญหา PowerShell บล็อกไฟล์ `.ps1` (`npx.ps1` / `nongton.ps1` รันไม่ได้)
+รันคำสั่งนี้ครั้งเดียวใน PowerShell เพื่อให้เรียก `npm`, `npx`, `nongton`, และ `st-orchestrator` ได้โดยตรง (หรือเรียกผ่าน `npx.cmd` / `install.ps1`):
 ```powershell
-st-orchestrator init
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-*(หมายเหตุ: หลีกเลี่ยงการพิมพ์ `npx st-orchestrator` เปล่าๆ ในโฟลเดอร์อื่น เพราะ `npx` จะไปหาแพ็กเกจชื่อ `st-orchestrator` บนเว็บ `registry.npmjs.org` แล้วขึ้น 404)*
+*(หมายเหตุ: หลีกเลี่ยงการพิมพ์ `npx st-orchestrator` เปล่าๆ เพราะ `npx` จะไปหาแพ็กเกจบนเว็บ `registry.npmjs.org` ซึ่งยังไม่ได้ publish และจะขึ้น 404)*
 
 ---
 

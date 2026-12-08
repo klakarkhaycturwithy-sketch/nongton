@@ -37,9 +37,48 @@ test("--version prints package version on both core and legacy bridge CLIs", () 
   assert.equal(bridgeProcess.stdout.trim(), PACKAGE_META.version);
 });
 
-test("init scaffolds complete workspace and status reports all READY", (testContext) => {
+test("init (default lite) installs portable AGENTS.md, /st-orchestrator, domains without projects/evals/.vscode bloat", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
+  const hostVscodeDir = path.join(workspaceDir, ".vscode");
+  fs.mkdirSync(hostVscodeDir, { recursive: true });
+  const hostSettings = '{"editor.tabSize":2}\n';
+  fs.writeFileSync(path.join(hostVscodeDir, "settings.json"), hostSettings, "utf8");
+  fs.writeFileSync(path.join(workspaceDir, ".gitignore"), "dist/\n", "utf8");
+
   const initProcess = runCli(CORE_CLI, ["init"], workspaceDir);
+  assert.equal(initProcess.status, 0);
+
+  assert.ok(fs.existsSync(path.join(workspaceDir, "AGENTS.md")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".agents", "skills", "st-orchestrator", "SKILL.md")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "domains", "web-design-development.md")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "context", "PROJECT_MEMORY.md")));
+  assert.ok(fs.existsSync(path.join(workspaceDir, ".nongton-core", "context", "LESSONS_LEARNED.md")));
+
+  const portableAgents = fs.readFileSync(path.join(workspaceDir, "AGENTS.md"), "utf8");
+  assert.doesNotMatch(portableAgents, /ห้ามแก้ไฟล์โค้ดหรือไฟล์ระบบเด็ดขาด/);
+  assert.match(portableAgents, /\/st-orchestrator/);
+
+  assert.equal(fs.existsSync(path.join(workspaceDir, "projects")), false);
+  assert.equal(fs.existsSync(path.join(workspaceDir, ".nongton-core", "evals")), false);
+  assert.equal(fs.existsSync(path.join(workspaceDir, ".nongton-core", "agents")), false);
+  assert.equal(fs.readFileSync(path.join(hostVscodeDir, "settings.json"), "utf8"), hostSettings);
+  assert.equal(fs.readFileSync(path.join(workspaceDir, ".gitignore"), "utf8"), "dist/\n");
+
+  const statusProcess = runCli(CORE_CLI, ["status"], workspaceDir);
+  assert.equal(statusProcess.status, 0);
+  assert.match(statusProcess.stdout, /Portable Lite/);
+  assert.doesNotMatch(statusProcess.stdout, /\[MISSING\]/);
+
+  const doctorProcess = runCli(CORE_CLI, ["doctor"], workspaceDir);
+  assert.equal(doctorProcess.status, 0);
+  assert.match(doctorProcess.stdout, /Workspace mode: lite/);
+
+  assert.equal(runCli(CORE_CLI, ["init", "--lite", "--full"], workspaceDir).status, 1);
+});
+
+test("init --full scaffolds complete workspace and status reports all READY", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  const initProcess = runCli(CORE_CLI, ["init", "--full"], workspaceDir);
   assert.equal(initProcess.status, 0);
 
   const statusProcess = runCli(CORE_CLI, ["status"], workspaceDir);
@@ -48,9 +87,9 @@ test("init scaffolds complete workspace and status reports all READY", (testCont
   assert.doesNotMatch(statusProcess.stdout, /\[MISSING\]/);
 });
 
-test("init without --force preserves customized memory files", (testContext) => {
+test("init --full without --force preserves customized memory files", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
-  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+  assert.equal(runCli(CORE_CLI, ["init", "--full"], workspaceDir).status, 0);
 
   const memoryDocs = [
     "PROJECT_MEMORY.md",
@@ -66,7 +105,7 @@ test("init without --force preserves customized memory files", (testContext) => 
     fs.appendFileSync(docPath, sentinelLine, "utf8");
   }
 
-  const secondInit = runCli(CORE_CLI, ["init"], workspaceDir);
+  const secondInit = runCli(CORE_CLI, ["init", "--full"], workspaceDir);
   assert.equal(secondInit.status, 0);
 
   for (const docName of memoryDocs) {
@@ -78,7 +117,7 @@ test("init without --force preserves customized memory files", (testContext) => 
 
 test("update backs up all overwritable files including .vscode/settings.json and skills-lock.json", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
-  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+  assert.equal(runCli(CORE_CLI, ["init", "--full"], workspaceDir).status, 0);
 
   const trackedFiles = [
     "AGENTS.md",
@@ -117,9 +156,9 @@ test("update backs up all overwritable files including .vscode/settings.json and
   }
 });
 
-test("doctor passes on a freshly initialized workspace and reports AGENTS.md bytes", (testContext) => {
+test("doctor passes on a freshly initialized full workspace and reports AGENTS.md bytes", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
-  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+  assert.equal(runCli(CORE_CLI, ["init", "--full"], workspaceDir).status, 0);
 
   const doctorProcess = runCli(CORE_CLI, ["doctor"], workspaceDir);
   assert.equal(doctorProcess.status, 0);
@@ -133,7 +172,7 @@ test("doctor passes on a freshly initialized workspace and reports AGENTS.md byt
 
 test("doctor fails when AGENTS.md exceeds 24000 bytes or required files are missing", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
-  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+  assert.equal(runCli(CORE_CLI, ["init", "--full"], workspaceDir).status, 0);
 
   const agentsPath = path.join(workspaceDir, "AGENTS.md");
   fs.writeFileSync(agentsPath, "A".repeat(24005), "utf8");
@@ -161,16 +200,16 @@ test("unknown subcommand fails fast without overwriting customized files", (test
   assert.equal(fs.readFileSync(agentsPath, "utf8"), "# Custom Sentinel AGENTS");
 });
 
-test("eval passes 76/76 on a freshly initialized standalone workspace", (testContext) => {
+test("eval passes 76/76 on a freshly initialized full standalone workspace", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
-  assert.equal(runCli(CORE_CLI, ["init"], workspaceDir).status, 0);
+  assert.equal(runCli(CORE_CLI, ["init", "--full"], workspaceDir).status, 0);
 
   const evalProcess = runCli(CORE_CLI, ["eval"], workspaceDir);
   assert.equal(evalProcess.status, 0);
   assert.match(evalProcess.stdout, /Score: 76\/76 \(100%\)/);
 });
 
-test("default init installs nongton core + LL-01..LL-07 lessons without 3rd-party skill bloat", (testContext) => {
+test("default init installs st-orchestrator + LL-01..LL-07 without 3rd-party skill bloat, and --full --with-external-skills includes extras", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
   const initProcess = runCli(CORE_CLI, ["init"], workspaceDir);
   assert.equal(initProcess.status, 0);
@@ -188,7 +227,7 @@ test("default init installs nongton core + LL-01..LL-07 lessons without 3rd-part
   assert.ok(lessonIds.length >= 7, `Expected >= 7 transferred lessons, found ${lessonIds.length}`);
 
   const fullInitDir = createScratchWorkspace(testContext);
-  assert.equal(runCli(CORE_CLI, ["init", "--with-external-skills"], fullInitDir).status, 0);
+  assert.equal(runCli(CORE_CLI, ["init", "--full", "--with-external-skills"], fullInitDir).status, 0);
   assert.ok(fs.existsSync(path.join(fullInitDir, ".agents", "skills", "vercel-react-best-practices")));
 });
 
