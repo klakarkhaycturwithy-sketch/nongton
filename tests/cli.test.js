@@ -293,3 +293,28 @@ test("npx-nongton-init wrapper defaults to portable lite init and forwards --ver
   assert.ok(fs.existsSync(path.join(fullDir, "projects")));
   assert.ok(fs.existsSync(path.join(fullDir, ".nongton-core", "evals", "benchmarks.json")));
 });
+
+test("npx-nongton-init refuses drive/home root, accepts explicit target path, and supports --global", (testContext) => {
+  const driveRoot = path.parse(os.tmpdir()).root;
+  const rootGuardRun = runCli(SHORT_INIT_CLI, [], driveRoot);
+  assert.equal(rootGuardRun.status, 1);
+  assert.match(rootGuardRun.stderr, /Refusing to install into drive or home root/);
+
+  const explicitTargetDir = createScratchWorkspace(testContext);
+  const targetPathRun = runCli(SHORT_INIT_CLI, [explicitTargetDir], REPO_ROOT);
+  assert.equal(targetPathRun.status, 0);
+  assert.ok(fs.existsSync(path.join(explicitTargetDir, "AGENTS.md")));
+  assert.ok(fs.existsSync(path.join(explicitTargetDir, ".agents", "skills", "st-orchestrator", "SKILL.md")));
+
+  const fakeHomeDir = createScratchWorkspace(testContext);
+  const globalRun = spawnSync(process.execPath, [SHORT_INIT_CLI, "--global"], {
+    cwd: REPO_ROOT,
+    env: { ...process.env, HOME: fakeHomeDir, USERPROFILE: fakeHomeDir },
+    encoding: "utf8"
+  });
+  assert.equal(globalRun.status, 0, globalRun.stderr || globalRun.stdout);
+  const globalSkillRoot = path.join(fakeHomeDir, ".gemini", "config", "skills", "st-orchestrator");
+  assert.ok(fs.existsSync(path.join(globalSkillRoot, "SKILL.md")));
+  assert.ok(fs.existsSync(path.join(globalSkillRoot, "references", "web-studio.md")));
+  assert.ok(fs.existsSync(path.join(globalSkillRoot, "domains", "web-design-development.md")));
+});

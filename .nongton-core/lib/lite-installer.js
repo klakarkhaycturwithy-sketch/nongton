@@ -1,4 +1,5 @@
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const { installGitignoreWithFallback } = require("./bundle-packager");
 
@@ -163,9 +164,42 @@ function runLiteInit(packageRoot, targetDir, allowOverwrite, installOptions) {
   console.log("  - .vscode/settings.json              : untouched (preserved host project IDE config)");
 }
 
+function isUnsafeRootDir(targetDir, homeOverride) {
+  const resolvedDir = path.resolve(targetDir);
+  const rootDir = path.parse(resolvedDir).root;
+  const homeDir = path.resolve(homeOverride || os.homedir());
+  const normalizeCase = (dirValue) =>
+    process.platform === "win32" ? dirValue.toLowerCase() : dirValue;
+  const cleanTarget = normalizeCase(resolvedDir.replace(/[\\/]+$/, "")) || normalizeCase(rootDir);
+  const cleanRoot = normalizeCase(rootDir.replace(/[\\/]+$/, "")) || normalizeCase(rootDir);
+  const cleanHome = normalizeCase(homeDir.replace(/[\\/]+$/, ""));
+  return cleanTarget === cleanRoot || cleanTarget === cleanHome;
+}
+
+function runGlobalSkillInstall(packageRoot, homeOverride) {
+  const baseHome = path.resolve(homeOverride || os.homedir());
+  const globalSkillDir = path.join(baseHome, ".gemini", "config", "skills", "st-orchestrator");
+  const srcSkillDir = path.join(packageRoot, ".agents", "skills", "st-orchestrator");
+  const srcDomainsDir = path.join(packageRoot, ".nongton-core", "domains");
+
+  const skillFiles = copyDirectoryRecursive(srcSkillDir, globalSkillDir, true);
+  const domainFiles = copyDirectoryRecursive(
+    srcDomainsDir,
+    path.join(globalSkillDir, "domains"),
+    true
+  );
+  console.log(`\n[nongton] Installed global /st-orchestrator skill to: ${globalSkillDir}`);
+  console.log(`  - SKILL.md & references/ : ${skillFiles} file(s) synced`);
+  console.log(`  - domains/               : ${domainFiles} domain pack(s) synced`);
+  console.log("  - Reload/open any workspace in Antigravity IDE to use /st-orchestrator everywhere.\n");
+  return globalSkillDir;
+}
+
 module.exports = {
   buildPortableAgentsMd,
   buildLiteStatusChecks,
   isFullWorkspace,
+  isUnsafeRootDir,
+  runGlobalSkillInstall,
   runLiteInit
 };

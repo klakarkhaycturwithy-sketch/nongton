@@ -12,6 +12,8 @@ const {
 const {
   buildLiteStatusChecks,
   isFullWorkspace,
+  isUnsafeRootDir,
+  runGlobalSkillInstall,
   runLiteInit
 } = require("../lib/lite-installer");
 
@@ -247,6 +249,17 @@ function runFullInitCommand(targetDir, allowOverwrite, activeOptions) {
 
 function runInitCommand(targetDir, allowOverwrite, installOptions) {
   const activeOptions = installOptions || {};
+  if (activeOptions.globalMode) {
+    runGlobalSkillInstall(PACKAGE_ROOT, activeOptions.homeOverride);
+    return;
+  }
+  if (isUnsafeRootDir(targetDir) && !allowOverwrite) {
+    console.error(`\n[ERROR] Refusing to install into drive or home root: ${targetDir}`);
+    console.error(`  - cd into your project folder first, or pass a project path: npx-nongton-init "D:\\path\\to\\project"`);
+    console.error(`  - Or install /st-orchestrator for all projects: npx-nongton-init --global\n`);
+    process.exitCode = 1;
+    return;
+  }
   const useFullMode = Boolean(activeOptions.fullMode || activeOptions.withBundle);
   if (useFullMode) {
     runFullInitCommand(targetDir, allowOverwrite, activeOptions);
@@ -582,6 +595,16 @@ function runEvalCommand(targetDir) {
 
 function runSmartSingleCommand(targetDir, installOptions) {
   const activeOptions = installOptions || {};
+  if (activeOptions.globalMode) {
+    runGlobalSkillInstall(PACKAGE_ROOT, activeOptions.homeOverride);
+    return;
+  }
+  if (isUnsafeRootDir(targetDir) && !activeOptions.hasForceFlag) {
+    console.error(`\n[ERROR] Refusing to update in drive or home root: ${targetDir}`);
+    console.error(`  - cd into your project folder first, or pass "--global" to update global /st-orchestrator.\n`);
+    process.exitCode = 1;
+    return;
+  }
   const backupLocation = backupExistingRules(targetDir);
   if (backupLocation) {
     console.log(`\n[nongton v${PACKAGE_META.version}] Backed up existing files to: ${backupLocation}`);
@@ -598,15 +621,17 @@ function printHelpBanner() {
 nongton v${PACKAGE_META.version} — Personal Assistant AI Agent & Multi-Domain Expert Hub
 
 Quick Install in Any Real Project (Portable Lite Mode — default):
-  npx-nongton-init                        Install portable AGENTS.md, /st-orchestrator skill, domains & context
+  npx-nongton-init                        Install in current project folder
+  npx-nongton-init "D:\\path\\to\\project"  Install into a specific project folder
+  npx-nongton-init --global               Install /st-orchestrator globally (~/.gemini/config/skills/) for all projects
   npx-nongton-init --full --bundle        Install Full Core (81 agents, 76 evals) + 9 lossless compiled bundles
   npx-nongton-init doctor                 Check workspace health (and "npx-nongton-init eval" in Full mode)
   (1-time on a new PC: npm i -g github:klakarkhaycturwithy-sketch/nongton)
 
 Commands & Flags:
-  init [--lite]                           Install portable AGENTS.md, /st-orchestrator skill, domains & context (no projects/evals/.vscode overwrite)
-  init --full                             Install full 81-agent hierarchy, 76 eval benchmarks, .vscode/settings.json & projects/
-  init --full --bundle                    Install Full Core AND generate 9 lossless compiled bundles
+  init [path] [--lite]                    Install portable AGENTS.md, /st-orchestrator skill, domains & context
+  init [path] --full                      Install full 81-agent hierarchy, 76 eval benchmarks, .vscode/settings.json & projects/
+  init [path] --global                    Install /st-orchestrator globally for every workspace on this machine
   update                                  Back up existing files to .storage/.backups/ and update (preserves current lite/full mode)
   bundle                                  Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
   --with-external-skills                  Include installed 3rd-party skills in .agents/skills/ when present
@@ -626,6 +651,7 @@ const ALLOWED_CLI_FLAGS = new Set([
   "--force",
   "--lite",
   "--full",
+  "--global",
   "--bundle",
   "--with-external-skills"
 ]);
@@ -634,11 +660,11 @@ function parseCliInvocation(cliArgs) {
   const flagList = cliArgs.filter((argValue) => argValue.startsWith("-"));
   const invalidFlag = flagList.find((flagName) => !ALLOWED_CLI_FLAGS.has(flagName));
   if (invalidFlag) {
-    return { commandName: invalidFlag, hasForceFlag: false, liteMode: false, fullMode: false, withBundle: false, withExternalSkills: false };
+    return { commandName: invalidFlag, targetArg: "", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false };
   }
   const flagSet = new Set(flagList);
   if (flagSet.has("--lite") && flagSet.has("--full")) {
-    return { commandName: "--lite+--full", hasForceFlag: false, liteMode: false, fullMode: false, withBundle: false, withExternalSkills: false };
+    return { commandName: "--lite+--full", targetArg: "", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false };
   }
   const positionals = cliArgs.filter((argValue) => !argValue.startsWith("-"));
   const metaCommands = new Set(["--version", "-v", "version", "--help", "-h", "help"]);
@@ -646,9 +672,11 @@ function parseCliInvocation(cliArgs) {
   const commandName = metaCommands.has(firstToken) ? firstToken : positionals[0] || "auto";
   return {
     commandName,
+    targetArg: positionals[1] || "",
     hasForceFlag: flagSet.has("--force"),
     liteMode: flagSet.has("--lite"),
     fullMode: flagSet.has("--full"),
+    globalMode: flagSet.has("--global"),
     withBundle: flagSet.has("--bundle"),
     withExternalSkills: flagSet.has("--with-external-skills")
   };
@@ -656,7 +684,7 @@ function parseCliInvocation(cliArgs) {
 
 function main() {
   const parsedArgs = parseCliInvocation(process.argv.slice(2));
-  const targetDir = process.cwd();
+  const targetDir = parsedArgs.targetArg ? path.resolve(parsedArgs.targetArg) : process.cwd();
   const metaHandlers = {
     "--version": () => console.log(PACKAGE_META.version),
     "-v": () => console.log(PACKAGE_META.version),
@@ -670,8 +698,10 @@ function main() {
     return;
   }
   const installOptions = {
+    hasForceFlag: parsedArgs.hasForceFlag,
     liteMode: parsedArgs.liteMode,
     fullMode: parsedArgs.fullMode,
+    globalMode: parsedArgs.globalMode,
     withBundle: parsedArgs.withBundle,
     withExternalSkills: parsedArgs.withExternalSkills
   };
@@ -691,6 +721,11 @@ function main() {
       : `[ERROR] Unknown command "${parsedArgs.commandName}". No files were modified.`;
     console.error(`\n${errorReason}`);
     printHelpBanner();
+    process.exitCode = 1;
+    return;
+  }
+  if (parsedArgs.targetArg && !fs.existsSync(targetDir)) {
+    console.error(`\n[ERROR] Target directory not found: ${targetDir}\n`);
     process.exitCode = 1;
     return;
   }

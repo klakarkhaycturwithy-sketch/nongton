@@ -18,7 +18,11 @@ description: >-
 ทุกครั้งที่ผู้ใช้เรียก `/st-orchestrator <คำสั่ง>` (หรือ `st-orchestrator <คำสั่ง>`):
 
 ### ขั้นที่ 1: เปิดอ่านความจำจาก `.nongton-core/context/*.md` และคลังความรู้จาก `.nongton-core/` และ `references/*.md`
-ให้ใช้เครื่องมือ `read_file` เปิดอ่านไฟล์ความจำใน `.nongton-core/context/` และไฟล์ที่ตรงกับงานจากคลังพื้นที่ขยายเพิ่มเติมเหล่านี้ทันที:
+> **ตรวจโหมดโปรเจกต์อัตโนมัติ (Full vs Portable Lite / Global):**
+> - **Portable Lite Mode (ติดตั้งด้วย `npx-nongton-init`):** อ่านเฉพาะไฟล์ที่มีอยู่ในโปรเจกต์ ได้แก่ `.nongton-core/context/PROJECT_MEMORY.md`, `.nongton-core/context/LESSONS_LEARNED.md`, `.nongton-core/domains/*.md`, และ `references/*.md` (ไม่ต้องรอหา `agent-registry.json`, `routing-matrix.json`, `agents/`, `workflows/`, หรือ `evals/` ถ้าไม่ได้ติดตั้งแบบ `--full`)
+> - **Global Mode (`~/.gemini/config/skills/st-orchestrator/`):** หากโปรเจกต์ปัจจุบันยังไม่มี `.nongton-core/` ให้ใช้ `references/` และ `domains/` ที่อยู่ในโฟลเดอร์เดียวกับ `SKILL.md` แทนได้ทันที
+
+ให้ใช้เครื่องมือ `read_file` เปิดอ่านไฟล์ความจำใน `.nongton-core/context/` (ถ้ามี) และไฟล์ที่ตรงกับงานจากคลังพื้นที่ขยายเพิ่มเติมเหล่านี้ทันที:
 
 1. **คลังคู่มือปฏิบัติการของทีม 8 บทบาท (`.agents/skills/st-orchestrator/references/*.md` — พื้นที่เก็บข้อมูลไร้เพดาน):**
    - `references/master-brief-v2.0.md` — คัมภีร์แม่บทฉบับเต็ม (ขยายเพิ่มได้ไม่จำกัด)
