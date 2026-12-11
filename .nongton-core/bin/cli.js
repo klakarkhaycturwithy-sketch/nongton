@@ -2,6 +2,11 @@
 
 const fs = require("fs");
 const path = require("path");
+const {
+  DEFAULT_KEEP_BACKUPS,
+  listBackupDirsSorted,
+  runMemoryHygiene
+} = require("../lib/memory-hygiene");
 const { runEvalSuite } = require("../lib/routing-eval");
 const {
   copySelectedAgentsFolder,
@@ -569,6 +574,40 @@ function evaluateAgentRegistry(targetDir) {
   }
 }
 
+function evaluateBackupHygiene(targetDir) {
+  const backupsRoot = path.join(targetDir, ".storage", ".backups");
+  const backupCount = listBackupDirsSorted(backupsRoot).length;
+  if (backupCount > DEFAULT_KEEP_BACKUPS) {
+    return {
+      status: "WARN",
+      message: `.storage/.backups/ has ${backupCount} snapshots (keep <= ${DEFAULT_KEEP_BACKUPS}; run "nongton hygiene" to prune)`
+    };
+  }
+  return {
+    status: "PASS",
+    message: `Backup hygiene clean (${backupCount} / ${DEFAULT_KEEP_BACKUPS} snapshots)`
+  };
+}
+
+function runHygieneCommand(targetDir, installOptions) {
+  const activeOptions = installOptions || {};
+  const report = runMemoryHygiene(targetDir, {
+    keepCount: DEFAULT_KEEP_BACKUPS,
+    dryRun: Boolean(activeOptions.dryRun),
+    permanentDelete: Boolean(activeOptions.purgeDeleted)
+  });
+  console.log(`\n[nongton v${PACKAGE_META.version}] Auto-Memory & Backup Hygiene: ${targetDir}\n`);
+  const { backupStats, metrics, memoryUpdated } = report;
+  const actionNote = backupStats.dryRun
+    ? `dry-run: ${backupStats.prunedNames.length} snapshot(s) eligible to move`
+    : backupStats.prunedNames.length > 0
+      ? `moved ${backupStats.prunedNames.length} older snapshot(s) to ${backupStats.archiveBatchDir || "deleted"}`
+      : "already within limit";
+  console.log(`  - Backups (.storage/.backups/) : ${backupStats.keptCount} kept (${actionNote})`);
+  console.log(`  - Memory Context               : ${metrics.changelogEntries} changelog, ${metrics.decisionRows} decisions, ${metrics.backlogDone} done / ${metrics.backlogOpen} open, ${metrics.lessonCount} lessons`);
+  console.log(`  - PROJECT_MEMORY.md Snapshot   : ${memoryUpdated ? "updated" : "unchanged"}\n`);
+}
+
 function runDoctorCommand(targetDir) {
   const fullMode = isFullWorkspace(targetDir);
   const doctorChecks = fullMode
@@ -578,7 +617,8 @@ function runDoctorCommand(targetDir) {
         evaluateRoutingMatrix(targetDir),
         evaluateAgentRegistry(targetDir),
         evaluateEvalBenchmarks(targetDir),
-        evaluateStalePaths(targetDir)
+        evaluateStalePaths(targetDir),
+        evaluateBackupHygiene(targetDir)
       ]
     : [
         evaluateWorkspaceReadiness(targetDir, false),
@@ -586,6 +626,7 @@ function runDoctorCommand(targetDir) {
         evaluateRoutingMatrix(targetDir),
         evaluateAgentRegistry(targetDir),
         evaluateStalePaths(targetDir),
+        evaluateBackupHygiene(targetDir),
         {
           status: "PASS",
           message: "Workspace mode: portable-core (all skills + 81 agents ready; run \"npx-nongton-init --full\" for evals)"
@@ -660,7 +701,7 @@ Commands & Flags:
   init --full                             Install full workspace including evals/, .vscode/settings.json & projects/
   update                                  Back up existing files to .storage/.backups/ and update
   bundle                                  Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
-  status / doctor / eval                  Check workspace readiness, health, and (in Full mode) 76 eval benchmarks
+  status / doctor / eval / hygiene        Check readiness, health, evals, and prune backups (>10) + summarize memory
   --version                               Print version
 
 Windows PowerShell Tip:
@@ -678,18 +719,20 @@ const ALLOWED_CLI_FLAGS = new Set([
   "--full",
   "--global",
   "--bundle",
-  "--with-external-skills"
+  "--with-external-skills",
+  "--dry-run",
+  "--purge-deleted"
 ]);
 
 function parseCliInvocation(cliArgs) {
   const flagList = cliArgs.filter((argValue) => argValue.startsWith("-"));
   const invalidFlag = flagList.find((flagName) => !ALLOWED_CLI_FLAGS.has(flagName));
   if (invalidFlag) {
-    return { commandName: invalidFlag, targetArg: "", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false };
+    return { commandName: invalidFlag, targetArg: "", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false };
   }
   const flagSet = new Set(flagList);
   if (flagSet.has("--lite") && flagSet.has("--full")) {
-    return { commandName: "--lite+--full", targetArg: "", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false };
+    return { commandName: "--lite+--full", targetArg: "", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false };
   }
   const positionals = cliArgs.filter((argValue) => !argValue.startsWith("-"));
   const metaCommands = new Set(["--version", "-v", "version", "--help", "-h", "help"]);
@@ -703,7 +746,9 @@ function parseCliInvocation(cliArgs) {
     fullMode: flagSet.has("--full"),
     globalMode: flagSet.has("--global"),
     withBundle: flagSet.has("--bundle"),
-    withExternalSkills: flagSet.has("--with-external-skills")
+    withExternalSkills: flagSet.has("--with-external-skills"),
+    dryRun: flagSet.has("--dry-run"),
+    purgeDeleted: flagSet.has("--purge-deleted")
   };
 }
 
@@ -728,13 +773,16 @@ function main() {
     fullMode: parsedArgs.fullMode,
     globalMode: parsedArgs.globalMode,
     withBundle: parsedArgs.withBundle,
-    withExternalSkills: parsedArgs.withExternalSkills
+    withExternalSkills: parsedArgs.withExternalSkills,
+    dryRun: parsedArgs.dryRun,
+    purgeDeleted: parsedArgs.purgeDeleted
   };
   const commandRunners = {
     auto: (dir) => runSmartSingleCommand(dir, installOptions),
     update: (dir) => runSmartSingleCommand(dir, installOptions),
     init: (dir) => runInitCommand(dir, parsedArgs.hasForceFlag, installOptions),
     bundle: (dir) => runBundleCommand(dir),
+    hygiene: (dir) => runHygieneCommand(dir, installOptions),
     status: runStatusCommand,
     doctor: runDoctorCommand,
     eval: runEvalCommand

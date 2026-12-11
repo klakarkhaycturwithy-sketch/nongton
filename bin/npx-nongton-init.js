@@ -4,6 +4,7 @@ const PASSTHROUGH_TOKENS = new Set([
   "init",
   "update",
   "bundle",
+  "hygiene",
   "status",
   "doctor",
   "eval",

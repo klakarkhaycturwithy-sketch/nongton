@@ -175,7 +175,7 @@ test("doctor passes on a freshly initialized full workspace and reports AGENTS.m
   assert.match(doctorProcess.stdout, /AGENTS\.md is \d+ \/ 24000 bytes/);
   assert.match(doctorProcess.stdout, /Routing matrix valid \(\d+ model-agnostic routes\)/);
   assert.match(doctorProcess.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\) — 64 active/);
-  assert.match(doctorProcess.stdout, /Eval benchmarks valid \(76 cases\)/);
+  assert.match(doctorProcess.stdout, /Eval benchmarks valid \(88 cases\)/);
   assert.match(doctorProcess.stdout, /No legacy storage paths found in PROJECT_MEMORY\.md/);
 });
 
@@ -215,7 +215,7 @@ test("eval passes 76/76 on a freshly initialized full standalone workspace", (te
 
   const evalProcess = runCli(CORE_CLI, ["eval"], workspaceDir);
   assert.equal(evalProcess.status, 0);
-  assert.match(evalProcess.stdout, /Score: 76\/76 \(100%\)/);
+  assert.match(evalProcess.stdout, /Score: 88\/88 \(100%\)/);
 });
 
 test("default init installs ALL skills + LL-01..LL-07 + 81-agent core automatically", (testContext) => {
@@ -336,4 +336,29 @@ test("npx-nongton-init refuses drive/home root, accepts explicit target path, an
 
   assert.equal(stripSurroundingQuotes(`"D:\\Hunting Action MMORPG"`), "D:\\Hunting Action MMORPG");
   assert.equal(stripSurroundingQuotes(` 'D:\\My Project' `), "D:\\My Project");
+});
+
+test("hygiene command prunes backups > 10 safely into _to_delete and updates PROJECT_MEMORY snapshot", (testContext) => {
+  const workspaceDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init", "--full"], workspaceDir).status, 0);
+
+  const backupsRoot = path.join(workspaceDir, ".storage", ".backups");
+  for (let idx = 1; idx <= 13; idx += 1) {
+    const day = String(idx).padStart(2, "0");
+    fs.mkdirSync(path.join(backupsRoot, `202612${day}-1200`), { recursive: true });
+  }
+
+  const dryRun = runCli(CORE_CLI, ["hygiene", "--dry-run"], workspaceDir);
+  assert.equal(dryRun.status, 0);
+  assert.match(dryRun.stdout, /dry-run: 3 snapshot\(s\) eligible to move/);
+  assert.equal(fs.readdirSync(backupsRoot).length, 13);
+
+  const hygieneRun = runCli(CORE_CLI, ["hygiene"], workspaceDir);
+  assert.equal(hygieneRun.status, 0);
+  assert.match(hygieneRun.stdout, /10 kept \(moved 3 older snapshot\(s\)/);
+  assert.equal(fs.readdirSync(backupsRoot).length, 10);
+
+  const doctorAfter = runCli(CORE_CLI, ["doctor"], workspaceDir);
+  assert.equal(doctorAfter.status, 0);
+  assert.match(doctorAfter.stdout, /Backup hygiene clean \(10 \/ 10 snapshots\)/);
 });

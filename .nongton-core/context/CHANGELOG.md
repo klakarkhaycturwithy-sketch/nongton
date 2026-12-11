@@ -1,5 +1,11 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-12] ทิศทางที่ 2: Semantic Routing + Live E2E Workflow Harness + Auto-Memory Hygiene (`B-24`)
+- สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261212-0034/`
+- **Semantic Routing (`.nongton-core/lib/semantic-router.js` + `routing-eval.js`):** เพิ่มตัวจับคู่กลุ่มความหมายภาษาธรรมชาติไทย/อังกฤษ (`explainRoutingDecision()`, `scoreSemanticSignals()`) รองรับประโยคที่ไม่มี keyword ตรงตัว และเพิ่มเคส `E-77..E-84` ใน `.nongton-core/evals/benchmarks.json`
+- **Live E2E Workflow Harness (`.nongton-core/lib/workflow-e2e.js`):** เพิ่มการทดสอบวงจร `Generator -> Critic (<= 2 loops) -> QA (node --test)` จริง (`E-85..E-88`) ครอบคลุม Build/Design Critic, Security Secret Audit, Claim Ledger Rule, และ Auto-Memory Hygiene E2E (รวม `88/88` eval benchmarks)
+- **Auto-Memory Hygiene & Backup Pruning (`.nongton-core/lib/memory-hygiene.js` + `cli.js hygiene`):** เพิ่มคำสั่ง `hygiene` (และตรวจใน `doctor`) เก็บเฉพาะ `10` backup ล่าสุดใน `.storage/.backups/` แล้วย้ายส่วนเกินลง `.storage/_to_delete/` อย่างปลอดภัย พร้อมอัปเดต `Auto-Hygiene Snapshot` ใน `PROJECT_MEMORY.md` และเติม `B-23`/`B-24` ใน `BACKLOG.md`
+
 ## [2026-12-08] ปลดล็อกกฎ `/st-orchestrator` + เพิ่มโหมดติดตั้งเบา (`init` / `--lite`) + คำสั่งสั้นและแก้ PowerShell `.ps1` (`B-23`)
 - สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261208-1848/`
 - **ปลดล็อก `AGENTS.md` ข้อ 2:** เปลี่ยนกฎ Command Trigger ให้ข้อความปกติสามารถตอบและแก้ไขโค้ด/ไฟล์ในโปรเจกต์ได้ทันทีโดยไม่ต้องขึ้นต้นด้วย `/st-orchestrator` ส่วน `/st-orchestrator` ใช้เรียกทีมเต็ม 8 บทบาทพร้อมโหลดคลังความรู้

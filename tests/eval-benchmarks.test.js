@@ -4,7 +4,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { classifyPromptIntent, runEvalSuite } = require("../.nongton-core/lib/routing-eval");
+const { classifyPromptIntent, explainRoutingDecision, runEvalSuite } = require("../.nongton-core/lib/routing-eval");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const WORKFLOWS_DIR = path.join(REPO_ROOT, ".nongton-core", "workflows");
@@ -27,15 +27,15 @@ test("all 3 reusable multi-agent workflow files and index exist with DoD gates",
   }
 });
 
-test("eval benchmark suite passes all 76/76 routing, hierarchical, and invariant benchmarks", () => {
+test("eval benchmark suite passes all 88/88 routing, hierarchical, semantic, and E2E benchmarks", () => {
   const evalSummary = runEvalSuite(REPO_ROOT);
-  assert.ok(evalSummary.totalCount >= 64, `Expected >= 64 benchmarks, got ${evalSummary.totalCount}`);
-  assert.equal(evalSummary.totalCount, 76);
+  assert.ok(evalSummary.totalCount >= 88, `Expected >= 88 benchmarks, got ${evalSummary.totalCount}`);
+  assert.equal(evalSummary.totalCount, 88);
   assert.equal(evalSummary.failedCount, 0, JSON.stringify(evalSummary.benchmarkOutcomes));
   assert.equal(evalSummary.passRatePercent, 100);
 });
 
-test("classifyPromptIntent handles both Thai and English prompts accurately", () => {
+test("classifyPromptIntent handles both Thai/English keywords and zero-keyword semantic phrases", () => {
   assert.equal(classifyPromptIntent("Please audit deployment security and secrets"), "security_audit");
   assert.equal(classifyPromptIntent("ช่วยดีบัค bug error 500 ที่ webhook"), "bug_investigation");
   assert.equal(classifyPromptIntent("Build a new feature function with unit test"), "code_implementation");
@@ -43,14 +43,21 @@ test("classifyPromptIntent handles both Thai and English prompts accurately", ()
   assert.equal(classifyPromptIntent("Design an error state UI for a website"), "web_architecture");
   assert.equal(classifyPromptIntent("ช่วยทำเว็บไซต์ 2 ภาษา"), "web_architecture");
   assert.equal(classifyPromptIntent("What is a clean API?"), "quick_question");
+
+  const semanticWeb = explainRoutingDecision("หน้าจอเพี้ยน ตัวหนังสือจางอ่านยากมากบนมือถือ");
+  assert.equal(semanticWeb.intent, "web_architecture");
+  assert.ok(semanticWeb.matchedSemanticPhrases.length >= 2);
+
+  assert.equal(classifyPromptIntent("ตีบอสแล้วดาเมจไม่ขึ้นและของดรอปไม่สมดุลเลย"), "game_dev_hub");
+  assert.equal(classifyPromptIntent("งานเยอะมากตอนนี้ตันไปต่อไม่ถูกไม่รู้เริ่มตรงไหนดี"), "planning_roadmap");
 });
 
-test("CLI eval command exits 0 and prints 76/76 score", () => {
+test("CLI eval command exits 0 and prints 88/88 score", () => {
   const evalProcess = spawnSync(
     process.execPath,
     [path.join(REPO_ROOT, ".nongton-core", "bin", "cli.js"), "eval"],
     { cwd: REPO_ROOT, encoding: "utf8" }
   );
   assert.equal(evalProcess.status, 0);
-  assert.match(evalProcess.stdout, /Score: 76\/76 \(100%\)/);
+  assert.match(evalProcess.stdout, /Score: 88\/88 \(100%\)/);
 });

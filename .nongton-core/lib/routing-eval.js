@@ -1,5 +1,7 @@
 const fs = require("fs");
 const path = require("path");
+const { scoreSemanticSignals } = require("./semantic-router");
+const { evaluateWorkflowE2EBenchmark } = require("./workflow-e2e");
 
 const AGENTS_BYTE_LIMIT = 24000;
 const MINIMUM_LESSON_COUNT = 7;
@@ -155,19 +157,30 @@ function scoreIntentRule(normalizedPrompt, ruleEntry) {
   ), 0);
 }
 
-function classifyPromptIntent(promptText) {
+function explainRoutingDecision(promptText) {
   const normalizedPrompt = String(promptText || "").toLowerCase();
+  const { scoreMap: semanticScores, matchedMap } = scoreSemanticSignals(normalizedPrompt);
   let bestIntent = "quick_question";
   let highestScore = 0;
 
   for (const ruleEntry of INTENT_RULES) {
-    const candidateScore = scoreIntentRule(normalizedPrompt, ruleEntry);
-    if (candidateScore > highestScore) {
-      highestScore = candidateScore;
+    const keywordScore = scoreIntentRule(normalizedPrompt, ruleEntry);
+    const semanticScore = semanticScores.get(ruleEntry.intent) || 0;
+    const combinedScore = keywordScore + semanticScore;
+    if (combinedScore > highestScore) {
+      highestScore = combinedScore;
       bestIntent = ruleEntry.intent;
     }
   }
-  return bestIntent;
+  return {
+    intent: bestIntent,
+    confidenceScore: highestScore,
+    matchedSemanticPhrases: matchedMap.get(bestIntent) || []
+  };
+}
+
+function classifyPromptIntent(promptText) {
+  return explainRoutingDecision(promptText).intent;
 }
 
 function collectRouteReferencedPaths(routeEntry) {
@@ -306,6 +319,9 @@ function evaluateModelAgnosticPurity(benchmarkCase, targetDir) {
     path.join(targetDir, ".nongton-core", "agent-registry.json"),
     path.join(targetDir, ".nongton-core", "evals", "benchmarks.json"),
     path.join(targetDir, ".nongton-core", "lib", "routing-eval.js"),
+    path.join(targetDir, ".nongton-core", "lib", "semantic-router.js"),
+    path.join(targetDir, ".nongton-core", "lib", "workflow-e2e.js"),
+    path.join(targetDir, ".nongton-core", "lib", "memory-hygiene.js"),
     path.join(targetDir, ".agents", "skills", "st-orchestrator", "references", "multi-agent-orchestrator.md"),
     ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "agents")),
     ...listMarkdownFiles(path.join(targetDir, ".nongton-core", "workflows"))
@@ -429,6 +445,9 @@ function evaluateSingleBenchmark(benchmarkCase, targetDir, matrixDoc, routeMap) 
   if (benchmarkCase.category === "hierarchical") {
     return evaluateHierarchicalBenchmark(benchmarkCase, targetDir);
   }
+  if (benchmarkCase.category === "e2e-workflow") {
+    return evaluateWorkflowE2EBenchmark(benchmarkCase, targetDir);
+  }
   return evaluateInvariantBenchmark(benchmarkCase, targetDir, matrixDoc);
 }
 
@@ -452,6 +471,7 @@ function runEvalSuite(targetDir) {
 
 module.exports = {
   classifyPromptIntent,
+  explainRoutingDecision,
   resolveHierarchicalPlan,
   runEvalSuite
 };

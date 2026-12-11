@@ -101,5 +101,5 @@ test("CLI doctor verifies all 64 active specialists and 76 eval cases on the liv
   );
   assert.equal(doctorRun.status, 0, doctorRun.stderr || doctorRun.stdout);
   assert.match(doctorRun.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\) — 64 active/);
-  assert.match(doctorRun.stdout, /Eval benchmarks valid \(76 cases\)/);
+  assert.match(doctorRun.stdout, /Eval benchmarks valid \(88 cases\)/);
 });
