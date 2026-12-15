@@ -1,5 +1,10 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-16] ขยายชุดช่วยงาน Game Dev (Roblox Luau + Rojo + RemoteEvent Security + Combat State Machine) & Repo Housekeeping (`B-25`)
+- สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261216-0145/`
+- **Roblox Luau + Rojo + Rokit Pack:** ขยาย `.nongton-core/domains/game-design-and-dev.md` (ข้อ 6), `.nongton-core/agents/specialists/game-hub/roblox-luau-architect.md` (ข้อ 5), `.nongton-core/agents/supervisors/game-hub-lead.md`, และ `.agents/skills/st-orchestrator/references/game-dev-hub.md` เพิ่มโครงสร้าง `default.project.json` + `rokit.toml`, มาตรฐานป้องกัน `RemoteEvent` 4 ชั้น (Rate Limit, Type/Finite Guard, Cooldown, Distance), ตาราง Combat State Machine ฝั่ง Server (`Idle/Windup/Active/Recovery/Dodging`), และ `DataStore` `UpdateAsync` + `BindToClose`
+- **Repo Housekeeping:** อัปเดต `PROJECT_MEMORY.md`, `BACKLOG.md`, `DECISIONS.md` และรัน `hygiene` เก็บ `.storage/.backups/` ไว้ `10/10` รุ่นล่าสุด
+
 ## [2026-12-12] ทิศทางที่ 2: Semantic Routing + Live E2E Workflow Harness + Auto-Memory Hygiene (`B-24`)
 - สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261212-0034/`
 - **Semantic Routing (`.nongton-core/lib/semantic-router.js` + `routing-eval.js`):** เพิ่มตัวจับคู่กลุ่มความหมายภาษาธรรมชาติไทย/อังกฤษ (`explainRoutingDecision()`, `scoreSemanticSignals()`) รองรับประโยคที่ไม่มี keyword ตรงตัว และเพิ่มเคส `E-77..E-84` ใน `.nongton-core/evals/benchmarks.json`

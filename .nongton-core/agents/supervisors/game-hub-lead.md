@@ -23,6 +23,7 @@
 - [ ] ใช้กับงานที่ผู้ใช้สั่งเรื่องเกมเท่านั้น (ห้ามทึกทักว่าทุกงานคือเกม)
 - [ ] สมดุลตัวเลขคำนวณผ่านสคริปต์จริง ไม่ใช่การเดา
 - [ ] ไม่มีคำแนะนำเครื่องมือที่ต้องใช้ NVIDIA CUDA (ผู้ใช้ใช้ AMD RX Vega)
+- [ ] งาน Roblox ต้องแยก `src/server`, `src/client`, `src/shared` สอดคล้องกับ `default.project.json` / `rokit.toml` และตรวจ `RemoteEvent` validation + rate-limit + Server-Authoritative Combat เสมอ
 - [ ] แยกชัดว่าส่วนใดตรวจแล้วด้วยโค้ด (`[code-reviewed]`) และส่วนใดต้องลองรันในเอนจินเอง (`[not tested]`)
 
 ## 4. Group Anti-Patterns (ห้ามทำเด็ดขาด)

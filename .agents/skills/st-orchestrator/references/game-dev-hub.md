@@ -14,3 +14,9 @@
 3. **การตรวจสอบลิขสิทธิ์และกฎแพลตฟอร์ม:**
    - ตรวจสอบไลเซนส์ของแอสเซ็ตภายนอก บันทึกแหล่งที่มาใน `SOURCES.md` และตรวจกฎของแพลตฟอร์มปลายทางก่อนเผยแพร่
 
+4. **Roblox Luau + Rojo + Rokit Quick Playbook (สำหรับเกม Action/MMORPG):**
+   - **Workflow มาตรฐาน:** ติดตั้งเครื่องมือด้วย `rokit install` -> ซิงค์เข้า Studio ด้วย `rojo serve` -> โครงสร้าง `default.project.json` แยก `src/server`, `src/client`, `src/shared`
+   - **Security Gate:** ทุก `RemoteEvent` ต้องมี Type/NaN guard, Per-Player Rate Limit, Server Cooldown, และ Distance Check (ห้ามรับค่าดาเมจ/เงินจาก Client)
+   - **Combat & DataStore:** ใช้ Combat State Machine ฝั่ง Server (`Idle -> Windup -> Active -> Recovery`) ควบคู่ `UpdateAsync` + `BindToClose` (ดูรายละเอียดเต็มใน `.nongton-core/domains/game-design-and-dev.md` ข้อ 6 และ `.nongton-core/agents/specialists/game-hub/roblox-luau-architect.md` ข้อ 5)
+
+

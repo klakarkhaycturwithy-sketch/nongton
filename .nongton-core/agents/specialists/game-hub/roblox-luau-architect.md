@@ -20,3 +20,37 @@
 
 ## 4. Output Format & DoD
 ส่งมอบผังโฟลเดอร์ Rojo + โค้ด Luau แยกฝั่ง Server/Client และรายการตรวจสอบ Security & DataStore
+
+## 5. Rojo/Rokit & Action MMORPG Implementation Patterns
+### 5.1 `rokit.toml` & `default.project.json` Baseline
+```toml
+[tools]
+rojo = "rojo-rbx/rojo@7.4.4"
+```
+```json
+{
+  "name": "ActionMMORPG",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    }
+  }
+}
+```
+
+### 5.2 RemoteEvent Validation & Rate-Limit Pattern (`--!strict`)
+- ตรวจสิทธิ์ 4 ชั้นก่อนเปลี่ยนสถานะเกม: `(1) Rate Limit ต่อ Player -> (2) Type & Finite Guard (typeof + x == x + abs ~= huge) -> (3) Combat State & Cooldown Check บน Server -> (4) Distance/Range Check`
+- ห้ามเชื่อ `damage`, `hitPosition` ระยะไกลผิดปกติ, หรือ `goldAmount` ที่ส่งมาจาก `LocalScript`
+
+### 5.3 Server-Authoritative Combat State Machine
+| State | อนุญาตให้เปลี่ยนไปที่ | กฎฝั่ง Server |
+|---|---|---|
+| `Idle` | `Windup`, `Dodging`, `Staggered`, `Dead` | พร้อมรับคำขอโจมตีหรือกลิ้งหลบ |
+| `Windup` | `Active`, `Staggered`, `Dead` | หัก Stamina/ล็อกคูลดาวน์ตาม Config อาวุธ |
+| `Active` | `Recovery`, `Staggered`, `Dead` | เปิด Hitbox ฝั่ง Server (`GetPartBoundsInBox` + `OverlapParams`) นับ hit ต่อเป้าหมายไม่เกิน 1 ครั้งต่อสวิง |
+| `Recovery` | `Idle`, `Dodging` (cancel window), `Staggered`, `Dead` | คืนการควบคุมเมื่อครบเฟรม Recovery |
+| `Dodging` | `Idle`, `Dead` | เปิด i-frame ตามช่วงเวลาที่ Server กำหนดเท่านั้น |
+
