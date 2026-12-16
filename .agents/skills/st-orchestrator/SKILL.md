@@ -41,7 +41,7 @@ description: >-
    - `.nongton-core/routing-matrix.json` — ตารางจับคู่เจตนางานกับระดับความสามารถ (`fast-high`/`deep-high`), ระดับการตรวจ (`light`/`normal`/`strict`), โหมด orchestration, Sub-Agent, Workflow, และ Domain Pack
    - `.nongton-core/agents/handoff-schema.md` — สัญญาส่งต่องานมาตรฐาน (`TASK BRIEF` / `HANDOFF REPORT`)
    - `.nongton-core/agents/researcher.md`, `architect.md`, `ui-ux-designer.md`, `writer-editor.md`, `security-auditor.md`, `planner-coach.md`, `builder.md`, `critic-redteam.md`, `qa-verifier.md` — โปรไฟล์ Sub-Agent เฉพาะทางทั้ง 9 บทบาท
-   - `.nongton-core/workflows/README.md`, `deep-research-verify.md`, `feature-build-critic-qa.md`, `debug-root-cause.md` — 3 เวิร์กโฟลว์ Multi-Agent มาตรฐานสำหรับใช้ซ้ำ
+   - `.nongton-core/workflows/README.md`, `deep-research-verify.md`, `feature-build-critic-qa.md`, `debug-root-cause.md`, `web-vertical-slice.md`, `game-prototype-playtest.md`, `study-notes-slides-academic.md` — 6 เวิร์กโฟลว์ Multi-Agent มาตรฐานสำหรับใช้ซ้ำครบทั้ง 4 สายงานหลัก (`สร้างเว็บ`, `ทำเกม`, `ค้นคว้า`, `งานเรียน`)
    - `.nongton-core/evals/benchmarks.json` & `.nongton-core/lib/routing-eval.js` — ชุดทดสอบวัดผล routing และข้อบังคับแกนกลาง 12 ข้อ (`npx st-orchestrator eval`)
    - `.nongton-core/context/LESSONS_LEARNED.md` — ความจำเชิงบทเรียน (Episodic Memory) ที่ต้องอ่านก่อนเริ่มงานเพื่อป้องกันความผิดพลาดซ้ำ
 
@@ -55,5 +55,12 @@ description: >-
    - `.nongton-core/domains/game-design-and-dev.md` — โดเมนศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม
    - *(กฎสำคัญ: ห้ามย่อหรือลดขนาดไฟล์เดิมของผู้ใช้ เมื่อข้อมูลมากขึ้นให้ขยายพื้นที่โดยเพิ่มเนื้อหาหรือเพิ่มไฟล์ใน `.nongton-core/domains/*.md` และ `.agents/skills/st-orchestrator/references/*.md` ได้ไม่จำกัด)*
 
-### ขั้นที่ 2: ดำเนินงานตามสายงาน 9 ขั้น (8 บทบาทภายใน)
-`1. INTAKE (อ่าน Memory + เปิดคลัง domains/ & references/) > 2. หัวหน้า (ALIGNMENT / Spec Card) > 3. รองหัวหน้า (แตกงาน) > 4. ทีมค้นคว้า (หาหลักฐาน) > 5. ผู้เชี่ยวชาญโดเมน / ทีมสร้างงาน (Design > Backend > Frontend) > 6. ทีมตรวจสอบ (ตรวจ Claim Ledger ครบ 4 ด้าน) > 7. QA (ทดสอบจริง) > 8. หัวหน้าตรวจรับ > 9. ผู้ดูแลความจำอัปเดต Memory & ส่งมอบ`
+### ขั้นที่ 2: ด่านซักถามบังคับ (Mandatory Grill-Me Gate — ไม่มีทางลัด)
+- **กฎเหล็กของ `/st-orchestrator`:** ทุกครั้งที่ผู้ใช้เรียก `/st-orchestrator` (ไม่ว่างานเล็กหรือใหญ่) **ห้ามข้ามไปเขียนโค้ดหรือสรุปงานทันที** ต้องเข้าโหมดซักถามทีละข้อแบบ `grill-me` (`.agents/skills/grill-me/SKILL.md`) ก่อนเสมอ:
+  1. ถาม **ทีละ 1 คำถาม** ผ่านเครื่องมือ `ask_question` เสมอ (ห้ามพิมพ์คำถามเป็นข้อความเปล่า) พร้อมตัวเลือกชัดเจน 2–4 ข้อ โดยวางตัวเลือกที่แนะนำไว้ข้อแรก (`(Recommended)`)
+  2. หากคำตอบหาได้จากการอ่านไฟล์หรือสำรวจโค้ดเบสในโปรเจกต์ ให้สำรวจเองแทนการถามผู้ใช้
+  3. ไล่ปิดทุกกิ่งของต้นไม้การตัดสินใจจนเข้าใจตรงกัน 100% แล้วจึงสรุป `SPEC CARD` เพื่อยืนยันขอบเขตก่อนลงมือ
+  4. **ไม่มีทางลัดข้ามด่านใน `/st-orchestrator`:** หากผู้ใช้ต้องการทำงานเร็วโดยไม่ถูกซักถาม ให้พิมพ์สั่งงานผ่านแชตปกติโดยไม่ใส่ `/st-orchestrator`
+
+### ขั้นที่ 3: ดำเนินงานตามสายงาน 9 ขั้น (Balanced Parallel Multi-Agent — สูงสุด 2–3 Sub-Agents ขนานกัน)
+`1. INTAKE (อ่าน Memory + เปิดคลัง domains/ & references/) > 2. หัวหน้า (Mandatory Grill-Me Gate -> SPEC CARD) > 3. รองหัวหน้า (แตกงาน + เลือก Domain MCP Tool Map) > 4. Parallel Fan-Out (สูงสุด 2–3 Sub-Agents: ทีมค้นคว้า + สถาปนิก/UX ขนานกัน) > 5. ผู้เชี่ยวชาญโดเมน / ทีมสร้างงาน (Design > Backend > Frontend) > 6. Independent Critic-RedTeam (แยกบริบทสด สูงสุด 2 รอบ + ตรวจ Claim Ledger 4 ด้าน) > 7. QA (ทดสอบจริง) > 8. หัวหน้าตรวจรับ > 9. ผู้ดูแลความจำอัปเดต Memory & ส่งมอบ`

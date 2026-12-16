@@ -205,3 +205,9 @@
 - อัปเดตทีมภายในเป็น 8 บทบาท พร้อมระบบตรวจสอบ `Claim Ledger` (`Fact-Checker`, `Numbers Auditor`, `Citation Auditor`, `Red-Team`)
 - สร้างโฟลเดอร์ `domains/` พร้อม Domain Pack 6 สาขา (รวมถึงศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม)
 - สร้างไฟล์ `SOURCES.md` และย้ายเอกสารเกมเก่าไปเก็บใน `_archive/`
+
+## 2026-12-17 — ติดตั้ง `grill-me`, ปรับแต่ง 4 Workflows/Specialists, ปิด Hub App และเริ่มเฟส 1 IDE Multi-Agent
+- ติดตั้งสกิล `grill-me` จาก `RobMitt/grill-me-skill` (`31d61d6`) ลง `.agents/skills/grill-me/` และอัปเดต `.nongton-core/skills-lock.json`
+- สร้าง 3 Workflow ใหม่ (`WF-04: web-vertical-slice`, `WF-05: game-prototype-playtest`, `WF-06: study-notes-slides-academic`), อัปเกรด `WF-01` (Decision Matrix) และปรับแต่ง 4 Specialists หลัก
+- ปิดและย้ายเก็บถาวร `projects/nongton-hub-app/` ไป `.storage/_archive/nongton-hub-app-archived/` เพื่อโฟกัสที่ Multi-Agent AI Core ใน IDE
+- **เฟส 1 เสร็จสมบูรณ์:** เพิ่ม **Mandatory Grill-Me Gate (ทีละข้อ ไม่มีทางลัด)** ใน `.agents/skills/st-orchestrator/SKILL.md` และเพิ่ม **Balanced Parallel Sub-Agent Dispatch (2–3 ตัว)** + **Domain MCP Tool Map** ใน `references/multi-agent-orchestrator.md`

@@ -64,3 +64,31 @@
 - `.nongton-core/agents/critic-redteam.md` — โปรไฟล์ผู้ตรวจทานเชิงรุกและทีมค้านอิสระ
 - `.nongton-core/agents/qa-verifier.md` — โปรไฟล์วิศวกรประกันคุณภาพ
 - `.nongton-core/context/LESSONS_LEARNED.md` — ความจำเชิงบทเรียนป้องกันความผิดพลาดซ้ำ
+
+
+---
+
+## 6. แผนการแตก Sub-Agent ขนานแบบสมดุล (Balanced Parallel Dispatch — สูงสุด 2–3 ตัว)
+เพื่อได้คุณภาพระดับทีมจริงโดยไม่เปลืองโควตาหรือรอนานเกินจำเป็น ให้ `Lead` ใช้เครื่องมือแตก Sub-Agent จริงของ IDE (`invoke_subagent`) ในโหมดสมดุลดังนี้:
+1. **ระยะค้นคว้าและออกแบบ (Parallel Fan-Out — สูงสุด 2–3 Sub-Agents พร้อมกัน):**
+   - ตัวที่ 1 (`research` subagent): ค้นคว้าโค้ดเบสเดิม, ตรวจเอกสารทางการระดับ 1, หรือหาข้อจำกัดทางเทคนิค
+   - ตัวที่ 2 (`self` หรือ specialist role): ร่างโครงสร้างสถาปัตยกรรม (`architect`) หรือออกแบบ `PAGE SPEC` / `Core Loop` / `Outline`
+   - ตัวที่ 3 (เฉพาะงานที่ต้องตรวจหน้าเว็บจริงหรือสร้างภาพประกอบ): `browser` subagent หรือ `image-generator` subagent
+2. **ระยะลงมือสร้าง (Scoped Build):**
+   - รวมผลจากระยะแรกเป็น `TASK BRIEF` เดียวที่ชัดเจน แล้วให้ `builder` ลงมือสร้างตามขอบเขต (ป้องกันการแก้ไฟล์เดียวกันชนกัน)
+3. **ระยะวิจารณ์อิสระ (Fresh-Context Critic Loop — สูงสุด 2 รอบ):**
+   - แตก Sub-Agent ใหม่ที่มีบริบทสะอาด (`critic-redteam`) ส่งเฉพาะ `TASK BRIEF` + `git diff` / ชิ้นงาน เพื่อจับผิดโดยไม่มีอคติยืนยันตัวเอง
+4. **ระยะทดสอบจริง (Execution-Based QA):**
+   - รันชุดทดสอบจริง (`npm test`, `eval`, `doctor`, Gatekeeper scan) และติดป้าย `[tested]` / `[code-reviewed]` / `[not tested]`
+
+---
+
+## 7. แผนที่เครื่องมือ MCP และ Sub-Agent ตามโดเมน (Domain MCP Tool Map)
+เมื่อ `Lead` และ `Tier-1 Supervisor` จับคู่โดเมนได้แล้ว ให้เลือกใช้เครื่องมือที่มีอยู่ใน IDE โดยอัตโนมัติ:
+
+| สายงานหลัก | Workflow มาตรฐาน | Sub-Agents ที่เรียกใช้ | MCP Servers & IDE Tools ที่ผูกอัตโนมัติ |
+|---|---|---|---|
+| **สร้างเว็บ (`web_architecture`)** | `WF-04: web-vertical-slice.md` | `research`, `browser`, `self` (`critic-redteam`) | `figma_figma` (Design/Tokens), `vercel-plugin_vercel` (Deploy/Logs/Docs), `godkiller-zero` (Repo Map & Gatekeeper) |
+| **ทำเกม (`game_dev_hub`)** | `WF-05: game-prototype-playtest.md` | `research`, `image-generator`, `self` (`critic-redteam`) | `Roblox_Studio` (Luau/Scripts/Scene/Playtest), `blender` (3D Assets/Scene), `godkiller-zero` (Gatekeeper) |
+| **ค้นคว้า (`deep_research`)** | `WF-01: deep-research-verify.md` | `research` (2 มุมขนาน), `browser` (เว็บที่ต้องเปิดดูจริง) | `search_web` (ค้นแหล่งระดับ 1), `browser` (ตรวจหน้าเว็บเชิงโต้ตอบ) |
+| **งานเรียน/สไลด์ (`academic_writing`)** | `WF-06: study-notes-slides-academic.md` | `research`, `image-generator`, `self` (`critic-redteam`) | `canva_canva` (สร้าง/ตรวจ/จัดสไลด์นำเสนอ), `search_web` (ตรวจแหล่งอ้างอิง/DOI จริง) |
