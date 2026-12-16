@@ -5,6 +5,8 @@
   "description": "Nongton Office 3D - True Low-Poly Pixel-Art 5-floor office built in Blender and rendered live at 60 FPS with Three.js.",
   "main": "main.js",
   "scripts": {
+    "postinstall": "node scripts/sync-vendor-three.js",
+    "prestart": "node scripts/sync-vendor-three.js",
     "start": "electron .",
     "icon": "node scripts/build-icon.js",
     "sprites": "node scripts/build-sprites.js",
@@ -13,6 +15,7 @@
     "status": "node scripts/set-status.js",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-desktop-shortcut.ps1",
     "build:win": "node scripts/build-icon.js && node scripts/build-sprites.js && node scripts/sync-vendor-three.js && electron-builder --win nsis portable",
+    "pretest": "node scripts/sync-vendor-three.js",
     "test": "node --test tests/"
   },
   "build": {

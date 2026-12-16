@@ -233,8 +233,8 @@ test("idle team relaxes across 1F, 4F, and Rooftop autonomously and moves to 2F/
   assert.equal(firstActor.motion, "seated");
 });
 
-test("vendored Three.js ESM core and addons exist inside src/vendor/three for safe ASAR packaging", () => {
-  const requiredVendorFiles = [
+test("Three.js ESM core and ASAR-safe addons exist inside node_modules/three", () => {
+  const requiredThreeFiles = [
     "build/three.module.js",
     "build/three.core.js",
     "addons/controls/OrbitControls.js",
@@ -242,10 +242,10 @@ test("vendored Three.js ESM core and addons exist inside src/vendor/three for sa
     "addons/utils/BufferGeometryUtils.js",
     "addons/utils/SkeletonUtils.js"
   ];
-  for (const relPath of requiredVendorFiles) {
+  for (const relPath of requiredThreeFiles) {
     assert.ok(
-      fs.existsSync(path.join(PROJECT_ROOT, "src", "vendor", "three", relPath)),
-      `Missing vendored Three.js file: ${relPath}`
+      fs.existsSync(path.join(PROJECT_ROOT, "node_modules", "three", relPath)),
+      `Missing Three.js runtime file: ${relPath}`
     );
   }
 });
