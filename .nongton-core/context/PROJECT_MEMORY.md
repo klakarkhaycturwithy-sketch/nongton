@@ -78,9 +78,10 @@ Last Updated: 2026-12-07 01:55
 - **Direction 2 — Intelligence & Memory Hygiene (`B-24`, Completed 2026-12-12):** Added `.nongton-core/lib/semantic-router.js` (`explainRoutingDecision`, Thai/EN zero-keyword concept clusters), `.nongton-core/lib/workflow-e2e.js` (real Generator -> Critic <= 2 loops -> QA execution harness + Claim Ledger & Hygiene E2E), expanded `.nongton-core/evals/benchmarks.json` to `88` cases (`E-77..E-88`), and added `.nongton-core/lib/memory-hygiene.js` + `cli.js hygiene` (keeps latest 10 snapshots in `.storage/.backups/`, moves older snapshots safely to `.storage/_to_delete/`, and maintains the Auto-Hygiene Snapshot below).
 - **Auto-Commit & Push Policy (`nongton` Repo Only, Approved 2026-12-12):** Updated `AGENTS.md` Rule 5 so updates in the `nongton` repository automatically run `git commit` + `git push origin main` once all tests pass 100% (portable `AGENTS.md` for other projects remains guarded against unapproved pushes).
 - **Game Dev Pack Expansion — Roblox Luau + Rojo + Rokit (`B-25`, Completed 2026-12-16):** Expanded `.nongton-core/domains/game-design-and-dev.md`, `.nongton-core/agents/specialists/game-hub/roblox-luau-architect.md`, `.nongton-core/agents/supervisors/game-hub-lead.md`, and `.agents/skills/st-orchestrator/references/game-dev-hub.md` with `default.project.json` / `rokit.toml` baselines, 4-layer `RemoteEvent` security guards, Server-Authoritative Combat State Machine (`Idle/Windup/Active/Recovery/Dodging`), and `DataStore` `UpdateAsync` + `BindToClose` standards (100% Model-Agnostic).
+- **Mandatory Planning & Multi-Select Interaction Rule (`B-26`, Completed 2026-12-16):** Added Hard Rule 11 in `AGENTS.md` (and portable `lite-installer.js`, `product-lead.md`, `spec-card-framer.md`) requiring detailed planning before any new project/first run, asking immediately when blocked, and always using multi-select `ask_question` UI after `SPEC CARD` and whenever asking or proposing work.
 
 <!-- AUTO_HYGIENE_START -->
-## Auto-Hygiene Snapshot (2026-12-15)
-- Context Metrics: 32 changelog entries, 33 decisions, 25 done / 0 open backlog items, 7 lessons.
+## Auto-Hygiene Snapshot (2026-12-16)
+- Context Metrics: 33 changelog entries, 34 decisions, 26 done / 0 open backlog items, 7 lessons.
 - Storage Backups: 10 active snapshot(s) in `.storage/.backups/` (pruned 1).
 <!-- AUTO_HYGIENE_END -->

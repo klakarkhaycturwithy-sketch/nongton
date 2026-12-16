@@ -1,5 +1,11 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-16] เพิ่มกฎเหล็กวางแผนละเอียดและถาม/เสนองานแบบเลือกได้หลายข้อ (`B-26`)
+- สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261216-1104/`
+- อัปเดต `AGENTS.md` (ข้อ 6 & ข้อ 7.11), `.nongton-core/lib/lite-installer.js` (`buildPortableAgentsMd`), `.nongton-core/agents/supervisors/product-lead.md`, และ `.nongton-core/agents/specialists/planning/spec-card-framer.md`:
+  - บังคับวางแผนอย่างละเอียดก่อนเริ่มโปรเจกต์ใหม่/ลงมือครั้งแรก และถามก่อนเสมอเมื่อติดขัด
+  - คงการแสดง `SPEC CARD` ไว้เหมือนเดิม แต่ต่อท้ายด้วยแบบเลือกข้อที่เลือกได้หลายข้อ (`ask_question` multi-select) รวมถึงทุกครั้งที่ถามผู้ใช้หรือเสนองาน
+
 ## [2026-12-16] ขยายชุดช่วยงาน Game Dev (Roblox Luau + Rojo + RemoteEvent Security + Combat State Machine) & Repo Housekeeping (`B-25`)
 - สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261216-0145/`
 - **Roblox Luau + Rojo + Rokit Pack:** ขยาย `.nongton-core/domains/game-design-and-dev.md` (ข้อ 6), `.nongton-core/agents/specialists/game-hub/roblox-luau-architect.md` (ข้อ 5), `.nongton-core/agents/supervisors/game-hub-lead.md`, และ `.agents/skills/st-orchestrator/references/game-dev-hub.md` เพิ่มโครงสร้าง `default.project.json` + `rokit.toml`, มาตรฐานป้องกัน `RemoteEvent` 4 ชั้น (Rate Limit, Type/Finite Guard, Cooldown, Distance), ตาราง Combat State Machine ฝั่ง Server (`Idle/Windup/Active/Recovery/Dodging`), และ `DataStore` `UpdateAsync` + `BindToClose`
