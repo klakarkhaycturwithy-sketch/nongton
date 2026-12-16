@@ -119,3 +119,29 @@ test("agent-simulation transitions actor from idle lounge to seated desk and bac
   }
   assert.equal(webActor.motion, "idle");
 });
+
+test("settings-store persists workspaceRoot and autoStart with safe fallback", async () => {
+  const settingsStore = await import("../src/domain/settings-store.js");
+  const { loadSettings, saveSettings, getStatusFilePath } = settingsStore.default || settingsStore;
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), "nongton-settings-test-"));
+  const settingsFile = path.join(scratchDir, "settings.json");
+
+  const initial = loadSettings(settingsFile, PROJECT_ROOT);
+  assert.equal(initial.autoStart, true);
+  assert.ok(initial.workspaceRoot.length > 0);
+
+  saveSettings(settingsFile, { workspaceRoot: "D:\\CustomWorkspace", autoStart: false });
+  const reloaded = loadSettings(settingsFile, PROJECT_ROOT);
+  assert.equal(reloaded.workspaceRoot, "D:\\CustomWorkspace");
+  assert.equal(reloaded.autoStart, false);
+  assert.equal(
+    getStatusFilePath(reloaded.workspaceRoot),
+    path.join("D:\\CustomWorkspace", ".nongton-core", "context", "office-status.json")
+  );
+
+  fs.writeFileSync(settingsFile, "{broken json", "utf8");
+  const recovered = loadSettings(settingsFile, PROJECT_ROOT);
+  assert.equal(recovered.autoStart, true);
+
+  fs.rmSync(scratchDir, { recursive: true, force: true });
+});

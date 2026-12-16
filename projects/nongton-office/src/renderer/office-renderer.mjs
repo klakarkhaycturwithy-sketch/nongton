@@ -74,7 +74,7 @@ function drawFoundationSlab(ctx) {
   );
 }
 
-function drawBackWalls(ctx) {
+function drawBackWalls(ctx, tick) {
   const wallHeight = 112;
   const nwTop = gridToScreen(0, 0, wallHeight);
   const neTop = gridToScreen(MAP_COLS, 0, wallHeight);
@@ -87,7 +87,8 @@ function drawBackWalls(ctx) {
   fillPoly(ctx, [nwTop, neTop, neBot, nwBot], "#DFD4C3", "#3B241A");
   drawBrickPattern(ctx, wallHeight);
   drawWallWindows(ctx);
-  drawTimberBeams(ctx, wallHeight);
+  drawWallDecor(ctx, tick);
+  drawTimberBeams(ctx, wallHeight, tick);
 }
 
 function drawBrickPattern(ctx, wallHeight) {
@@ -121,7 +122,7 @@ function drawWallWindows(ctx) {
   }
 }
 
-function drawTimberBeams(ctx, wallHeight) {
+function drawTimberBeams(ctx, wallHeight, tick) {
   const beamLeft = gridToScreen(0, 4.4, wallHeight - 4);
   const beamRight = gridToScreen(9.2, 4.4, wallHeight - 4);
   ctx.strokeStyle = "#8C5934";
@@ -133,6 +134,41 @@ function drawTimberBeams(ctx, wallHeight) {
   ctx.strokeStyle = "#4A2E1A";
   ctx.lineWidth = 1;
   ctx.stroke();
+
+  const bulbGlow = Math.floor(tick / 20) % 2 === 0 ? "#FEF08A" : "#FDE047";
+  for (let step = 1; step <= 7; step += 1) {
+    const ratio = step / 8;
+    const bulbX = Math.round(beamLeft.x + (beamRight.x - beamLeft.x) * ratio);
+    const bulbY = Math.round(beamLeft.y + (beamRight.y - beamLeft.y) * ratio + 6 + Math.sin(ratio * Math.PI) * 5);
+    ctx.fillStyle = "rgba(254, 240, 138, 0.35)";
+    ctx.beginPath();
+    ctx.arc(bulbX, bulbY, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = bulbGlow;
+    ctx.fillRect(bulbX - 2, bulbY - 2, 4, 4);
+  }
+}
+
+function drawWallDecor(ctx, tick) {
+  const clockPos = gridToScreen(0.05, 9.6, 76);
+  ctx.fillStyle = "#FAF8F2";
+  ctx.beginPath();
+  ctx.arc(clockPos.x, clockPos.y, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#3B241A";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  const angle = (tick * 0.02) % (Math.PI * 2);
+  ctx.beginPath();
+  ctx.moveTo(clockPos.x, clockPos.y);
+  ctx.lineTo(clockPos.x + Math.cos(angle) * 5, clockPos.y + Math.sin(angle) * 5);
+  ctx.stroke();
+
+  const p1 = gridToScreen(0.05, 4.7, 84);
+  const p2 = gridToScreen(0.05, 5.5, 84);
+  const p3 = gridToScreen(0.05, 5.5, 62);
+  const p4 = gridToScreen(0.05, 4.7, 62);
+  fillPoly(ctx, [p1, p2, p3, p4], "#F8FAFC", "#4A3122");
 }
 
 function drawGlassOfficeAndWhiteboard(ctx, activeCount) {
@@ -162,14 +198,31 @@ function drawCoffeeBar(ctx) {
   drawIsoBox(ctx, 12.6, 1.6, 0.8, 0.8, 34, { top: "#93C5FD", left: "#E2E8F0", right: "#CBD5E1", outline: "#334155" });
 }
 
+function drawBookshelfAndBins(ctx) {
+  drawIsoBox(ctx, 0.25, 4.4, 0.65, 1.15, 42, { top: "#A67346", left: "#855832", right: "#6B4424", outline: "#3B241A" });
+  drawIsoBox(ctx, 0.35, 6.2, 0.45, 0.45, 15, { top: "#22C55E", left: "#16A34A", right: "#15803D", outline: "#1E293B" });
+  drawIsoBox(ctx, 0.35, 6.8, 0.45, 0.45, 15, { top: "#3B82F6", left: "#2563EB", right: "#1D4ED8", outline: "#1E293B" });
+}
+
 function drawArcadeAndLounge(ctx, tick) {
+  drawBookshelfAndBins(ctx);
   drawIsoBox(ctx, 0.3, 9.2, 0.9, 1.1, 48, { top: "#3B4252", left: "#1D4ED8", right: "#1E3A8A", outline: "#1E1B24" });
   const screenPos = gridToScreen(0.95, 9.6, 30);
   ctx.fillStyle = Math.floor(tick / 18) % 2 === 0 ? "#38BDF8" : "#FACC15";
   ctx.fillRect(screenPos.x - 4, screenPos.y - 5, 8, 9);
 
+  drawIsoTile(ctx, 10.2, 7.8, "#E8D5B7", "#C29B6B");
+  drawIsoTile(ctx, 11.1, 7.8, "#E8D5B7", "#C29B6B");
   drawIsoBox(ctx, 9.6, 6.2, 2.2, 0.9, 18, { top: "#E6D5BD", left: "#CFC0A8", right: "#B5A58E", outline: "#4A3A2C" });
   drawIsoBox(ctx, 9.8, 7.6, 1.5, 0.9, 10, { top: "#A67346", left: "#855832", right: "#6B4424", outline: "#3B241A" });
+  const beanbagPt = gridToScreen(11.6, 8.9, 8);
+  ctx.fillStyle = "#D96B43";
+  ctx.beginPath();
+  ctx.ellipse(beanbagPt.x, beanbagPt.y, 15, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#3B241A";
+  ctx.stroke();
+
   drawPlant(ctx, 1.2, 10.5);
   drawPlant(ctx, 8.8, 10.5);
   drawPlant(ctx, 12.6, 6.8);
@@ -224,7 +277,7 @@ export function drawOfficeBackdrop(ctx, activeCount, tick) {
       drawIsoTile(ctx, gx, gy, palette[(gx + gy) % 2]);
     }
   }
-  drawBackWalls(ctx);
+  drawBackWalls(ctx, tick);
   drawGlassOfficeAndWhiteboard(ctx, activeCount);
   drawCoffeeBar(ctx);
   drawArcadeAndLounge(ctx, tick);

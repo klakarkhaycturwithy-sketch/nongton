@@ -90,7 +90,7 @@ function drawSpeechBubble(ctx, x, y, taskText, state) {
   ctx.fillText(clipped, boxX + 8, boxY + 13);
 }
 
-export function drawAgentSprite(ctx, actor, langCode, tick, isSelected) {
+export function drawAgentSprite(ctx, actor, langCode, tick, isSelected, showLabels = true) {
   const pos = gridToScreen(actor.x, actor.y);
   const walkIdx = Math.floor(actor.animClock * 10) % WALK_STRIDES.length;
   const isWalking = actor.motion === "walking";
@@ -127,13 +127,15 @@ export function drawAgentSprite(ctx, actor, langCode, tick, isSelected) {
   }
 
   const displayName = langCode === "en" ? actor.member.nameEn : actor.member.nameTh;
-  drawNameplate(ctx, pos.x, pos.y, displayName, actor.state);
+  if (showLabels || isSelected) {
+    drawNameplate(ctx, pos.x, pos.y, displayName, actor.state);
+  }
   if (actor.state !== "idle") {
     drawSpeechBubble(ctx, pos.x, baseY, actor.task, actor.state);
   }
 }
 
-export function drawMascotSprite(ctx, mascotActor, langCode, tick) {
+export function drawMascotSprite(ctx, mascotActor, langCode, tick, showLabels = true) {
   const pos = gridToScreen(mascotActor.x, mascotActor.y);
   const isMoving = mascotActor.motion === "walking";
   const trotBob = isMoving ? (Math.floor(tick / 4) % 2 === 0 ? -2 : 0) : 0;
@@ -156,6 +158,8 @@ export function drawMascotSprite(ctx, mascotActor, langCode, tick) {
     ctx.fillStyle = "#475569";
     ctx.fillText("Zzz", pos.x + 10, y - 19);
   }
-  const label = langCode === "en" ? mascotActor.nameEn : mascotActor.nameTh;
-  drawNameplate(ctx, pos.x, pos.y, label, "idle");
+  if (showLabels) {
+    const label = langCode === "en" ? mascotActor.nameEn : mascotActor.nameTh;
+    drawNameplate(ctx, pos.x, pos.y, label, "idle");
+  }
 }

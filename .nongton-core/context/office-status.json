@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T18:50:09.866Z",
-  "mission": "Nongton Office v0.1 Ready",
+  "updatedAt": "2026-12-16T18:59:26.563Z",
+  "mission": "Nongton Office v0.2.0 Built (.exe Ready)",
   "teams": {
     "office-lead": {
       "state": "done",
-      "task": "Nongton Office ready!"
+      "task": "Nongton Office v0.2.0 (.exe) Ready!"
     },
     "web-lead": {
       "state": "idle",
@@ -32,8 +32,8 @@
       "task": ""
     },
     "qa-ops-lead": {
-      "state": "idle",
-      "task": ""
+      "state": "done",
+      "task": "Tests 100% + Setup & Portable .exe OK"
     },
     "game-hub-lead": {
       "state": "idle",

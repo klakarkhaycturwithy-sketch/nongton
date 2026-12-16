@@ -10,6 +10,8 @@ export const TRANSLATIONS = Object.freeze({
     meetTeam: "ดูทีมทั้งหมด",
     demoToggle: "ทดลองทำงาน",
     resetIdle: "พักทั้งหมด",
+    labelsShow: "แสดงชื่อ",
+    labelsHide: "ซ่อนชื่อ",
     close: "ปิด",
     mascotTag: "มาสคอตประจำออฟฟิศ",
     states: {
@@ -32,6 +34,8 @@ export const TRANSLATIONS = Object.freeze({
     meetTeam: "Meet the Team",
     demoToggle: "Run Demo",
     resetIdle: "All Idle",
+    labelsShow: "Show Names",
+    labelsHide: "Hide Names",
     close: "Close",
     mascotTag: "Office Mascot",
     states: {

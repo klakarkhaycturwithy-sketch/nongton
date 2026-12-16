@@ -1,16 +1,11 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
-const { spawn } = require("child_process");
+const { getStatusFilePath, loadSettings, saveSettings } = require("./src/domain/settings-store");
 
 const PROJECT_ROOT = __dirname;
-const WORKSPACE_ROOT = path.resolve(PROJECT_ROOT, "..", "..");
-const CONTEXT_DIR = path.join(WORKSPACE_ROOT, ".nongton-core", "context");
-const STATUS_PATH = path.join(CONTEXT_DIR, "office-status.json");
 const ROSTER_PATH = path.join(PROJECT_ROOT, "config", "team-roster.json");
-const STATUS_CLI_PATH = path.join(PROJECT_ROOT, "scripts", "set-status.js");
-
 const FULL_SIZE = { width: 1060, height: 680 };
 const WIDGET_SIZE = { width: 430, height: 285 };
 
@@ -21,7 +16,9 @@ const runtime = {
   roster: null,
   teamIds: [],
   currentStatus: null,
-  widgetMode: false,
+  settingsPath: "",
+  settings: null,
+  widgetMode: process.argv.includes("--autostart"),
   isQuitting: false,
   watcher: null,
   debounceTimer: null
@@ -33,12 +30,24 @@ function loadRoster() {
   runtime.teamIds = roster.members.map((member) => member.id);
 }
 
+function activeStatusPath() {
+  return getStatusFilePath(runtime.settings.workspaceRoot);
+}
+
+function writeJsonAtomic(filePath, docObject) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tempPath = `${filePath}.${process.pid}.tmp`;
+  fs.writeFileSync(tempPath, `${JSON.stringify(docObject, null, 2)}\n`, "utf8");
+  fs.renameSync(tempPath, filePath);
+}
+
 function readNormalizedStatus() {
-  if (!fs.existsSync(STATUS_PATH)) {
+  const statusFile = activeStatusPath();
+  if (!fs.existsSync(statusFile)) {
     return runtime.statusModule.createEmptyStatus(runtime.teamIds);
   }
   try {
-    const rawDoc = JSON.parse(fs.readFileSync(STATUS_PATH, "utf8"));
+    const rawDoc = JSON.parse(fs.readFileSync(statusFile, "utf8"));
     return runtime.statusModule.normalizeOfficeStatus(rawDoc, runtime.teamIds);
   } catch (parseError) {
     process.stderr.write(`office-status read warning: ${parseError.message}\n`);
@@ -46,10 +55,10 @@ function readNormalizedStatus() {
   }
 }
 
-function broadcastStatus() {
+function broadcastStatus(forceEmit = false) {
   const nextStatus = readNormalizedStatus();
   const prevStamp = runtime.currentStatus?.updatedAt || "";
-  if (nextStatus.updatedAt === prevStamp && runtime.currentStatus) {
+  if (!forceEmit && nextStatus.updatedAt === prevStamp && runtime.currentStatus) {
     return;
   }
   runtime.currentStatus = nextStatus;
@@ -58,18 +67,35 @@ function broadcastStatus() {
   }
 }
 
-function runStatusScript(args) {
-  return new Promise((resolve) => {
-    const child = spawn(process.execPath, [STATUS_CLI_PATH, ...args], {
-      cwd: PROJECT_ROOT,
-      windowsHide: true
-    });
-    child.on("close", () => {
-      broadcastStatus();
-      resolve(true);
-    });
-    child.on("error", () => resolve(false));
-  });
+function writeDemoStatus() {
+  let demoDoc = runtime.statusModule.resetAllTeams(runtime.teamIds, "Demo: Multi-Agent Studio Working Live");
+  const demoEntries = [
+    { teamId: "office-lead", state: "working", task: "Coordinating sprint & Spec Card" },
+    { teamId: "web-lead", state: "working", task: "Building Blue & White UI slice" },
+    { teamId: "game-hub-lead", state: "working", task: "Prototyping Roblox Luau combat" },
+    { teamId: "research-lead", state: "reviewing", task: "Auditing Level-1 docs & Claim Ledger" },
+    { teamId: "qa-ops-lead", state: "done", task: "All tests passed [tested]" }
+  ];
+  for (const entry of demoEntries) {
+    demoDoc = runtime.statusModule.applyTeamUpdate(demoDoc, entry, runtime.teamIds);
+  }
+  writeJsonAtomic(activeStatusPath(), demoDoc);
+  broadcastStatus(true);
+}
+
+function writeResetStatus() {
+  const resetDoc = runtime.statusModule.resetAllTeams(runtime.teamIds, "");
+  writeJsonAtomic(activeStatusPath(), resetDoc);
+  broadcastStatus(true);
+}
+
+function applyAutoStartSetting(enabled) {
+  runtime.settings.autoStart = Boolean(enabled);
+  saveSettings(runtime.settingsPath, runtime.settings);
+  if (process.platform === "win32" && app.isPackaged) {
+    app.setLoginItemSettings({ openAtLogin: runtime.settings.autoStart, args: ["--autostart"] });
+  }
+  refreshTrayMenu();
 }
 
 function applyWidgetGeometry(enableWidget) {
@@ -99,11 +125,27 @@ function applyWidgetGeometry(enableWidget) {
   return runtime.widgetMode;
 }
 
+async function chooseWorkspaceFolder() {
+  const picked = await dialog.showOpenDialog(runtime.mainWindow, {
+    title: "Select Nongton Workspace Folder",
+    defaultPath: runtime.settings.workspaceRoot,
+    properties: ["openDirectory"]
+  });
+  if (picked.canceled || picked.filePaths.length === 0) {
+    return;
+  }
+  runtime.settings.workspaceRoot = picked.filePaths[0];
+  saveSettings(runtime.settingsPath, runtime.settings);
+  startStatusWatcher();
+  broadcastStatus(true);
+  refreshTrayMenu();
+}
+
 function createMainWindow() {
   const iconPath = path.join(PROJECT_ROOT, "assets", "app-icon.png");
   runtime.mainWindow = new BrowserWindow({
-    width: FULL_SIZE.width,
-    height: FULL_SIZE.height,
+    width: runtime.widgetMode ? WIDGET_SIZE.width : FULL_SIZE.width,
+    height: runtime.widgetMode ? WIDGET_SIZE.height : FULL_SIZE.height,
     minWidth: 380,
     minHeight: 250,
     title: "Nongton Office",
@@ -119,6 +161,11 @@ function createMainWindow() {
   });
 
   runtime.mainWindow.loadFile(path.join(PROJECT_ROOT, "src", "renderer", "index.html"));
+  runtime.mainWindow.webContents.once("did-finish-load", () => {
+    if (runtime.widgetMode) {
+      applyWidgetGeometry(true);
+    }
+  });
   runtime.mainWindow.on("close", (closeEvent) => {
     if (!runtime.isQuitting) {
       closeEvent.preventDefault();
@@ -127,21 +174,34 @@ function createMainWindow() {
   });
 }
 
-function createSystemTray() {
-  const trayIconPath = path.join(PROJECT_ROOT, "assets", "tray-icon.png");
-  const trayImage = nativeImage.createFromPath(trayIconPath);
-  runtime.tray = new Tray(trayImage);
-  runtime.tray.setToolTip("Nongton Office — AI Team Studio");
+function refreshTrayMenu() {
+  if (!runtime.tray) {
+    return;
+  }
   const menu = Menu.buildFromTemplate([
     { label: "Show / Hide Office", click: () => toggleWindowVisibility() },
     { label: "Toggle Widget Mode", click: () => applyWidgetGeometry(!runtime.widgetMode) },
+    {
+      label: "Launch at Windows Startup (Widget)",
+      type: "checkbox",
+      checked: Boolean(runtime.settings?.autoStart),
+      click: (menuItem) => applyAutoStartSetting(menuItem.checked)
+    },
+    { label: "Select Workspace Folder...", click: () => chooseWorkspaceFolder() },
     { type: "separator" },
-    { label: "Run Demo Activity", click: () => runStatusScript(["--demo"]) },
-    { label: "Reset All Idle", click: () => runStatusScript(["--reset"]) },
+    { label: "Run Demo Activity", click: () => writeDemoStatus() },
+    { label: "Reset All Idle", click: () => writeResetStatus() },
     { type: "separator" },
     { label: "Quit Nongton Office", click: () => quitApp() }
   ]);
   runtime.tray.setContextMenu(menu);
+}
+
+function createSystemTray() {
+  const trayIconPath = path.join(PROJECT_ROOT, "assets", "tray-icon.png");
+  runtime.tray = new Tray(nativeImage.createFromPath(trayIconPath));
+  runtime.tray.setToolTip("Nongton Office — AI Team Studio");
+  refreshTrayMenu();
   runtime.tray.on("click", toggleWindowVisibility);
 }
 
@@ -166,15 +226,18 @@ function quitApp() {
 }
 
 function startStatusWatcher() {
-  fs.mkdirSync(CONTEXT_DIR, { recursive: true });
-  runtime.watcher = fs.watch(CONTEXT_DIR, (_eventType, filename) => {
+  if (runtime.watcher) {
+    runtime.watcher.close();
+  }
+  const contextDir = path.dirname(activeStatusPath());
+  fs.mkdirSync(contextDir, { recursive: true });
+  runtime.watcher = fs.watch(contextDir, (_eventType, filename) => {
     if (filename && filename !== "office-status.json") {
       return;
     }
     clearTimeout(runtime.debounceTimer);
-    runtime.debounceTimer = setTimeout(broadcastStatus, 100);
+    runtime.debounceTimer = setTimeout(() => broadcastStatus(false), 100);
   });
-  setInterval(broadcastStatus, 2000);
 }
 
 function registerIpcHandlers() {
@@ -184,19 +247,37 @@ function registerIpcHandlers() {
     widgetMode: runtime.widgetMode
   }));
   ipcMain.handle("office:toggle-widget-mode", () => applyWidgetGeometry(!runtime.widgetMode));
-  ipcMain.handle("office:trigger-demo", () => runStatusScript(["--demo"]));
-  ipcMain.handle("office:reset-status", () => runStatusScript(["--reset"]));
+  ipcMain.handle("office:trigger-demo", () => writeDemoStatus());
+  ipcMain.handle("office:reset-status", () => writeResetStatus());
 }
 
-app.whenReady().then(async () => {
-  runtime.statusModule = await import(pathToFileURL(path.join(PROJECT_ROOT, "src", "domain", "status-model.mjs")).href);
-  loadRoster();
-  runtime.currentStatus = readNormalizedStatus();
-  registerIpcHandlers();
-  createMainWindow();
-  createSystemTray();
-  startStatusWatcher();
-});
+const singleLock = app.requestSingleInstanceLock();
+if (!singleLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (runtime.mainWindow) {
+      if (!runtime.mainWindow.isVisible()) {
+        runtime.mainWindow.show();
+      }
+      runtime.mainWindow.focus();
+    }
+  });
+
+  app.whenReady().then(async () => {
+    runtime.statusModule = await import(pathToFileURL(path.join(PROJECT_ROOT, "src", "domain", "status-model.mjs")).href);
+    runtime.settingsPath = path.join(app.getPath("userData"), "settings.json");
+    runtime.settings = loadSettings(runtime.settingsPath, PROJECT_ROOT);
+    applyAutoStartSetting(runtime.settings.autoStart);
+    loadRoster();
+    runtime.currentStatus = readNormalizedStatus();
+    registerIpcHandlers();
+    createMainWindow();
+    createSystemTray();
+    startStatusWatcher();
+    setInterval(() => broadcastStatus(false), 2000);
+  });
+}
 
 app.on("before-quit", () => {
   runtime.isQuitting = true;

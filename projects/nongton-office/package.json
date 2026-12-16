@@ -1,6 +1,6 @@
 {
   "name": "nongton-office",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Nongton Office - isometric pixel-art desktop office that visualizes the nongton multi-agent team working live.",
   "main": "main.js",
@@ -9,11 +9,51 @@
     "icon": "node scripts/build-icon.js",
     "status": "node scripts/set-status.js",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-desktop-shortcut.ps1",
+    "build:win": "node scripts/build-icon.js && electron-builder --win nsis portable",
     "test": "node --test tests/"
+  },
+  "build": {
+    "appId": "com.nongton.office",
+    "productName": "Nongton Office",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "config/**/*",
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "icon": "assets/app-icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Nongton-Office-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Nongton-Office-Portable-${version}.exe"
+    }
   },
   "author": "nongton",
   "license": "MIT",
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
   }
 }

@@ -20,3 +20,16 @@ node projects/nongton-office/scripts/set-status.js --reset
 ```powershell
 npm --prefix "projects/nongton-office" test
 ```
+
+## แพ็กเป็นไฟล์ `.exe` (Installer + Portable)
+```powershell
+npm --prefix "projects/nongton-office" run build:win
+```
+ไฟล์ผลลัพธ์จะอยู่ใน `projects/nongton-office/dist/`:
+- `Nongton-Office-Setup-0.2.0.exe` (ตัวติดตั้ง Windows Installer)
+- `Nongton-Office-Portable-0.2.0.exe` (ไฟล์เดี่ยวพกพา ดับเบิลคลิกเปิดได้เลย)
+
+## ตั้งค่า Auto-Start และเปลี่ยนโฟลเดอร์โปรเจกต์
+คลิกขวาที่ไอคอนคอร์กี้บน **System Tray** ->
+- **Launch at Windows Startup (Widget):** เปิด/ปิดการเปิดพร้อม Windows ในโหมดวิดเจ็ตมุมขวาล่างจอ
+- **Select Workspace Folder...:** เลือกโฟลเดอร์โปรเจกต์ `nongton` เพื่อเชื่อม `.nongton-core/context/office-status.json`

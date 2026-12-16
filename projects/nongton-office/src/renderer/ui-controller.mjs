@@ -8,6 +8,7 @@ import { countActiveTeams } from "../domain/status-model.mjs";
 const state = {
   lang: "th",
   widgetMode: false,
+  showLabels: true,
   selectedId: null,
   roster: null,
   sim: null,
@@ -28,6 +29,7 @@ const dom = {
   teamBtn: document.getElementById("btn-team"),
   demoBtn: document.getElementById("btn-demo"),
   resetBtn: document.getElementById("btn-reset"),
+  labelsBtn: document.getElementById("btn-labels"),
   closeModalBtn: document.getElementById("btn-close-modal")
 };
 
@@ -41,6 +43,7 @@ function renderHudText() {
   dom.teamBtn.textContent = copy.meetTeam;
   dom.demoBtn.textContent = copy.demoToggle;
   dom.resetBtn.textContent = copy.resetIdle;
+  dom.labelsBtn.textContent = state.showLabels ? copy.labelsHide : copy.labelsShow;
   dom.closeModalBtn.textContent = copy.close;
   renderInspectorCard();
 }
@@ -142,11 +145,11 @@ function drawFrame(now) {
       ...listDeskRenderables(activeSlots, state.tick),
       ...state.sim.actors.map((actor) => ({
         depth: computeDepthKey(actor.x, actor.y, 12),
-        draw: (canvasCtx) => drawAgentSprite(canvasCtx, actor, state.lang, state.tick, actor.id === state.selectedId)
+        draw: (canvasCtx) => drawAgentSprite(canvasCtx, actor, state.lang, state.tick, actor.id === state.selectedId, state.showLabels)
       })),
       {
         depth: computeDepthKey(state.sim.mascot.x, state.sim.mascot.y, 10),
-        draw: (canvasCtx) => drawMascotSprite(canvasCtx, state.sim.mascot, state.lang, state.tick)
+        draw: (canvasCtx) => drawMascotSprite(canvasCtx, state.sim.mascot, state.lang, state.tick, state.showLabels)
       }
     ];
     renderQueue.sort((first, second) => first.depth - second.depth);
@@ -176,6 +179,10 @@ function wireControls() {
   dom.closeModalBtn.addEventListener("click", () => dom.teamModal.classList.add("hidden"));
   dom.demoBtn.addEventListener("click", () => window.officeApi.triggerDemo());
   dom.resetBtn.addEventListener("click", () => window.officeApi.resetStatus());
+  dom.labelsBtn.addEventListener("click", () => {
+    state.showLabels = !state.showLabels;
+    renderHudText();
+  });
 }
 
 async function bootstrapOffice() {

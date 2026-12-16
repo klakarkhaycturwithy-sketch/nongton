@@ -124,14 +124,14 @@ function encodeIcoFromPngs(pngEntries) {
 
 function buildIcons() {
   fs.mkdirSync(ASSETS_DIR, { recursive: true });
-  const sizes = [1, 2, 4].map((scale) => {
+  const sizes = [1, 2, 4, 16].map((scale) => {
     const raster = rasterizeGrid(scale);
     return { size: raster.size, png: encodePng(raster.size, raster.rgba) };
   });
   fs.writeFileSync(path.join(ASSETS_DIR, "tray-icon.png"), sizes[1].png);
-  fs.writeFileSync(path.join(ASSETS_DIR, "app-icon.png"), sizes[2].png);
+  fs.writeFileSync(path.join(ASSETS_DIR, "app-icon.png"), sizes[3].png);
   fs.writeFileSync(path.join(ASSETS_DIR, "app-icon.ico"), encodeIcoFromPngs(sizes));
-  process.stdout.write("Generated tray-icon.png, app-icon.png, and app-icon.ico\n");
+  process.stdout.write("Generated tray-icon.png (32px), app-icon.png (256px), and app-icon.ico (16/32/64/256px)\n");
 }
 
 buildIcons();

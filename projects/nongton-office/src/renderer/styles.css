@@ -157,6 +157,7 @@ html, body {
 body.widget-mode .inspector-card,
 body.widget-mode #btn-team,
 body.widget-mode #btn-reset,
+body.widget-mode #btn-labels,
 body.widget-mode #btn-lang,
 body.widget-mode .mission-text {
   display: none;
