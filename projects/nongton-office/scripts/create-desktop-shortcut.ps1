@@ -1,6 +1,7 @@
 $ErrorActionPreference = "Stop"
 $projectDir = Split-Path -Parent $PSScriptRoot
-$portableExe = Get-ChildItem -Path (Join-Path $projectDir "dist") -Filter "Nongton-Office-Portable-*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+$pkgVersion = (Get-Content (Join-Path $projectDir "package.json") -Raw | ConvertFrom-Json).version
+$matchingPortable = Join-Path $projectDir "dist\Nongton-Office-Portable-$pkgVersion.exe"
 $electronExe = Join-Path $projectDir "node_modules\electron\dist\electron.exe"
 $iconPath = Join-Path $projectDir "assets\app-icon.ico"
 $desktopDir = [Environment]::GetFolderPath("Desktop")
@@ -9,16 +10,16 @@ $shortcutPath = Join-Path $desktopDir "Nongton Office.lnk"
 $wshShell = New-Object -ComObject WScript.Shell
 $shortcut = $wshShell.CreateShortcut($shortcutPath)
 
-if ($portableExe) {
-    $shortcut.TargetPath = $portableExe.FullName
+if (Test-Path $matchingPortable) {
+    $shortcut.TargetPath = $matchingPortable
     $shortcut.Arguments = ""
-    $shortcut.WorkingDirectory = $portableExe.DirectoryName
+    $shortcut.WorkingDirectory = Split-Path -Parent $matchingPortable
 } elseif (Test-Path $electronExe) {
     $shortcut.TargetPath = $electronExe
     $shortcut.Arguments = "`"$projectDir`""
     $shortcut.WorkingDirectory = $projectDir
 } else {
-    throw "Neither Portable .exe nor Electron binary found. Run npm run build:win or npm install first."
+    throw "Neither matching Portable .exe ($pkgVersion) nor Electron binary found."
 }
 
 $shortcut.IconLocation = "$iconPath,0"
