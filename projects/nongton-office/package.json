@@ -27,6 +27,7 @@
       "config/**/*",
       "src/**/*",
       "assets/**/*",
+      "!assets/models/*.blend*",
       "node_modules/three/build/**/*",
       "node_modules/three/examples/jsm/**/*"
     ],

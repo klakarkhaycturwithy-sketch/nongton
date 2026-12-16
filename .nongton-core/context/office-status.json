@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T19:34:49.875Z",
-  "mission": "",
+  "updatedAt": "2026-12-16T19:53:16.968Z",
+  "mission": "Nongton Office 3D v0.5.0 (.exe Ready!)",
   "teams": {
     "office-lead": {
-      "state": "idle",
-      "task": ""
+      "state": "done",
+      "task": "Nongton Office 3D v0.5.0 (.exe) พร้อมแล้ว!"
     },
     "web-lead": {
-      "state": "idle",
-      "task": ""
+      "state": "working",
+      "task": "3D WebGL 60 FPS + Outline ON"
     },
     "backend-lead": {
       "state": "idle",
@@ -36,8 +36,8 @@
       "task": ""
     },
     "game-hub-lead": {
-      "state": "idle",
-      "task": ""
+      "state": "working",
+      "task": "Blender 830 Low-Poly Models OK"
     }
   }
 }
