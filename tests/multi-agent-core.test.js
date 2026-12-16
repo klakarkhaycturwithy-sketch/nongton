@@ -109,12 +109,11 @@ test("Multi-Agent Core files contain zero vendor or model-specific identifiers",
   }
 });
 
-test("chatbot app configs are separated into projects/nongton-hub-app and legacy model-routing is archived", () => {
+test("chatbot hub/LINE app is archived out of active projects and legacy model-routing is archived", () => {
   assert.equal(fs.existsSync(path.join(REPO_ROOT, "railway.json")), false);
   assert.equal(fs.existsSync(path.join(REPO_ROOT, ".env.example")), false);
-  assert.ok(fs.existsSync(path.join(REPO_ROOT, "projects", "nongton-hub-app", "railway.json")));
-  assert.ok(fs.existsSync(path.join(REPO_ROOT, "projects", "nongton-hub-app", ".env.example")));
-  assert.ok(fs.existsSync(path.join(REPO_ROOT, "projects", "nongton-hub-app", "PROJECT_SCOPE.md")));
+  assert.equal(fs.existsSync(path.join(REPO_ROOT, "projects", "nongton-hub-app")), false);
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, ".storage", "_archive", "nongton-hub-app-archived", "ARCHIVED_NOTICE.md")));
 
   const legacyRoutingPath = path.join(
     REPO_ROOT,

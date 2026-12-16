@@ -351,7 +351,7 @@ function evaluateGovernanceAndMemory(benchmarkCase, targetDir, matrixDoc) {
   if (!fs.existsSync(lessonsPath)) {
     return { id: benchmarkCase.id, passed: false, reason: "LESSONS_LEARNED.md missing" };
   }
-  const isSourceRepo = fs.existsSync(path.join(targetDir, "projects", "nongton-hub-app"));
+  const isSourceRepo = fs.existsSync(path.join(targetDir, "projects", "nongton-web-starter"));
   const lessonHeaders = fs.readFileSync(lessonsPath, "utf8").match(/^### LL-\d{2}/gm) || [];
   if (isSourceRepo && lessonHeaders.length < MINIMUM_LESSON_COUNT) {
     return { id: benchmarkCase.id, passed: false, reason: `Found ${lessonHeaders.length} lessons; expected >= ${MINIMUM_LESSON_COUNT}` };
@@ -373,7 +373,11 @@ function evaluateScopeSeparation(benchmarkCase, targetDir) {
     }
   }
   if (!fs.existsSync(path.join(targetDir, "projects", "nongton-hub-app"))) {
-    return { id: benchmarkCase.id, passed: true, reason: "Standalone workspace clean" };
+    const archivedHub = path.join(targetDir, ".storage", "_archive", "nongton-hub-app-archived");
+    const reason = fs.existsSync(archivedHub)
+      ? "Hub/LINE chatbot archived & root clean"
+      : "Standalone workspace clean";
+    return { id: benchmarkCase.id, passed: true, reason };
   }
   const requiredFiles = [
     path.join("projects", "nongton-hub-app", "railway.json"),
