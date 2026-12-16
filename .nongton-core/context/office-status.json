@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-16T18:50:09.866Z",
+  "mission": "Nongton Office v0.1 Ready",
+  "teams": {
+    "office-lead": {
+      "state": "done",
+      "task": "Nongton Office ready!"
+    },
+    "web-lead": {
+      "state": "idle",
+      "task": ""
+    },
+    "backend-lead": {
+      "state": "idle",
+      "task": ""
+    },
+    "research-lead": {
+      "state": "idle",
+      "task": ""
+    },
+    "security-lead": {
+      "state": "idle",
+      "task": ""
+    },
+    "academic-lead": {
+      "state": "idle",
+      "task": ""
+    },
+    "product-lead": {
+      "state": "idle",
+      "task": ""
+    },
+    "qa-ops-lead": {
+      "state": "idle",
+      "task": ""
+    },
+    "game-hub-lead": {
+      "state": "idle",
+      "task": ""
+    }
+  }
+}

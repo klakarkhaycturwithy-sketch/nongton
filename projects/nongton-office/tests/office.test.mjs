@@ -1,0 +1,121 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+import {
+  createEmptyStatus,
+  normalizeOfficeStatus,
+  applyTeamUpdate,
+  resetAllTeams,
+  countActiveTeams,
+  OfficeStatusError
+} from "../src/domain/status-model.mjs";
+import { gridToScreen, stepTowardsPoint, resolveFacing, buildCorridorWaypoints } from "../src/renderer/iso-math.mjs";
+import { createSimulation, syncSimulationStatus, stepSimulation } from "../src/renderer/agent-simulation.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, "..");
+const ROSTER = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "config", "team-roster.json"), "utf8"));
+const TEAM_IDS = ROSTER.members.map((member) => member.id);
+
+test("status-model normalizes, updates, counts active teams, and rejects invalid ids", () => {
+  const empty = createEmptyStatus(TEAM_IDS);
+  assert.equal(countActiveTeams(empty), 0);
+
+  const updated = applyTeamUpdate(
+    empty,
+    { teamId: "web-lead", state: "working", task: "Building UI slice", mission: "Ship v1" },
+    TEAM_IDS
+  );
+  assert.equal(updated.teams["web-lead"].state, "working");
+  assert.equal(updated.mission, "Ship v1");
+  assert.equal(countActiveTeams(updated), 1);
+
+  assert.throws(
+    () => applyTeamUpdate(empty, { teamId: "unknown-id", state: "working", task: "x" }, TEAM_IDS),
+    OfficeStatusError
+  );
+
+  const normalized = normalizeOfficeStatus({ teams: { "web-lead": { state: "invalid", task: "  hi   there " } } }, TEAM_IDS);
+  assert.equal(normalized.teams["web-lead"].state, "idle");
+  assert.equal(normalized.teams["web-lead"].task, "hi there");
+
+  const cleared = resetAllTeams(TEAM_IDS);
+  assert.equal(countActiveTeams(cleared), 0);
+});
+
+test("set-status CLI atomically writes demo, single team update, and reset", () => {
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), "nongton-office-test-"));
+  const tempStatusFile = path.join(scratchDir, "office-status.json");
+  const cliScript = path.join(PROJECT_ROOT, "scripts", "set-status.js");
+
+  const demoRun = spawnSync(process.execPath, [cliScript, "--demo", "--file", tempStatusFile], { encoding: "utf8" });
+  assert.equal(demoRun.status, 0, demoRun.stderr);
+  const demoDoc = JSON.parse(fs.readFileSync(tempStatusFile, "utf8"));
+  assert.equal(countActiveTeams(demoDoc), 5);
+
+  const updateRun = spawnSync(
+    process.execPath,
+    [cliScript, "--team", "game-hub-lead", "--state", "reviewing", "--task", "Check Luau script", "--file", tempStatusFile],
+    { encoding: "utf8" }
+  );
+  assert.equal(updateRun.status, 0, updateRun.stderr);
+  const updatedDoc = JSON.parse(fs.readFileSync(tempStatusFile, "utf8"));
+  assert.equal(updatedDoc.teams["game-hub-lead"].state, "reviewing");
+
+  const resetRun = spawnSync(process.execPath, [cliScript, "--reset", "--file", tempStatusFile], { encoding: "utf8" });
+  assert.equal(resetRun.status, 0, resetRun.stderr);
+  const resetDoc = JSON.parse(fs.readFileSync(tempStatusFile, "utf8"));
+  assert.equal(countActiveTeams(resetDoc), 0);
+
+  fs.rmSync(scratchDir, { recursive: true, force: true });
+});
+
+test("iso-math projects tiles, steps smoothly, resolves facing, and generates corridor waypoints", () => {
+  const origin = gridToScreen(0, 0);
+  const east = gridToScreen(1, 0);
+  assert.ok(east.x > origin.x && east.y > origin.y);
+
+  const stepOne = stepTowardsPoint({ x: 0, y: 0 }, { x: 3, y: 4 }, 2.5);
+  assert.equal(stepOne.arrived, false);
+  assert.ok(Math.abs(stepOne.x - 1.5) < 0.001);
+
+  assert.equal(resolveFacing(2, 0.2), "se");
+  assert.equal(resolveFacing(-2, 0.2), "nw");
+  assert.equal(resolveFacing(0.1, 2), "sw");
+  assert.equal(resolveFacing(0.1, -2), "ne");
+
+  const pathNodes = buildCorridorWaypoints({ x: 10, y: 8 }, { x: 2, y: 6 });
+  assert.ok(pathNodes.length >= 2);
+});
+
+test("agent-simulation transitions actor from idle lounge to seated desk and back", () => {
+  const sim = createSimulation(ROSTER);
+  const webActor = sim.actors.find((actor) => actor.id === "web-lead");
+  assert.equal(webActor.motion, "idle");
+
+  const activeStatus = applyTeamUpdate(
+    createEmptyStatus(TEAM_IDS),
+    { teamId: "web-lead", state: "working", task: "Code UI" },
+    TEAM_IDS
+  );
+  syncSimulationStatus(sim, activeStatus);
+  assert.equal(webActor.motion, "walking");
+
+  for (let frame = 0; frame < 180; frame += 1) {
+    stepSimulation(sim, 0.05);
+  }
+  assert.equal(webActor.motion, "seated");
+
+  syncSimulationStatus(sim, resetAllTeams(TEAM_IDS));
+  assert.equal(webActor.motion, "walking");
+
+  for (let frame = 0; frame < 180; frame += 1) {
+    stepSimulation(sim, 0.05);
+  }
+  assert.equal(webActor.motion, "idle");
+});

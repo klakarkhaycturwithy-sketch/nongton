@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nongton Office</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="office-shell">
+    <section class="canvas-stage">
+      <canvas id="office-canvas" width="960" height="580"></canvas>
+      <div id="inspector-card" class="inspector-card" aria-live="polite"></div>
+    </section>
+
+    <footer class="hud-bar">
+      <div class="hud-mission">
+        <span id="active-badge" class="badge-live">Active: 0/9</span>
+        <span id="mission-text" class="mission-text">Ready</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-demo" class="hud-btn" type="button">Run Demo</button>
+        <button id="btn-reset" class="hud-btn hud-btn-ghost" type="button">All Idle</button>
+        <button id="btn-team" class="hud-btn hud-btn-ghost" type="button">Meet the Team</button>
+        <button id="btn-widget" class="hud-btn hud-btn-primary" type="button">Widget</button>
+        <button id="btn-lang" class="hud-btn hud-btn-ghost" type="button">TH</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="team-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Meet the Team">
+    <div class="modal-panel">
+      <img class="modal-banner" src="../../assets/office-banner.jpg" alt="Nongton Office Banner" />
+      <div class="modal-header">
+        <h2>Meet the Team — Nongton Office</h2>
+        <button id="btn-close-modal" class="hud-btn hud-btn-primary" type="button">Close</button>
+      </div>
+      <div id="team-grid" class="team-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./ui-controller.mjs"></script>
+</body>
+</html>

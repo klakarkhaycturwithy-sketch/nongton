@@ -1,0 +1,93 @@
+{
+  "officeName": "Nongton Office",
+  "mascot": {
+    "id": "mascot",
+    "nameTh": "ถั่วงอก",
+    "nameEn": "Tua-Ngok",
+    "role": "Office Mascot",
+    "species": "corgi"
+  },
+  "members": [
+    {
+      "id": "office-lead",
+      "nameTh": "ต้นกล้า",
+      "nameEn": "Tonkla",
+      "role": "Office Lead",
+      "agent": "Lead Orchestrator",
+      "deskSlot": "lead",
+      "look": { "skin": "#F1C9A5", "hair": "#4A3222", "hairStyle": "short", "shirt": "#7A2E3A", "pants": "#3B3F4A", "shoes": "#5A3A28", "accessory": "glasses", "prop": "clipboard" }
+    },
+    {
+      "id": "web-lead",
+      "nameTh": "มิ้นท์",
+      "nameEn": "Mint",
+      "role": "Web Lead",
+      "agent": "web-lead",
+      "deskSlot": 0,
+      "look": { "skin": "#C98F65", "hair": "#2A1E22", "hairStyle": "long", "shirt": "#7B4FB5", "pants": "#2F4A7A", "shoes": "#E8E3F5", "accessory": "headphones", "prop": "laptop" }
+    },
+    {
+      "id": "backend-lead",
+      "nameTh": "ภูมิ",
+      "nameEn": "Poom",
+      "role": "Backend Lead",
+      "agent": "backend-lead",
+      "deskSlot": 1,
+      "look": { "skin": "#E8B993", "hair": "#5A3A24", "hairStyle": "short", "shirt": "#7A4A2A", "pants": "#2E3D5C", "shoes": "#3A2A20", "accessory": "none", "prop": "thermos" }
+    },
+    {
+      "id": "research-lead",
+      "nameTh": "ฟ้า",
+      "nameEn": "Fah",
+      "role": "Research Lead",
+      "agent": "research-lead",
+      "deskSlot": 2,
+      "look": { "skin": "#F3CDA8", "hair": "#8A5A34", "hairStyle": "bob", "shirt": "#D9C39A", "pants": "#34507E", "shoes": "#6A4A30", "accessory": "glasses", "prop": "notepad" }
+    },
+    {
+      "id": "security-lead",
+      "nameTh": "การ์ด",
+      "nameEn": "Guard",
+      "role": "Security Lead",
+      "agent": "security-lead",
+      "deskSlot": 3,
+      "look": { "skin": "#D7A27A", "hair": "#1E1A1A", "hairStyle": "buzz", "shirt": "#26365C", "pants": "#22262E", "shoes": "#14161A", "accessory": "hood", "prop": "none" }
+    },
+    {
+      "id": "academic-lead",
+      "nameTh": "ใบเตย",
+      "nameEn": "Baitoey",
+      "role": "Academic Lead",
+      "agent": "academic-lead",
+      "deskSlot": 4,
+      "look": { "skin": "#F0C49E", "hair": "#6B3E22", "hairStyle": "ponytail", "shirt": "#3E8E5A", "pants": "#2F4A7A", "shoes": "#C9824A", "accessory": "none", "prop": "tablet" }
+    },
+    {
+      "id": "product-lead",
+      "nameTh": "ปั้น",
+      "nameEn": "Pun",
+      "role": "Product Lead",
+      "agent": "product-lead",
+      "deskSlot": 5,
+      "look": { "skin": "#EDBE95", "hair": "#5C3B22", "hairStyle": "short", "shirt": "#E3B02E", "pants": "#2C3F66", "shoes": "#6A3F24", "accessory": "none", "prop": "blueprint" }
+    },
+    {
+      "id": "qa-ops-lead",
+      "nameTh": "เป๊ะ",
+      "nameEn": "Peh",
+      "role": "QA Lead",
+      "agent": "qa-ops-lead",
+      "deskSlot": 6,
+      "look": { "skin": "#8D5A3B", "hair": "#1B1412", "hairStyle": "curly", "shirt": "#F4F4F2", "pants": "#30508A", "shoes": "#E6E6E6", "accessory": "none", "prop": "laptop" }
+    },
+    {
+      "id": "game-hub-lead",
+      "nameTh": "บอส",
+      "nameEn": "Boss",
+      "role": "Game Lead",
+      "agent": "game-hub-lead",
+      "deskSlot": 7,
+      "look": { "skin": "#F0C29C", "hair": "#7A4A26", "hairStyle": "spiky", "shirt": "#5FA0D8", "pants": "#B8A27A", "shoes": "#EDEDED", "accessory": "headphones", "prop": "mug" }
+    }
+  ]
+}

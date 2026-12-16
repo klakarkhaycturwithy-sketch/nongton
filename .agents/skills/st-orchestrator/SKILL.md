@@ -64,3 +64,8 @@ description: >-
 
 ### ขั้นที่ 3: ดำเนินงานตามสายงาน 9 ขั้น (Balanced Parallel Multi-Agent — สูงสุด 2–3 Sub-Agents ขนานกัน)
 `1. INTAKE (อ่าน Memory + เปิดคลัง domains/ & references/) > 2. หัวหน้า (Mandatory Grill-Me Gate -> SPEC CARD) > 3. รองหัวหน้า (แตกงาน + เลือก Domain MCP Tool Map) > 4. Parallel Fan-Out (สูงสุด 2–3 Sub-Agents: ทีมค้นคว้า + สถาปนิก/UX ขนานกัน) > 5. ผู้เชี่ยวชาญโดเมน / ทีมสร้างงาน (Design > Backend > Frontend) > 6. Independent Critic-RedTeam (แยกบริบทสด สูงสุด 2 รอบ + ตรวจ Claim Ledger 4 ด้าน) > 7. QA (ทดสอบจริง) > 8. หัวหน้าตรวจรับ > 9. ผู้ดูแลความจำอัปเดต Memory & ส่งมอบ`
+
+### ขั้นที่ 4: รายงานสถานะสดไปยังออฟฟิศบน Desktop (`Nongton Office Live Sync`)
+- ทุกครั้งที่ทีมเริ่มรับงาน, สลับไปตรวจทาน, หรือจบงาน ให้รันคำสั่งอัปเดต `.nongton-core/context/office-status.json` เพื่อให้ตัวละครในแอป Desktop `projects/nongton-office/` เดินไปนั่งโต๊ะและแสดงบอลลูนงานจริง:
+  - เริ่มงาน: `node projects/nongton-office/scripts/set-status.js --team <office-lead|web-lead|backend-lead|research-lead|security-lead|academic-lead|product-lead|qa-ops-lead|game-hub-lead> --state working --task "<สรุปงานสั้นๆ>" --mission "<ภารกิจหลัก>"`
+  - ตรวจทาน/เสร็จสิ้น: เปลี่ยน `--state reviewing` หรือ `--state done` และเมื่อจบเซสชันรัน `--reset` เพื่อให้ทีมเดินกลับไปพักผ่อนที่โซน Lounge/Coffee Bar
