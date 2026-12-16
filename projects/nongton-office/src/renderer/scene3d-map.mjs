@@ -36,15 +36,27 @@ export const WORK_SPOTS_3D = Object.freeze({
 });
 
 export const RELAX_SPOTS_3D = Object.freeze([
-  { floor: 3, x: -3.3, y: 12.90, z: 2.65, yaw: Math.PI },
-  { floor: 3, x: -1.5, y: 12.90, z: 1.30, yaw: -Math.PI / 2 },
-  { floor: 3, x: -4.1, y: 12.90, z: -2.40, yaw: Math.PI },
-  { floor: 3, x: -0.4, y: 12.90, z: 3.35, yaw: Math.PI },
-  { floor: 3, x: 1.6, y: 12.90, z: -0.55, yaw: Math.PI },
-  { floor: 0, x: -0.6, y: 0.30, z: 0.35, yaw: Math.PI },
-  { floor: 0, x: 1.0, y: 0.30, z: 0.35, yaw: Math.PI },
-  { floor: 3, x: 2.9, y: 12.90, z: -0.75, yaw: Math.PI },
-  { floor: 0, x: -2.6, y: 0.30, z: 1.85, yaw: 0 }
+  // 1F Lobby & Espresso Bar (floor: 0)
+  { floor: 0, x: -0.9, y: 0.30, z: -0.15, yaw: Math.PI, posture: "sit", zone: "1F Espresso Bar" },
+  { floor: 0, x: 0.7, y: 0.30, z: -0.15, yaw: Math.PI, posture: "sit", zone: "1F Espresso Bar" },
+  { floor: 0, x: -0.5, y: 0.30, z: 3.05, yaw: Math.PI, posture: "sit", zone: "1F Lobby Sofa" },
+  { floor: 0, x: 1.9, y: 0.30, z: 2.20, yaw: -Math.PI / 2, posture: "sit", zone: "1F Armchair" },
+  { floor: 0, x: -2.5, y: 0.30, z: 1.85, yaw: 0.4, posture: "stand", zone: "1F Lobby" },
+  // 4F Relaxation & Gaming Lounge (floor: 3)
+  { floor: 3, x: -3.3, y: 12.90, z: 2.45, yaw: Math.PI, posture: "stand", zone: "4F Pool Table" },
+  { floor: 3, x: -1.6, y: 12.90, z: 1.30, yaw: -Math.PI / 2, posture: "stand", zone: "4F Pool Table" },
+  { floor: 3, x: -3.3, y: 12.90, z: -0.35, yaw: Math.PI, posture: "stand", zone: "4F Foosball" },
+  { floor: 3, x: -4.1, y: 12.90, z: -2.45, yaw: Math.PI, posture: "stand", zone: "4F Arcade" },
+  { floor: 3, x: -2.9, y: 12.90, z: -2.45, yaw: Math.PI, posture: "stand", zone: "4F Arcade" },
+  { floor: 3, x: 1.6, y: 12.90, z: -0.40, yaw: Math.PI, posture: "sit", zone: "4F Cinema Sofa" },
+  { floor: 3, x: 0.0, y: 12.90, z: -1.90, yaw: Math.PI, posture: "sit", zone: "4F Beanbag" },
+  { floor: 3, x: -0.4, y: 12.90, z: 3.25, yaw: Math.PI, posture: "stand", zone: "4F Lounge Bar" },
+  // 5F Rooftop Sky Terrace (floor: 4)
+  { floor: 4, x: -3.5, y: 17.10, z: -0.65, yaw: 0, posture: "sit", zone: "Rooftop Pergola" },
+  { floor: 4, x: -0.4, y: 17.10, z: 2.75, yaw: Math.PI, posture: "sit", zone: "Rooftop Picnic" },
+  { floor: 4, x: 2.3, y: 17.10, z: 2.15, yaw: Math.PI, posture: "sit", zone: "Rooftop Picnic" },
+  { floor: 4, x: 3.8, y: 17.10, z: -0.45, yaw: Math.PI, posture: "stand", zone: "Rooftop BBQ" },
+  { floor: 4, x: 4.5, y: 17.10, z: 2.55, yaw: 0.5, posture: "stand", zone: "Rooftop Telescope" }
 ]);
 
 export const ROOF_SPOTS_3D = Object.freeze([

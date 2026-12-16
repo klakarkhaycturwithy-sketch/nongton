@@ -205,3 +205,30 @@ test("3D Blender GLB/blend exports exist and 3D stairwell pathfinding navigates 
   assert.ok(fs.existsSync(blendPath), "Missing Blender source file");
   assert.ok(fs.statSync(glbPath).size > 100000, "GLB model unexpectedly small");
 });
+
+test("idle team relaxes across 1F, 4F, and Rooftop autonomously and moves to 2F/3F desk on work", async () => {
+  const { create3DSimulation, sync3DStatus, step3DSimulation } = await import("../src/renderer/scene3d-simulation.mjs");
+
+  const sim = create3DSimulation(ROSTER, null);
+  const initialFloors = new Set(sim.actors.map((actor) => actor.floor));
+  assert.ok(initialFloors.has(0), "Expected idle team members on 1F");
+  assert.ok(initialFloors.has(3), "Expected idle team members on 4F");
+  assert.ok(initialFloors.has(4), "Expected idle team members on Rooftop");
+
+  const firstActor = sim.actors[0];
+  const startingSpot = firstActor.relaxSpotIdx;
+  firstActor.roamTimer = 0.02;
+  step3DSimulation(sim, 0.05);
+  assert.equal(firstActor.motion, "walking");
+  assert.notEqual(firstActor.relaxSpotIdx, startingSpot);
+
+  sync3DStatus(
+    sim,
+    applyTeamUpdate(createEmptyStatus(TEAM_IDS), { teamId: firstActor.id, state: "working", task: "Urgent task" }, TEAM_IDS)
+  );
+  for (let step = 0; step < 500; step += 1) {
+    step3DSimulation(sim, 0.05);
+  }
+  assert.equal(firstActor.floor, 2);
+  assert.equal(firstActor.motion, "seated");
+});
