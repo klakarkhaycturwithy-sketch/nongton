@@ -182,7 +182,7 @@ test("3D Blender GLB/blend exports exist and 3D stairwell pathfinding navigates 
   const { build3DFloorPath } = await import("../src/renderer/scene3d-map.mjs");
   const { create3DSimulation, sync3DStatus, step3DSimulation } = await import("../src/renderer/scene3d-simulation.mjs");
 
-  const pathUp = build3DFloorPath({ floor: 0, x: 0, y: 0.30, z: 0 }, { floor: 2, x: -4.2, y: 8.70, z: -0.95 });
+  const pathUp = build3DFloorPath({ floor: 0, x: 0, y: 0.30, z: 0 }, { floor: 2, x: -4.2, y: 10.30, z: -0.95 });
   assert.equal(pathUp.length, 5);
   assert.equal(pathUp[pathUp.length - 1].floor, 2);
 

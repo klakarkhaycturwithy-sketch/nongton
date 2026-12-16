@@ -3,7 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { FLOOR_NAMES, FLOOR_CUTAWAY_MAX, FLOOR_CAMERA_TARGETS } from "./scene3d-map.mjs";
 
-const ORTHO_BASE_FRUSTUM = 24.5;
+const ORTHO_BASE_FRUSTUM = 28.5;
 
 function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
   const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b1d16, transparent: true, opacity: 0.42 });
@@ -36,15 +36,20 @@ function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
 }
 
 function attachWarmInteriorLights(floorGroups) {
-  const heights = [3.1, 7.3, 11.5, 15.7];
+  const heights = [3.6, 8.6, 13.6, 18.6];
   for (let idx = 0; idx < 4; idx += 1) {
     const group = floorGroups[idx];
     if (!group) {
       continue;
     }
-    const warmLight = new THREE.PointLight(0xffe1b0, 3.6, 16, 1.4);
-    warmLight.position.set(-1.2, heights[idx], 0.0);
+    const warmLight = new THREE.PointLight(0xffe1b0, 4.2, 19, 1.35);
+    warmLight.position.set(-1.0, heights[idx], 0.0);
     group.add(warmLight);
+  }
+  if (floorGroups[0]) {
+    const lampLight = new THREE.PointLight(0xffdd99, 2.8, 12, 1.5);
+    lampLight.position.set(7.4, 4.4, 5.4);
+    floorGroups[0].add(lampLight);
   }
 }
 
@@ -54,7 +59,7 @@ function createSmokePuffs(scene) {
   for (let idx = 0; idx < 6; idx += 1) {
     const puffMat = new THREE.MeshBasicMaterial({ color: 0xf8f5ee, transparent: true, opacity: 0.46 });
     const mesh = new THREE.Mesh(puffGeo, puffMat);
-    mesh.position.set(4.0, 18.25, -1.4);
+    mesh.position.set(4.0, 21.45, -1.4);
     scene.add(mesh);
     puffs.push({ mesh, phase: idx / 6 });
   }
@@ -103,10 +108,10 @@ export async function createThreeOfficeEngine(canvas) {
     -60,
     160
   );
-  orthoCam.position.set(22, 23.5, 24);
+  orthoCam.position.set(26, 27.5, 28);
 
-  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 180);
-  perspCam.position.set(20, 19.5, 26);
+  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 200);
+  perspCam.position.set(24, 22.5, 31);
 
   let activeCam = orthoCam;
   let cameraMode = "ortho";
@@ -115,10 +120,10 @@ export async function createThreeOfficeEngine(canvas) {
   const controls = new OrbitControls(activeCam, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.target.set(0, 10.2, 0);
+  controls.target.set(0, 12.2, 0);
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
   controls.minDistance = 8;
-  controls.maxDistance = 58;
+  controls.maxDistance = 68;
   controls.update();
 
   const loader = new GLTFLoader();
@@ -142,7 +147,7 @@ export async function createThreeOfficeEngine(canvas) {
   const pointer = new THREE.Vector2();
 
   let currentFloorKey = "all";
-  let targetY = 10.2;
+  let targetY = 12.2;
 
   function resize(width, height) {
     const safeW = Math.max(320, width);
@@ -213,7 +218,7 @@ export async function createThreeOfficeEngine(canvas) {
     }
     for (const puff of smokePuffs) {
       const progress = (puff.phase + timeSec * 0.24) % 1;
-      puff.mesh.position.set(4.0 + Math.sin(progress * 6) * 0.26, 18.25 + progress * 2.6, -1.4);
+      puff.mesh.position.set(4.0 + Math.sin(progress * 6) * 0.26, 21.45 + progress * 2.6, -1.4);
       puff.mesh.scale.setScalar(0.6 + progress * 1.15);
       puff.mesh.material.opacity = (1 - progress) * 0.48;
     }

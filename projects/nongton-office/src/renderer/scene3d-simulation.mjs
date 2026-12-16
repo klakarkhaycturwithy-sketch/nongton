@@ -6,9 +6,9 @@ import {
   build3DFloorPath
 } from "./scene3d-map.mjs";
 
-const WALK_SPEED_3D = 3.6;
+const WALK_SPEED_3D = 3.8;
 const CORGI_SPEED_3D = 1.25;
-const INITIAL_RELAX_ORDER = [0, 5, 13, 2, 10, 14, 1, 8, 16];
+const INITIAL_RELAX_ORDER = [0, 6, 14, 2, 11, 15, 4, 9, 17];
 
 function findLimbs(rootObj, prefix) {
   return {

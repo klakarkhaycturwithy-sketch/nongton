@@ -169,6 +169,22 @@ function makeWelcomeMatTexture() {
   return encodeCanvasToPng(canvas);
 }
 
+function makeCorkboardTexture() {
+  const canvas = createPixelCanvas(48, 28);
+  fillRect(canvas, 0, 0, 48, 28, parseHexColor("#6B4423"));
+  fillRect(canvas, 2, 2, 44, 24, parseHexColor("#C9965C"));
+  fillRect(canvas, 5, 5, 11, 8, parseHexColor("#FEF9C3"));
+  fillRect(canvas, 19, 4, 12, 9, parseHexColor("#E0F2FE"));
+  fillRect(canvas, 34, 6, 9, 8, parseHexColor("#FCE7F3"));
+  fillRect(canvas, 8, 16, 13, 7, parseHexColor("#DCFCE7"));
+  fillRect(canvas, 25, 15, 15, 8, parseHexColor("#FEF3C7"));
+  const pin = parseHexColor("#DC2626");
+  for (const [px, py] of [[10, 6], [24, 5], [38, 7], [14, 17], [32, 16]]) {
+    fillRect(canvas, px, py, 2, 2, pin);
+  }
+  return encodeCanvasToPng(canvas);
+}
+
 function buildAllTextures() {
   fs.mkdirSync(TEX_DIR, { recursive: true });
   const files = {
@@ -183,7 +199,8 @@ function buildAllTextures() {
     "cafe_menu.png": makeCafeMenuTexture(),
     "arcade_screen.png": makeArcadeScreenTexture(),
     "lobby_rug.png": makeLobbyRugTexture(),
-    "welcome_mat.png": makeWelcomeMatTexture()
+    "welcome_mat.png": makeWelcomeMatTexture(),
+    "corkboard.png": makeCorkboardTexture()
   };
   for (const [name, pngBuf] of Object.entries(files)) {
     fs.writeFileSync(path.join(TEX_DIR, name), pngBuf);
