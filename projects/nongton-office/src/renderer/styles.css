@@ -254,3 +254,45 @@ body.widget-mode .hud-bar {
   font-size: 11px;
   color: var(--text-muted);
 }
+
+.floor-bar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+
+.floor-btn {
+  min-width: 52px;
+  min-height: 26px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.floor-btn:hover {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+.floor-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+body.widget-mode .floor-bar {
+  display: none;
+}

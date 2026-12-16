@@ -145,3 +145,35 @@ test("settings-store persists workspaceRoot and autoStart with safe fallback", a
 
   fs.rmSync(scratchDir, { recursive: true, force: true });
 });
+
+test("5-floor tower pathfinding uses right-hand stairwell and sprite sheets exist for all 10 characters", async () => {
+  const { buildMultiFloorPath } = await import("../src/renderer/tower-map.mjs");
+  const { createTowerSimulation, syncTowerStatus, stepTowerSimulation } = await import("../src/renderer/tower-simulation.mjs");
+
+  const stairPath = buildMultiFloorPath({ floor: 3, x: 0.3, y: 0.37 }, { floor: 1, x: 0.26, y: 0.65 });
+  assert.equal(stairPath.length, 4);
+  assert.equal(stairPath[0].floor, 3);
+  assert.equal(stairPath[1].floor, 2);
+  assert.equal(stairPath[2].floor, 1);
+  assert.equal(stairPath[3].floor, 1);
+
+  const towerSim = createTowerSimulation(ROSTER);
+  const webActor = towerSim.actors.find((actor) => actor.id === "web-lead");
+  syncTowerStatus(
+    towerSim,
+    applyTeamUpdate(createEmptyStatus(TEAM_IDS), { teamId: "web-lead", state: "working", task: "Design 2F" }, TEAM_IDS)
+  );
+  assert.equal(webActor.motion, "walking");
+  for (let tick = 0; tick < 300; tick += 1) {
+    stepTowerSimulation(towerSim, 0.05);
+  }
+  assert.equal(webActor.floor, 1);
+  assert.equal(webActor.motion, "seated");
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, "assets", "sprites", "manifest.json"), "utf8"));
+  assert.equal(Object.keys(manifest.sheets).length, 10);
+  for (const sheetMeta of Object.values(manifest.sheets)) {
+    assert.ok(fs.existsSync(path.join(PROJECT_ROOT, "assets", "sprites", sheetMeta.file)), `Missing sprite ${sheetMeta.file}`);
+  }
+  assert.ok(fs.existsSync(path.join(PROJECT_ROOT, "assets", "office-tower-5f.jpg")));
+});

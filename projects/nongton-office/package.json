@@ -1,15 +1,16 @@
 {
   "name": "nongton-office",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Nongton Office - isometric pixel-art desktop office that visualizes the nongton multi-agent team working live.",
+  "description": "Nongton Office - 5-floor isometric pixel-art desktop office that visualizes the nongton multi-agent team working live at 60 FPS.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "icon": "node scripts/build-icon.js",
+    "sprites": "node scripts/build-sprites.js",
     "status": "node scripts/set-status.js",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-desktop-shortcut.ps1",
-    "build:win": "node scripts/build-icon.js && electron-builder --win nsis portable",
+    "build:win": "node scripts/build-icon.js && node scripts/build-sprites.js && electron-builder --win nsis portable",
     "test": "node --test tests/"
   },
   "build": {

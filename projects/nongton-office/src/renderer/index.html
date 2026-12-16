@@ -10,8 +10,16 @@
 <body>
   <main class="office-shell">
     <section class="canvas-stage">
-      <canvas id="office-canvas" width="960" height="580"></canvas>
+      <canvas id="office-canvas" width="768" height="1024"></canvas>
       <div id="inspector-card" class="inspector-card" aria-live="polite"></div>
+      <nav class="floor-bar" aria-label="Floor Camera">
+        <button class="floor-btn active" data-floor="all" type="button">All 5F</button>
+        <button class="floor-btn" data-floor="roof" type="button">Roof</button>
+        <button class="floor-btn" data-floor="4f" type="button">4F</button>
+        <button class="floor-btn" data-floor="3f" type="button">3F</button>
+        <button class="floor-btn" data-floor="2f" type="button">2F</button>
+        <button class="floor-btn" data-floor="1f" type="button">1F</button>
+      </nav>
     </section>
 
     <footer class="hud-bar">

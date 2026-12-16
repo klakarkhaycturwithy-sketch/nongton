@@ -1,23 +1,23 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T18:59:26.563Z",
-  "mission": "Nongton Office v0.2.0 Built (.exe Ready)",
+  "updatedAt": "2026-12-16T19:13:04.882Z",
+  "mission": "Demo: Building Nongton Multi-Agent Web & Game Feature",
   "teams": {
     "office-lead": {
-      "state": "done",
-      "task": "Nongton Office v0.2.0 (.exe) Ready!"
+      "state": "working",
+      "task": "Coordinating sprint & reviewing Spec Card"
     },
     "web-lead": {
-      "state": "idle",
-      "task": ""
+      "state": "working",
+      "task": "Building responsive Blue & White UI slice"
     },
     "backend-lead": {
       "state": "idle",
       "task": ""
     },
     "research-lead": {
-      "state": "idle",
-      "task": ""
+      "state": "reviewing",
+      "task": "Fact-checking Level-1 docs & Claim Ledger"
     },
     "security-lead": {
       "state": "idle",
@@ -33,11 +33,11 @@
     },
     "qa-ops-lead": {
       "state": "done",
-      "task": "Tests 100% + Setup & Portable .exe OK"
+      "task": "All 28 unit tests passed [tested]"
     },
     "game-hub-lead": {
-      "state": "idle",
-      "task": ""
+      "state": "working",
+      "task": "Prototyping Roblox Luau combat loop"
     }
   }
 }

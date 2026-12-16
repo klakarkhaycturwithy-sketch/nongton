@@ -6,7 +6,7 @@ const { getStatusFilePath, loadSettings, saveSettings } = require("./src/domain/
 
 const PROJECT_ROOT = __dirname;
 const ROSTER_PATH = path.join(PROJECT_ROOT, "config", "team-roster.json");
-const FULL_SIZE = { width: 1060, height: 680 };
+const FULL_SIZE = { width: 1060, height: 760 };
 const WIDGET_SIZE = { width: 430, height: 285 };
 
 const runtime = {

@@ -1,0 +1,144 @@
+{
+  "version": "1.0.0",
+  "humanCell": {
+    "width": 32,
+    "height": 44,
+    "columns": 8
+  },
+  "humanAnimations": [
+    {
+      "name": "idle",
+      "row": 0,
+      "frames": 4
+    },
+    {
+      "name": "walk_front",
+      "row": 1,
+      "frames": 8
+    },
+    {
+      "name": "walk_back",
+      "row": 2,
+      "frames": 8
+    },
+    {
+      "name": "walk_left",
+      "row": 3,
+      "frames": 8
+    },
+    {
+      "name": "walk_right",
+      "row": 4,
+      "frames": 8
+    },
+    {
+      "name": "work_sit",
+      "row": 5,
+      "frames": 4
+    },
+    {
+      "name": "celebrate",
+      "row": 6,
+      "frames": 4
+    }
+  ],
+  "mascotCell": {
+    "width": 32,
+    "height": 32,
+    "columns": 6
+  },
+  "sheets": {
+    "office-lead": {
+      "file": "office-lead.png",
+      "type": "human",
+      "nameTh": "ต้นกล้า",
+      "nameEn": "Tonkla"
+    },
+    "web-lead": {
+      "file": "web-lead.png",
+      "type": "human",
+      "nameTh": "มิ้นท์",
+      "nameEn": "Mint"
+    },
+    "backend-lead": {
+      "file": "backend-lead.png",
+      "type": "human",
+      "nameTh": "ภูมิ",
+      "nameEn": "Poom"
+    },
+    "research-lead": {
+      "file": "research-lead.png",
+      "type": "human",
+      "nameTh": "ฟ้า",
+      "nameEn": "Fah"
+    },
+    "security-lead": {
+      "file": "security-lead.png",
+      "type": "human",
+      "nameTh": "การ์ด",
+      "nameEn": "Guard"
+    },
+    "academic-lead": {
+      "file": "academic-lead.png",
+      "type": "human",
+      "nameTh": "ใบเตย",
+      "nameEn": "Baitoey"
+    },
+    "product-lead": {
+      "file": "product-lead.png",
+      "type": "human",
+      "nameTh": "ปั้น",
+      "nameEn": "Pun"
+    },
+    "qa-ops-lead": {
+      "file": "qa-ops-lead.png",
+      "type": "human",
+      "nameTh": "เป๊ะ",
+      "nameEn": "Peh"
+    },
+    "game-hub-lead": {
+      "file": "game-hub-lead.png",
+      "type": "human",
+      "nameTh": "บอส",
+      "nameEn": "Boss"
+    },
+    "mascot": {
+      "file": "mascot.png",
+      "type": "mascot",
+      "nameTh": "ถั่วงอก",
+      "nameEn": "Tua-Ngok"
+    }
+  },
+  "mascotAnimations": [
+    {
+      "name": "idle",
+      "row": 0,
+      "frames": 4
+    },
+    {
+      "name": "walk_front",
+      "row": 1,
+      "frames": 6
+    },
+    {
+      "name": "walk_back",
+      "row": 2,
+      "frames": 6
+    },
+    {
+      "name": "walk_left",
+      "row": 3,
+      "frames": 6
+    },
+    {
+      "name": "walk_right",
+      "row": 4,
+      "frames": 6
+    },
+    {
+      "name": "sleep",
+      "row": 5,
+      "frames": 4
+    }
+  ]
+}
