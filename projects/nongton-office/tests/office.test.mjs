@@ -177,3 +177,31 @@ test("5-floor tower pathfinding uses right-hand stairwell and sprite sheets exis
   }
   assert.ok(fs.existsSync(path.join(PROJECT_ROOT, "assets", "office-tower-5f.jpg")));
 });
+
+test("3D Blender GLB/blend exports exist and 3D stairwell pathfinding navigates across floors", async () => {
+  const { build3DFloorPath } = await import("../src/renderer/scene3d-map.mjs");
+  const { create3DSimulation, sync3DStatus, step3DSimulation } = await import("../src/renderer/scene3d-simulation.mjs");
+
+  const pathUp = build3DFloorPath({ floor: 0, x: 0, y: 0.24, z: 0 }, { floor: 2, x: -3.3, y: 6.24, z: -0.72 });
+  assert.equal(pathUp.length, 5);
+  assert.equal(pathUp[pathUp.length - 1].floor, 2);
+
+  const sim3d = create3DSimulation(ROSTER, null);
+  const webActor = sim3d.actors.find((actor) => actor.id === "web-lead");
+  sync3DStatus(
+    sim3d,
+    applyTeamUpdate(createEmptyStatus(TEAM_IDS), { teamId: "web-lead", state: "working", task: "3D UI" }, TEAM_IDS)
+  );
+  assert.equal(webActor.motion, "walking");
+  for (let frame = 0; frame < 400; frame += 1) {
+    step3DSimulation(sim3d, 0.05);
+  }
+  assert.equal(webActor.floor, 1);
+  assert.equal(webActor.motion, "seated");
+
+  const glbPath = path.join(PROJECT_ROOT, "assets", "models", "nongton-office-5f.glb");
+  const blendPath = path.join(PROJECT_ROOT, "assets", "models", "nongton-office-5f.blend");
+  assert.ok(fs.existsSync(glbPath), "Missing exported GLB model");
+  assert.ok(fs.existsSync(blendPath), "Missing Blender source file");
+  assert.ok(fs.statSync(glbPath).size > 100000, "GLB model unexpectedly small");
+});

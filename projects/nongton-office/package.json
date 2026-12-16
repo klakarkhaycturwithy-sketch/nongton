@@ -1,13 +1,14 @@
 {
   "name": "nongton-office",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "Nongton Office - 5-floor isometric pixel-art desktop office that visualizes the nongton multi-agent team working live at 60 FPS.",
+  "description": "Nongton Office 3D - True Low-Poly Pixel-Art 5-floor office built in Blender and rendered live at 60 FPS with Three.js.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "icon": "node scripts/build-icon.js",
     "sprites": "node scripts/build-sprites.js",
+    "textures": "node scripts/build-3d-textures.js",
     "status": "node scripts/set-status.js",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-desktop-shortcut.ps1",
     "build:win": "node scripts/build-icon.js && node scripts/build-sprites.js && electron-builder --win nsis portable",
@@ -25,18 +26,24 @@
       "package.json",
       "config/**/*",
       "src/**/*",
-      "assets/**/*"
+      "assets/**/*",
+      "node_modules/three/build/**/*",
+      "node_modules/three/examples/jsm/**/*"
     ],
     "win": {
       "icon": "assets/app-icon.ico",
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
@@ -56,5 +63,8 @@
   "devDependencies": {
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
   }
 }

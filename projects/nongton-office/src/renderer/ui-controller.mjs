@@ -1,18 +1,15 @@
-import { STAGE_WIDTH, STAGE_HEIGHT } from "./tower-map.mjs";
-import { createTowerSimulation, syncTowerStatus, stepTowerSimulation } from "./tower-simulation.mjs";
-import { createAmbientFxState, drawAmbientFxLayer } from "./ambient-fx.mjs";
-import {
-  loadTowerAssets,
-  createCameraState,
-  setCameraPreset,
-  stepCamera,
-  computeCameraTransform,
-  screenToStage,
-  drawTowerSprite,
-  drawTowerMascot
-} from "./tower-renderer.mjs";
+import { createThreeOfficeEngine } from "./scene3d-engine.mjs";
+import { create3DSimulation, sync3DStatus, step3DSimulation } from "./scene3d-simulation.mjs";
 import { getCopy } from "../i18n/translations.mjs";
 import { countActiveTeams } from "../domain/status-model.mjs";
+
+const STATE_COLORS = {
+  working: "#2563EB",
+  reviewing: "#D97706",
+  done: "#16A34A",
+  blocked: "#DC2626",
+  idle: "#64748B"
+};
 
 const state = {
   lang: "th",
@@ -20,26 +17,25 @@ const state = {
   showLabels: true,
   selectedId: null,
   roster: null,
-  assets: null,
-  sim: null,
-  fx: createAmbientFxState(),
-  camera: createCameraState(),
   officeStatus: null,
+  engine: null,
+  sim: null,
+  tagMap: new Map(),
   lastTime: performance.now(),
-  elapsedSec: 0,
-  dragging: false,
-  dragOrigin: { x: 0, y: 0, cx: 0.5, cy: 0.5 }
+  elapsedSec: 0
 };
 
 const dom = {
   canvas: document.getElementById("office-canvas"),
   stageWrap: document.querySelector(".canvas-stage"),
+  labelOverlay: document.getElementById("label-overlay"),
   missionText: document.getElementById("mission-text"),
   activeBadge: document.getElementById("active-badge"),
   inspectorCard: document.getElementById("inspector-card"),
   teamModal: document.getElementById("team-modal"),
   teamGrid: document.getElementById("team-grid"),
-  floorButtons: Array.from(document.querySelectorAll(".floor-btn")),
+  floorButtons: Array.from(document.querySelectorAll(".floor-btn[data-floor]")),
+  camBtn: document.getElementById("btn-cam"),
   widgetBtn: document.getElementById("btn-widget"),
   langBtn: document.getElementById("btn-lang"),
   teamBtn: document.getElementById("btn-team"),
@@ -49,13 +45,64 @@ const dom = {
   closeModalBtn: document.getElementById("btn-close-modal")
 };
 
-function syncCanvasResolution() {
-  const rect = dom.stageWrap.getBoundingClientRect();
-  const targetW = Math.max(320, Math.round(rect.width));
-  const targetH = Math.max(200, Math.round(rect.height));
-  if (dom.canvas.width !== targetW || dom.canvas.height !== targetH) {
-    dom.canvas.width = targetW;
-    dom.canvas.height = targetH;
+function ensureTagElement(tagId) {
+  if (state.tagMap.has(tagId)) {
+    return state.tagMap.get(tagId);
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "char-tag";
+  const bubble = document.createElement("div");
+  bubble.className = "char-bubble";
+  const pill = document.createElement("div");
+  pill.className = "char-pill";
+  const dot = document.createElement("span");
+  dot.className = "char-dot";
+  const nameSpan = document.createElement("span");
+  pill.append(dot, nameSpan);
+  wrap.append(bubble, pill);
+  dom.labelOverlay.appendChild(wrap);
+  const entry = { wrap, bubble, pill, dot, nameSpan };
+  state.tagMap.set(tagId, entry);
+  return entry;
+}
+
+function updateProjectedLabels() {
+  if (!state.sim || !state.engine) {
+    return;
+  }
+  for (const actor of state.sim.actors) {
+    const tag = ensureTagElement(actor.id);
+    const isVisible = Boolean(actor.limbs.root?.visible);
+    const pt = state.engine.projectToScreen(actor.x, actor.y + 1.82, actor.z);
+    const shouldShow = isVisible && pt.visible && (state.showLabels || actor.id === state.selectedId || actor.state !== "idle");
+    tag.wrap.style.display = shouldShow ? "flex" : "none";
+    if (!shouldShow) {
+      continue;
+    }
+    tag.wrap.style.left = `${Math.round(pt.x)}px`;
+    tag.wrap.style.top = `${Math.round(pt.y)}px`;
+    tag.dot.style.backgroundColor = STATE_COLORS[actor.state] || "#64748B";
+    tag.nameSpan.textContent = state.lang === "en" ? actor.member.nameEn : actor.member.nameTh;
+    tag.pill.style.display = state.showLabels || actor.id === state.selectedId ? "inline-flex" : "none";
+    const showBubble = actor.state !== "idle" && Boolean(actor.task);
+    tag.bubble.style.display = showBubble ? "block" : "none";
+    if (showBubble) {
+      tag.bubble.textContent = actor.task;
+      tag.bubble.style.borderColor = STATE_COLORS[actor.state] || "#1D4ED8";
+    }
+  }
+
+  const mascot = state.sim.mascot;
+  const mTag = ensureTagElement("mascot");
+  const mPt = state.engine.projectToScreen(mascot.x, mascot.y + 0.92, mascot.z);
+  const mVisible = Boolean(mascot.node?.visible) && mPt.visible && state.showLabels;
+  mTag.wrap.style.display = mVisible ? "flex" : "none";
+  if (mVisible) {
+    mTag.wrap.style.left = `${Math.round(mPt.x)}px`;
+    mTag.wrap.style.top = `${Math.round(mPt.y)}px`;
+    mTag.bubble.style.display = "none";
+    mTag.dot.style.backgroundColor = "#E39B4B";
+    mTag.nameSpan.textContent = state.lang === "en" ? mascot.nameEn : mascot.nameTh;
   }
 }
 
@@ -71,8 +118,12 @@ function renderHudText() {
   dom.resetBtn.textContent = copy.resetIdle;
   dom.labelsBtn.textContent = state.showLabels ? copy.labelsHide : copy.labelsShow;
   dom.closeModalBtn.textContent = copy.close;
-  for (const btn of dom.floorButtons) {
-    btn.classList.toggle("active", btn.dataset.floor === state.camera.preset);
+  if (state.engine) {
+    dom.camBtn.textContent = state.engine.getCameraMode() === "ortho" ? "Iso 3D" : "Free 3D";
+    const activeFloor = state.engine.getFloorFilter();
+    for (const btn of dom.floorButtons) {
+      btn.classList.toggle("active", btn.dataset.floor === activeFloor);
+    }
   }
   renderInspectorCard();
 }
@@ -83,7 +134,7 @@ function renderInspectorCard() {
   if (!state.selectedId || !state.sim) {
     const hint = document.createElement("span");
     hint.className = "inspector-hint";
-    hint.textContent = copy.clickHint;
+    hint.textContent = `${copy.clickHint} · Drag to Orbit 360°`;
     dom.inspectorCard.appendChild(hint);
     return;
   }
@@ -132,109 +183,44 @@ function renderMeetTheTeamModal() {
   dom.teamGrid.appendChild(mascotCard);
 }
 
-function pickCharacterAtCanvas(event) {
-  if (!state.sim) {
+function syncResize() {
+  if (!state.engine) {
     return;
   }
-  const rect = dom.canvas.getBoundingClientRect();
-  const stagePt = screenToStage(event.clientX - rect.left, event.clientY - rect.top, state.camera, dom.canvas.width, dom.canvas.height);
-  let closestId = null;
-  let minDistance = 0.055;
-  for (const actor of state.sim.actors) {
-    const dist = Math.hypot(stagePt.x - actor.x, stagePt.y - (actor.y - 0.02));
-    if (dist < minDistance) {
-      minDistance = dist;
-      closestId = actor.id;
-    }
-  }
-  state.selectedId = closestId;
-  renderInspectorCard();
+  const rect = dom.stageWrap.getBoundingClientRect();
+  state.engine.resize(Math.round(rect.width), Math.round(rect.height));
 }
 
-function drawFrame(now) {
-  const deltaSeconds = Math.min(0.05, Math.max(0.001, (now - state.lastTime) / 1000));
+function tickFrame(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - state.lastTime) / 1000));
   state.lastTime = now;
-  state.elapsedSec += deltaSeconds;
+  state.elapsedSec += dt;
 
-  syncCanvasResolution();
-  if (state.sim && state.assets) {
-    stepTowerSimulation(state.sim, deltaSeconds);
-    stepCamera(state.camera, deltaSeconds);
-
-    const ctx = dom.canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = "#CFC8BA";
-    ctx.fillRect(0, 0, dom.canvas.width, dom.canvas.height);
-
-    const { scale, offsetX, offsetY } = computeCameraTransform(state.camera, dom.canvas.width, dom.canvas.height);
-    ctx.save();
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
-
-    ctx.drawImage(state.assets.staticLayer, 0, 0, STAGE_WIDTH, STAGE_HEIGHT);
-
-    const activeFloors = new Set(state.sim.actors.filter((actor) => actor.state !== "idle").map((actor) => actor.floor));
-    drawAmbientFxLayer(ctx, state.fx, state.elapsedSec, activeFloors);
-
-    const drawList = [
-      ...state.sim.actors.map((actor) => ({
-        y: actor.y,
-        draw: () => drawTowerSprite(ctx, state.assets.sheets[actor.id], actor, state.lang, actor.id === state.selectedId, state.showLabels)
-      })),
-      {
-        y: state.sim.mascot.y,
-        draw: () => drawTowerMascot(ctx, state.assets.sheets.mascot, state.sim.mascot, state.lang, state.showLabels)
-      }
-    ];
-    drawList.sort((first, second) => first.y - second.y);
-    for (const itemNode of drawList) {
-      itemNode.draw();
-    }
-    ctx.restore();
+  if (state.sim && state.engine) {
+    step3DSimulation(state.sim, dt);
+    state.engine.updateAmbient3D(state.elapsedSec, state.sim.actors);
+    state.engine.renderFrame();
+    updateProjectedLabels();
   }
-  requestAnimationFrame(drawFrame);
-}
-
-function wireCameraPanAndZoom() {
-  dom.canvas.addEventListener("wheel", (wheelEvent) => {
-    wheelEvent.preventDefault();
-    const factor = wheelEvent.deltaY < 0 ? 1.15 : 0.87;
-    state.camera.targetZoom = Math.min(3.2, Math.max(0.95, state.camera.targetZoom * factor));
-  }, { passive: false });
-
-  dom.canvas.addEventListener("mousedown", (downEvent) => {
-    state.dragging = true;
-    state.dragOrigin = {
-      x: downEvent.clientX,
-      y: downEvent.clientY,
-      cx: state.camera.targetCenterX,
-      cy: state.camera.targetCenterY
-    };
-  });
-
-  window.addEventListener("mousemove", (moveEvent) => {
-    if (!state.dragging) {
-      return;
-    }
-    const { scale } = computeCameraTransform(state.camera, dom.canvas.width, dom.canvas.height);
-    const dx = (moveEvent.clientX - state.dragOrigin.x) / (STAGE_WIDTH * scale);
-    const dy = (moveEvent.clientY - state.dragOrigin.y) / (STAGE_HEIGHT * scale);
-    state.camera.targetCenterX = Math.min(0.85, Math.max(0.15, state.dragOrigin.cx - dx));
-    state.camera.targetCenterY = Math.min(0.92, Math.max(0.08, state.dragOrigin.cy - dy));
-  });
-
-  window.addEventListener("mouseup", () => {
-    state.dragging = false;
-  });
+  requestAnimationFrame(tickFrame);
 }
 
 function wireControls() {
-  dom.canvas.addEventListener("click", pickCharacterAtCanvas);
-  wireCameraPanAndZoom();
-
+  window.addEventListener("resize", syncResize);
+  dom.canvas.addEventListener("click", (clickEvent) => {
+    if (!state.engine || !state.sim) {
+      return;
+    }
+    state.selectedId = state.engine.pickActorAtPointer(clickEvent.clientX, clickEvent.clientY, state.sim.actors);
+    renderInspectorCard();
+  });
+  dom.camBtn.addEventListener("click", () => {
+    state.engine.toggleCameraMode();
+    renderHudText();
+  });
   for (const btn of dom.floorButtons) {
     btn.addEventListener("click", () => {
-      setCameraPreset(state.camera, btn.dataset.floor);
+      state.engine.setFloorFilter(btn.dataset.floor, state.sim.actors);
       renderHudText();
     });
   }
@@ -246,6 +232,7 @@ function wireControls() {
   dom.widgetBtn.addEventListener("click", async () => {
     state.widgetMode = await window.officeApi.toggleWidgetMode();
     document.body.classList.toggle("widget-mode", state.widgetMode);
+    syncResize();
     renderHudText();
   });
   dom.teamBtn.addEventListener("click", () => {
@@ -261,30 +248,35 @@ function wireControls() {
   });
 }
 
-async function bootstrapOffice() {
+async function bootstrap3DOffice() {
   const initialBundle = await window.officeApi.getInitialState();
   state.roster = initialBundle.roster;
   state.officeStatus = initialBundle.status;
   state.widgetMode = Boolean(initialBundle.widgetMode);
-  state.sim = createTowerSimulation(state.roster);
-  syncTowerStatus(state.sim, state.officeStatus);
-  state.assets = await loadTowerAssets(state.roster);
+
+  state.engine = await createThreeOfficeEngine(dom.canvas);
+  state.sim = create3DSimulation(state.roster, state.engine.modelRoot);
+  sync3DStatus(state.sim, state.officeStatus);
 
   document.body.classList.toggle("widget-mode", state.widgetMode);
+  syncResize();
   wireControls();
   renderHudText();
 
   window.officeApi.onStatusChanged((nextStatus) => {
     state.officeStatus = nextStatus;
-    syncTowerStatus(state.sim, nextStatus);
+    sync3DStatus(state.sim, nextStatus);
     renderHudText();
   });
   window.officeApi.onWidgetModeChanged((nextWidgetMode) => {
     state.widgetMode = nextWidgetMode;
     document.body.classList.toggle("widget-mode", state.widgetMode);
+    syncResize();
     renderHudText();
   });
-  requestAnimationFrame(drawFrame);
+  requestAnimationFrame(tickFrame);
 }
 
-bootstrapOffice();
+bootstrap3DOffice().catch((bootError) => {
+  dom.missionText.textContent = `3D Load Error: ${bootError.message}`;
+});
