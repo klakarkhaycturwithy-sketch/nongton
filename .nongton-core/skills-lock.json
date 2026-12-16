@@ -16,11 +16,11 @@
       "computedHash": "58b364f6e3f64602c7cfd0b34ceaad9de95d41fe7e4b46b274843ba19fc01ccc"
     },
     "grill-me": {
-      "source": "mattpocock/skills",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
+      "source": "RobMitt/grill-me-skill",
+      "commit": "31d61d68fc406f8cc2a944b4b10e6f23877720f1",
       "sourceType": "github",
-      "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9"
+      "skillPath": "SKILL.md",
+      "computedHash": "4c4db26d8b01994cfa0ac755e105033c07f30dac4f6e8b84ca0b1d8c701eeab1"
     },
     "supabase": {
       "source": "supabase/agent-skills",

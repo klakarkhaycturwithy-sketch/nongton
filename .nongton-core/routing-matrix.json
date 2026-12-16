@@ -18,7 +18,10 @@
   "workflows": {
     "deepResearchVerify": ".nongton-core/workflows/deep-research-verify.md",
     "featureBuildCriticQa": ".nongton-core/workflows/feature-build-critic-qa.md",
-    "debugRootCause": ".nongton-core/workflows/debug-root-cause.md"
+    "debugRootCause": ".nongton-core/workflows/debug-root-cause.md",
+    "webVerticalSlice": ".nongton-core/workflows/web-vertical-slice.md",
+    "gamePrototypePlaytest": ".nongton-core/workflows/game-prototype-playtest.md",
+    "studyNotesSlidesAcademic": ".nongton-core/workflows/study-notes-slides-academic.md"
   },
   "routes": [
     {
@@ -81,7 +84,7 @@
         ".agents/skills/st-orchestrator/references/web-studio.md",
         ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ],
-      "workflow": ".nongton-core/workflows/feature-build-critic-qa.md"
+      "workflow": ".nongton-core/workflows/web-vertical-slice.md"
     },
     {
       "intent": "code_implementation",
@@ -169,7 +172,7 @@
         ".agents/skills/st-orchestrator/references/research-verification.md",
         ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ],
-      "workflow": ".nongton-core/workflows/deep-research-verify.md"
+      "workflow": ".nongton-core/workflows/study-notes-slides-academic.md"
     },
     {
       "intent": "planning_roadmap",
@@ -210,7 +213,7 @@
         ".agents/skills/st-orchestrator/references/game-dev-hub.md",
         ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ],
-      "workflow": ".nongton-core/workflows/feature-build-critic-qa.md"
+      "workflow": ".nongton-core/workflows/game-prototype-playtest.md"
     }
   ]
 }

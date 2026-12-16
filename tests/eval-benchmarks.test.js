@@ -12,10 +12,13 @@ const REQUIRED_WORKFLOW_FILES = [
   "README.md",
   "deep-research-verify.md",
   "feature-build-critic-qa.md",
-  "debug-root-cause.md"
+  "debug-root-cause.md",
+  "web-vertical-slice.md",
+  "game-prototype-playtest.md",
+  "study-notes-slides-academic.md"
 ];
 
-test("all 3 reusable multi-agent workflow files and index exist with DoD gates", () => {
+test("all 6 reusable multi-agent workflow files and index exist with DoD gates", () => {
   for (const fileName of REQUIRED_WORKFLOW_FILES) {
     const filePath = path.join(WORKFLOWS_DIR, fileName);
     assert.ok(fs.existsSync(filePath), `Missing workflow file: ${fileName}`);

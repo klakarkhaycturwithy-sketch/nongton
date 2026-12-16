@@ -1,6 +1,6 @@
 # Multi-Agent Workflows Index (Model-Agnostic v3.0)
 
-> เวิร์กโฟลว์มาตรฐานทั้ง 3 ชุดนี้ออกแบบให้ใช้งานซ้ำได้จริงกับทุกงานสำคัญของ `nongton` โดยใช้โปรไฟล์ Sub-Agent ใน `.nongton-core/agents/*.md`, สัญญา `handoff-schema.md`, ระดับความสามารถ (`fast-high` / `deep-high`), และความจำบทเรียน `.nongton-core/context/LESSONS_LEARNED.md`
+> เวิร์กโฟลว์มาตรฐานทั้ง 6 ชุดนี้ออกแบบให้ใช้งานซ้ำได้จริงกับทุกงานสำคัญของ `nongton` โดยใช้โปรไฟล์ Sub-Agent ใน `.nongton-core/agents/*.md`, สัญญา `handoff-schema.md`, ระดับความสามารถ (`fast-high` / `deep-high`), และความจำบทเรียน `.nongton-core/context/LESSONS_LEARNED.md`
 
 ---
 
@@ -8,9 +8,12 @@
 
 | รหัส | ไฟล์ | ใช้เมื่อไหร่ | สายงานหลัก |
 |---|---|---|---|
-| **WF-01** | `deep-research-verify.md` | งานค้นคว้าเชิงลึก, เปรียบเทียบข้อมูลสำคัญ, งานวิชาการ/อ้างอิง, หรือคำถามที่ต้องตรวจสอบระดับ `เข้ม` | `Lead -> Parallel Researcher -> Fact/Numbers/Citation Audit -> Independent Critic-RedTeam -> Claim Ledger` |
-| **WF-02** | `feature-build-critic-qa.md` | งานออกแบบสถาปัตยกรรม, สร้างเว็บไซต์/ฟีเจอร์ใหม่, หรือแก้โค้ดหลายไฟล์ | `Lead (Spec Card) -> Architect & Researcher -> Builder (Backup-First) -> Critic-RedTeam (<= 2 loops) -> QA-Verifier` |
+| **WF-01** | `deep-research-verify.md` | งานค้นคว้าเชิงลึก, เปรียบเทียบเทคโนโลยี/เครื่องมือ (Decision Matrix), หรือคำถามที่ต้องตรวจสอบระดับ `เข้ม` | `Lead -> Parallel Researcher -> Decision Matrix & Fact/Numbers/Citation Audit -> Independent Critic-RedTeam -> Claim Ledger` |
+| **WF-02** | `feature-build-critic-qa.md` | งานเขียนฟีเจอร์ซอฟต์แวร์ทั่วไป, CLI, รีแฟกเตอร์, หรือแก้โค้ดหลายไฟล์ | `Lead (Spec Card) -> Architect & Researcher -> Builder (Backup-First) -> Critic-RedTeam (<= 2 loops) -> QA-Verifier` |
 | **WF-03** | `debug-root-cause.md` | งานไล่หาต้นตอบัค, เทสต์พัง, API error, หรือพฤติกรรมผิดปกติหลังปรับแก้ระบบ | `Lead -> Researcher Trace -> Critic Hypothesis Challenge -> Minimal-Diff Builder -> QA-Verifier -> LESSONS_LEARNED` |
+| **WF-04** | `web-vertical-slice.md` | งานออกแบบและสร้างเว็บไซต์/เว็บแอป (`HTML/CSS/JS` หรือ `Next.js/React + Vercel + Supabase`) | `Lead & web-lead (Stack Pick + Tokens) -> Parallel UX/Arch/Copy -> Vertical Slice Builder -> Critic (WCAG/CWV/Sec) -> QA` |
+| **WF-05** | `game-prototype-playtest.md` | งานออกแบบเกมและสร้างต้นแบบ (`Roblox Luau+Rojo` หรือทางเลือกเริ่มต้นง่าย) | `Lead & game-hub-lead (Core Loop + Tool Pick) -> Parallel Arch/HUD/License -> MVP Builder -> Critic (Balance/Exploit) -> Playtest QA` |
+| **WF-06** | `study-notes-slides-academic.md` | งานเรียน: สรุปเลกเชอร์ EN->TH อ่านสอบ, วางโครงสไลด์นำเสนอ, หรือรายงานวิชาการพร้อม Citation | `Lead & academic-lead (Rubric/Outline) -> Parallel Research & Draft -> Fact/Citation Audit & Claim Ledger -> Critic -> Close-Out` |
 
 ---
 

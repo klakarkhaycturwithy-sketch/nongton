@@ -83,7 +83,10 @@ test("Multi-Agent Core files contain zero vendor or model-specific identifiers",
     "README.md",
     "deep-research-verify.md",
     "feature-build-critic-qa.md",
-    "debug-root-cause.md"
+    "debug-root-cause.md",
+    "web-vertical-slice.md",
+    "game-prototype-playtest.md",
+    "study-notes-slides-academic.md"
   ].map((fileName) => path.join(REPO_ROOT, ".nongton-core", "workflows", fileName));
 
   const coreFilesToScan = [

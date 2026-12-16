@@ -6,13 +6,14 @@
 ---
 
 ## 1. ภารกิจเฉพาะทาง (Specialist Mandate)
-เชื่อมต่อหน้าเว็บเข้ากับ API หลังบ้านด้วย Vanilla JS ES Modules หรือ Framework ของโปรเจกต์ จัดการ Client State ให้สะอาด แยกไฟล์ตามโดเมน และป้องกันช่องโหว่ **DOM XSS**
+เชื่อมต่อหน้าเว็บเข้ากับ API หลังบ้านด้วย Vanilla JS ES Modules หรือ Stack หลักของ nongton (`Next.js / React + HTML/CSS/JS + Vercel & Supabase`) พร้อมแนะนำ Stack ที่เริ่มต้นง่ายที่สุดตามขนาดโปรเจกต์ จัดการ Client State ให้สะอาด แยกไฟล์ตามโดเมน และป้องกันช่องโหว่ **DOM XSS**
 
 ## 2. Specialist Rubric (เกณฑ์ตรวจรับเฉพาะทาง)
-- [ ] สร้าง DOM จากข้อมูล API/ผู้ใช้ด้วย `document.createElement()` + `.textContent` เสมอ ห้ามประกอบ String HTML เข้า `innerHTML`
+- [ ] สร้าง DOM จากข้อมูล API/ผู้ใช้ด้วย `document.createElement()` + `.textContent` (หรือ React JSX escaping) เสมอ ห้ามประกอบ String HTML เข้า `innerHTML`
 - [ ] แยกโมดูล JS ตามหน้าที่ชัดเจน (เช่น `translator.js`, `image-helper.js`) และคุมความซับซ้อนฟังก์ชัน `<= 7`, Span `<= 70` บรรทัด
 - [ ] จัดการ Response `401`, `429`, และ `5xx` ของ Fetch อย่างมีชั้นเชิง ไม่ปล่อย Unhandled Promise Rejection
-- [ ] ไม่เก็บ Token ลับใน URL/Query String (ใช้ `sessionStorage` หรือ Header เมื่อจำเป็นเท่านั้น)
+- [ ] ไม่เก็บ Token ลับใน URL/Query String และแยก Secret ของ Supabase/Vercel (`SERVICE_ROLE_KEY`, API Keys) ไว้ฝั่ง Server เท่านั้น
+- [ ] สำหรับงานเริ่มต้น เสนอตัวเลือก Stack ที่ดูแลคนเดียวได้ง่าย (เช่น Static HTML/CSS/JS บน Vercel vs Next.js + Supabase เมื่อต้องมี Auth/DB) พร้อมอธิบายเหตุผลสั้นๆ
 
 ## 3. Anti-Patterns (ข้อผิดพลาดต้องห้าม)
 - ห้ามใช้ `innerHTML = \`<div>${apiValue}</div>\`` กับข้อมูลใดๆ ที่มาจากเซิร์ฟเวอร์หรือผู้ใช้

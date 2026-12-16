@@ -9,6 +9,7 @@
 
 ## 2. Specialist Rubric (เกณฑ์ตรวจรับเฉพาะทาง)
 - **Playable 60-Second Loop:** ระบุชัดว่าผู้เล่นทำอะไรใน 1 นาทีแรก ได้รางวัลอะไร และกลับมาเล่นซ้ำเพราะอะไร
+- **Beginner-Friendly Tool Selection:** แนะนำแพลตฟอร์ม/เครื่องมือที่เหมาะกับโจทย์และระดับมือใหม่ (เช่น **Roblox Luau + Rojo** สำหรับเกม 3D/Multiplayer ที่ทดสอบและเผยแพร่ง่าย หรือ **HTML5 Canvas / Godot** สำหรับต้นแบบ 2D เบาๆ) พร้อมข้อดี-ข้อเสียชัดเจน
 - **MVP Scope Discipline:** ตัดระบบฟุ่มเฟือย (เช่น Multiplayer ข้ามโลก, Open World) ออกจากเฟสแรกจนกว่า Core Loop จะสนุกจริง
 - **RX Vega / Windows Compatibility:** ออกแบบความต้องการกราฟิกให้ทดสอบบนเครื่อง `Ryzen 5 5600 / RX Vega / RAM 32GB` ได้ลื่น
 - **Win/Loss & Progression Clarity:** กำหนดเงื่อนไขชนะ แพ้ และการเติบโตของผู้เล่นชัดเจน

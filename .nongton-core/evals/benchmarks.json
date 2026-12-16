@@ -48,7 +48,7 @@
           ".nongton-core/domains/web-design-development.md",
           ".nongton-core/agents/ui-ux-designer.md",
           ".nongton-core/agents/architect.md",
-          ".nongton-core/workflows/feature-build-critic-qa.md"
+          ".nongton-core/workflows/web-vertical-slice.md"
         ]
       }
     },
@@ -117,7 +117,7 @@
         "requiredPaths": [
           ".nongton-core/domains/academic-and-writing.md",
           ".nongton-core/agents/writer-editor.md",
-          ".nongton-core/workflows/deep-research-verify.md"
+          ".nongton-core/workflows/study-notes-slides-academic.md"
         ]
       }
     },
@@ -150,7 +150,8 @@
         "orchestrationMode": "parallel-critic",
         "requiredPaths": [
           ".nongton-core/domains/game-design-and-dev.md",
-          ".agents/skills/st-orchestrator/references/game-dev-hub.md"
+          ".agents/skills/st-orchestrator/references/game-dev-hub.md",
+          ".nongton-core/workflows/game-prototype-playtest.md"
         ]
       }
     },
