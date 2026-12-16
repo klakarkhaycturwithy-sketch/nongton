@@ -36,6 +36,7 @@ const dom = {
   teamGrid: document.getElementById("team-grid"),
   floorButtons: Array.from(document.querySelectorAll(".floor-btn[data-floor]")),
   camBtn: document.getElementById("btn-cam"),
+  outlineBtn: document.getElementById("btn-outline"),
   widgetBtn: document.getElementById("btn-widget"),
   langBtn: document.getElementById("btn-lang"),
   teamBtn: document.getElementById("btn-team"),
@@ -73,7 +74,7 @@ function updateProjectedLabels() {
   for (const actor of state.sim.actors) {
     const tag = ensureTagElement(actor.id);
     const isVisible = Boolean(actor.limbs.root?.visible);
-    const pt = state.engine.projectToScreen(actor.x, actor.y + 1.82, actor.z);
+    const pt = state.engine.projectToScreen(actor.x, actor.y + 2.02, actor.z);
     const shouldShow = isVisible && pt.visible && (state.showLabels || actor.id === state.selectedId || actor.state !== "idle");
     tag.wrap.style.display = shouldShow ? "flex" : "none";
     if (!shouldShow) {
@@ -120,6 +121,8 @@ function renderHudText() {
   dom.closeModalBtn.textContent = copy.close;
   if (state.engine) {
     dom.camBtn.textContent = state.engine.getCameraMode() === "ortho" ? "Iso 3D" : "Free 3D";
+    dom.outlineBtn.classList.toggle("active", state.engine.isOutlineEnabled());
+    dom.outlineBtn.textContent = state.engine.isOutlineEnabled() ? "Outline" : "No Line";
     const activeFloor = state.engine.getFloorFilter();
     for (const btn of dom.floorButtons) {
       btn.classList.toggle("active", btn.dataset.floor === activeFloor);
@@ -216,6 +219,10 @@ function wireControls() {
   });
   dom.camBtn.addEventListener("click", () => {
     state.engine.toggleCameraMode();
+    renderHudText();
+  });
+  dom.outlineBtn.addEventListener("click", () => {
+    state.engine.toggleOutline();
     renderHudText();
   });
   for (const btn of dom.floorButtons) {

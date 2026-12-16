@@ -3,16 +3,20 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { FLOOR_NAMES, FLOOR_CUTAWAY_MAX, FLOOR_CAMERA_TARGETS } from "./scene3d-map.mjs";
 
-const ORTHO_BASE_FRUSTUM = 17.5;
+const ORTHO_BASE_FRUSTUM = 24.5;
 
-function enforceNearestPixelTextures(rootObj) {
+function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b1d16, transparent: true, opacity: 0.42 });
+  const meshes = [];
   rootObj.traverse((node) => {
-    if (!node.isMesh || !node.material) {
-      return;
+    if (node.isMesh && node.material) {
+      meshes.push(node);
     }
-    node.castShadow = true;
-    node.receiveShadow = true;
-    const materials = Array.isArray(node.material) ? node.material : [node.material];
+  });
+  for (const mesh of meshes) {
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const mat of materials) {
       if (mat.map) {
         mat.map.magFilter = THREE.NearestFilter;
@@ -21,16 +25,36 @@ function enforceNearestPixelTextures(rootObj) {
         mat.map.needsUpdate = true;
       }
     }
-  });
+    const isGlass = materials.some((mat) => mat.transparent || mat.opacity < 0.9);
+    if (!isGlass && mesh.geometry) {
+      const edges = new THREE.EdgesGeometry(mesh.geometry, 40);
+      const line = new THREE.LineSegments(edges, edgeMat);
+      mesh.add(line);
+      outlineSegments.push(line);
+    }
+  }
+}
+
+function attachWarmInteriorLights(floorGroups) {
+  const heights = [3.1, 7.3, 11.5, 15.7];
+  for (let idx = 0; idx < 4; idx += 1) {
+    const group = floorGroups[idx];
+    if (!group) {
+      continue;
+    }
+    const warmLight = new THREE.PointLight(0xffe1b0, 3.6, 16, 1.4);
+    warmLight.position.set(-1.2, heights[idx], 0.0);
+    group.add(warmLight);
+  }
 }
 
 function createSmokePuffs(scene) {
-  const puffGeo = new THREE.BoxGeometry(0.26, 0.26, 0.26);
+  const puffGeo = new THREE.BoxGeometry(0.32, 0.32, 0.32);
   const puffs = [];
   for (let idx = 0; idx < 6; idx += 1) {
-    const puffMat = new THREE.MeshBasicMaterial({ color: 0xf8f5ee, transparent: true, opacity: 0.45 });
+    const puffMat = new THREE.MeshBasicMaterial({ color: 0xf8f5ee, transparent: true, opacity: 0.46 });
     const mesh = new THREE.Mesh(puffGeo, puffMat);
-    mesh.position.set(3.2, 13.3, -1.2);
+    mesh.position.set(4.0, 18.25, -1.4);
     scene.add(mesh);
     puffs.push({ mesh, phase: idx / 6 });
   }
@@ -38,24 +62,24 @@ function createSmokePuffs(scene) {
 }
 
 function setupWarmLights(scene) {
-  const hemi = new THREE.HemisphereLight(0xfff6e5, 0x8b7765, 1.05);
+  const hemi = new THREE.HemisphereLight(0xfff7e8, 0x8f7a66, 1.15);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfff1d6, 1.85);
-  sun.position.set(14, 24, 16);
+  const sun = new THREE.DirectionalLight(0xfff2da, 1.9);
+  sun.position.set(18, 32, 22);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = 55;
-  sun.shadow.camera.left = -14;
-  sun.shadow.camera.right = 14;
-  sun.shadow.camera.top = 18;
-  sun.shadow.camera.bottom = -12;
+  sun.shadow.camera.near = 4;
+  sun.shadow.camera.far = 75;
+  sun.shadow.camera.left = -18;
+  sun.shadow.camera.right = 18;
+  sun.shadow.camera.top = 24;
+  sun.shadow.camera.bottom = -16;
   sun.shadow.bias = -0.001;
   scene.add(sun);
 
-  const fill = new THREE.DirectionalLight(0xcfe4ff, 0.45);
-  fill.position.set(-14, 10, -10);
+  const fill = new THREE.DirectionalLight(0xd2e6ff, 0.48);
+  fill.position.set(-18, 14, -12);
   scene.add(fill);
 }
 
@@ -76,33 +100,37 @@ export async function createThreeOfficeEngine(canvas) {
     (ORTHO_BASE_FRUSTUM * aspect) / 2,
     ORTHO_BASE_FRUSTUM / 2,
     -ORTHO_BASE_FRUSTUM / 2,
-    -50,
-    120
+    -60,
+    160
   );
-  orthoCam.position.set(16, 17.5, 17);
+  orthoCam.position.set(22, 23.5, 24);
 
-  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 140);
-  perspCam.position.set(15, 14.5, 19);
+  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 180);
+  perspCam.position.set(20, 19.5, 26);
 
   let activeCam = orthoCam;
   let cameraMode = "ortho";
+  let outlineEnabled = true;
 
   const controls = new OrbitControls(activeCam, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.target.set(0, 7.2, 0);
+  controls.target.set(0, 10.2, 0);
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
-  controls.minDistance = 7;
-  controls.maxDistance = 42;
+  controls.minDistance = 8;
+  controls.maxDistance = 58;
   controls.update();
 
   const loader = new GLTFLoader();
   const gltf = await loader.loadAsync("../../assets/models/nongton-office-5f.glb");
   const modelRoot = gltf.scene;
-  enforceNearestPixelTextures(modelRoot);
+  const outlineSegments = [];
+  applyPixelTexturesAndOutlines(modelRoot, outlineSegments);
   scene.add(modelRoot);
 
   const floorGroups = FLOOR_NAMES.map((fname) => modelRoot.getObjectByName(fname));
+  attachWarmInteriorLights(floorGroups);
+
   const stringBulbs = [];
   modelRoot.traverse((node) => {
     if (node.name && node.name.startsWith("F5_StringBulb")) {
@@ -114,7 +142,7 @@ export async function createThreeOfficeEngine(canvas) {
   const pointer = new THREE.Vector2();
 
   let currentFloorKey = "all";
-  let targetY = 7.2;
+  let targetY = 10.2;
 
   function resize(width, height) {
     const safeW = Math.max(320, width);
@@ -166,6 +194,14 @@ export async function createThreeOfficeEngine(canvas) {
     return cameraMode;
   }
 
+  function toggleOutline() {
+    outlineEnabled = !outlineEnabled;
+    for (const line of outlineSegments) {
+      line.visible = outlineEnabled;
+    }
+    return outlineEnabled;
+  }
+
   function updateAmbient3D(timeSec, actors) {
     const maxVisible = FLOOR_CUTAWAY_MAX[currentFloorKey] ?? 4;
     controls.target.y += (targetY - controls.target.y) * 0.08;
@@ -177,8 +213,8 @@ export async function createThreeOfficeEngine(canvas) {
     }
     for (const puff of smokePuffs) {
       const progress = (puff.phase + timeSec * 0.24) % 1;
-      puff.mesh.position.set(3.2 + Math.sin(progress * 6) * 0.22, 13.3 + progress * 2.2, -1.2);
-      puff.mesh.scale.setScalar(0.6 + progress * 1.1);
+      puff.mesh.position.set(4.0 + Math.sin(progress * 6) * 0.26, 18.25 + progress * 2.6, -1.4);
+      puff.mesh.scale.setScalar(0.6 + progress * 1.15);
       puff.mesh.material.opacity = (1 - progress) * 0.48;
     }
     if (actors) {
@@ -228,11 +264,13 @@ export async function createThreeOfficeEngine(canvas) {
     resize,
     setFloorFilter,
     toggleCameraMode,
+    toggleOutline,
     updateAmbient3D,
     projectToScreen,
     pickActorAtPointer,
     renderFrame,
     getCameraMode: () => cameraMode,
+    isOutlineEnabled: () => outlineEnabled,
     getFloorFilter: () => currentFloorKey
   };
 }

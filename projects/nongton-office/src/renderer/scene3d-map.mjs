@@ -6,60 +6,60 @@ export const FLOOR_NAMES = Object.freeze([
   "Floor_5_Rooftop"
 ]);
 
-export const FLOOR_HEIGHTS = Object.freeze([0.24, 3.24, 6.24, 9.24, 12.24]);
+export const FLOOR_HEIGHTS = Object.freeze([0.30, 4.50, 8.70, 12.90, 17.10]);
 
 export const STAIR_ENTRY = Object.freeze([
-  { floor: 0, x: 4.05, y: 0.24, z: 1.65 },
-  { floor: 1, x: 4.05, y: 3.24, z: 1.65 },
-  { floor: 2, x: 4.05, y: 6.24, z: 1.65 },
-  { floor: 3, x: 4.05, y: 9.24, z: 1.65 },
-  { floor: 4, x: 4.05, y: 12.24, z: 1.65 }
+  { floor: 0, x: 5.0, y: 0.30, z: 2.25 },
+  { floor: 1, x: 5.0, y: 4.50, z: 2.25 },
+  { floor: 2, x: 5.0, y: 8.70, z: 2.25 },
+  { floor: 3, x: 5.0, y: 12.90, z: 2.25 },
+  { floor: 4, x: 5.0, y: 17.10, z: 2.25 }
 ]);
 
 export const STAIR_TOP = Object.freeze([
-  { floor: 1, x: 4.05, y: 3.24, z: -2.05 },
-  { floor: 2, x: 4.05, y: 6.24, z: -2.05 },
-  { floor: 3, x: 4.05, y: 9.24, z: -2.05 },
-  { floor: 4, x: 4.05, y: 12.24, z: -2.05 }
+  { floor: 1, x: 5.0, y: 4.50, z: -3.15 },
+  { floor: 2, x: 5.0, y: 8.70, z: -3.15 },
+  { floor: 3, x: 5.0, y: 12.90, z: -3.15 },
+  { floor: 4, x: 5.0, y: 17.10, z: -3.15 }
 ]);
 
 export const WORK_SPOTS_3D = Object.freeze({
-  "office-lead": { floor: 2, x: 1.5, y: 6.24, z: -1.55, yaw: 0 },
-  "backend-lead": { floor: 2, x: -3.3, y: 6.24, z: -0.72, yaw: Math.PI },
-  "research-lead": { floor: 2, x: -1.4, y: 6.24, z: -0.72, yaw: Math.PI },
-  "qa-ops-lead": { floor: 2, x: -3.3, y: 6.24, z: 1.88, yaw: Math.PI },
-  "security-lead": { floor: 2, x: -1.4, y: 6.24, z: 1.88, yaw: Math.PI },
-  "web-lead": { floor: 1, x: -3.4, y: 3.24, z: 0.08, yaw: Math.PI },
-  "game-hub-lead": { floor: 1, x: -2.2, y: 3.24, z: 2.18, yaw: Math.PI },
-  "product-lead": { floor: 1, x: 1.2, y: 3.24, z: -2.25, yaw: Math.PI },
-  "academic-lead": { floor: 1, x: 0.7, y: 3.24, z: 2.55, yaw: Math.PI }
+  "office-lead": { floor: 2, x: 1.9, y: 8.70, z: -1.9, yaw: 0 },
+  "backend-lead": { floor: 2, x: -4.2, y: 8.70, z: -0.95, yaw: Math.PI },
+  "research-lead": { floor: 2, x: -1.7, y: 8.70, z: -0.95, yaw: Math.PI },
+  "qa-ops-lead": { floor: 2, x: -4.2, y: 8.70, z: 2.35, yaw: Math.PI },
+  "security-lead": { floor: 2, x: -1.7, y: 8.70, z: 2.35, yaw: Math.PI },
+  "web-lead": { floor: 1, x: -4.2, y: 4.50, z: -0.15, yaw: Math.PI },
+  "game-hub-lead": { floor: 1, x: -2.5, y: 4.50, z: 2.45, yaw: Math.PI },
+  "product-lead": { floor: 1, x: 1.6, y: 4.50, z: -2.7, yaw: Math.PI },
+  "academic-lead": { floor: 1, x: 1.0, y: 4.50, z: 3.0, yaw: Math.PI }
 });
 
 export const RELAX_SPOTS_3D = Object.freeze([
-  { floor: 3, x: -2.6, y: 9.24, z: 2.15, yaw: Math.PI },
-  { floor: 3, x: -1.2, y: 9.24, z: 1.2, yaw: -Math.PI / 2 },
-  { floor: 3, x: -3.2, y: 9.24, z: -1.8, yaw: Math.PI },
-  { floor: 3, x: -0.5, y: 9.24, z: 2.65, yaw: Math.PI },
-  { floor: 3, x: 1.3, y: 9.24, z: -0.45, yaw: Math.PI },
-  { floor: 0, x: -0.4, y: 0.24, z: 0.15, yaw: Math.PI },
-  { floor: 0, x: 0.9, y: 0.24, z: 0.15, yaw: Math.PI },
-  { floor: 3, x: 2.3, y: 9.24, z: -0.6, yaw: Math.PI },
-  { floor: 0, x: -2.2, y: 0.24, z: 1.4, yaw: 0 }
+  { floor: 3, x: -3.3, y: 12.90, z: 2.65, yaw: Math.PI },
+  { floor: 3, x: -1.5, y: 12.90, z: 1.30, yaw: -Math.PI / 2 },
+  { floor: 3, x: -4.1, y: 12.90, z: -2.40, yaw: Math.PI },
+  { floor: 3, x: -0.4, y: 12.90, z: 3.35, yaw: Math.PI },
+  { floor: 3, x: 1.6, y: 12.90, z: -0.55, yaw: Math.PI },
+  { floor: 0, x: -0.6, y: 0.30, z: 0.35, yaw: Math.PI },
+  { floor: 0, x: 1.0, y: 0.30, z: 0.35, yaw: Math.PI },
+  { floor: 3, x: 2.9, y: 12.90, z: -0.75, yaw: Math.PI },
+  { floor: 0, x: -2.6, y: 0.30, z: 1.85, yaw: 0 }
 ]);
 
 export const ROOF_SPOTS_3D = Object.freeze([
-  { floor: 4, x: -2.9, y: 12.24, z: 0.6, yaw: 0 },
-  { floor: 4, x: -0.4, y: 12.24, z: 2.4, yaw: Math.PI },
-  { floor: 4, x: 1.8, y: 12.24, z: 1.9, yaw: Math.PI },
-  { floor: 4, x: 3.0, y: 12.24, z: -0.3, yaw: Math.PI },
-  { floor: 4, x: 3.5, y: 12.24, z: 2.2, yaw: 0.5 }
+  { floor: 4, x: -3.5, y: 17.10, z: 0.80, yaw: 0 },
+  { floor: 4, x: -0.4, y: 17.10, z: 3.05, yaw: Math.PI },
+  { floor: 4, x: 2.3, y: 17.10, z: 2.45, yaw: Math.PI },
+  { floor: 4, x: 3.8, y: 17.10, z: -0.25, yaw: Math.PI },
+  { floor: 4, x: 4.4, y: 17.10, z: 2.75, yaw: 0.5 }
 ]);
 
 export const CORGI_SPOTS_3D = Object.freeze([
-  { x: 0.3, y: 0.26, z: 1.95 },
-  { x: 1.1, y: 0.26, z: 1.55 },
-  { x: -0.6, y: 0.26, z: 1.75 },
-  { x: 0.4, y: 0.26, z: 1.15 }
+  { x: 0.4, y: 0.32, z: 2.2 },
+  { x: 1.4, y: 0.32, z: 1.7 },
+  { x: -0.7, y: 0.32, z: 2.0 },
+  { x: 0.5, y: 0.32, z: 1.3 }
 ]);
 
 export const FLOOR_CUTAWAY_MAX = Object.freeze({
@@ -72,12 +72,12 @@ export const FLOOR_CUTAWAY_MAX = Object.freeze({
 });
 
 export const FLOOR_CAMERA_TARGETS = Object.freeze({
-  all: { targetY: 7.2, orthoZoom: 1.0, perspDist: 25.5 },
-  roof: { targetY: 13.5, orthoZoom: 2.1, perspDist: 13.5 },
-  "4f": { targetY: 10.5, orthoZoom: 2.1, perspDist: 13.5 },
-  "3f": { targetY: 7.5, orthoZoom: 2.1, perspDist: 13.5 },
-  "2f": { targetY: 4.5, orthoZoom: 2.1, perspDist: 13.5 },
-  "1f": { targetY: 1.5, orthoZoom: 2.1, perspDist: 13.5 }
+  all: { targetY: 10.2, orthoZoom: 1.0, perspDist: 34.0 },
+  roof: { targetY: 18.8, orthoZoom: 2.05, perspDist: 17.5 },
+  "4f": { targetY: 14.7, orthoZoom: 2.05, perspDist: 17.5 },
+  "3f": { targetY: 10.5, orthoZoom: 2.05, perspDist: 17.5 },
+  "2f": { targetY: 6.3, orthoZoom: 2.05, perspDist: 17.5 },
+  "1f": { targetY: 2.1, orthoZoom: 2.05, perspDist: 17.5 }
 });
 
 export function build3DFloorPath(startNode, targetNode) {
