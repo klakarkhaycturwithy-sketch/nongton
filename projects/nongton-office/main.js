@@ -161,6 +161,11 @@ function createMainWindow() {
   });
 
   runtime.mainWindow.loadFile(path.join(PROJECT_ROOT, "src", "renderer", "index.html"));
+  runtime.mainWindow.webContents.on("console-message", (event) => {
+    if (event.level >= 2) {
+      process.stderr.write(`[renderer-error] ${event.message}\n`);
+    }
+  });
   runtime.mainWindow.webContents.once("did-finish-load", () => {
     if (runtime.widgetMode) {
       applyWidgetGeometry(true);
@@ -246,6 +251,11 @@ function registerIpcHandlers() {
     status: runtime.currentStatus,
     widgetMode: runtime.widgetMode
   }));
+  ipcMain.handle("office:load-glb", () => {
+    const glbPath = path.join(PROJECT_ROOT, "assets", "models", "nongton-office-5f.glb");
+    const fileBuf = fs.readFileSync(glbPath);
+    return fileBuf.buffer.slice(fileBuf.byteOffset, fileBuf.byteOffset + fileBuf.byteLength);
+  });
   ipcMain.handle("office:toggle-widget-mode", () => applyWidgetGeometry(!runtime.widgetMode));
   ipcMain.handle("office:trigger-demo", () => writeDemoStatus());
   ipcMain.handle("office:reset-status", () => writeResetStatus());

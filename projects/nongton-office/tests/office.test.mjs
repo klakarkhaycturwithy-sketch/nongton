@@ -232,3 +232,20 @@ test("idle team relaxes across 1F, 4F, and Rooftop autonomously and moves to 2F/
   assert.equal(firstActor.floor, 2);
   assert.equal(firstActor.motion, "seated");
 });
+
+test("vendored Three.js ESM core and addons exist inside src/vendor/three for safe ASAR packaging", () => {
+  const requiredVendorFiles = [
+    "build/three.module.js",
+    "build/three.core.js",
+    "addons/controls/OrbitControls.js",
+    "addons/loaders/GLTFLoader.js",
+    "addons/utils/BufferGeometryUtils.js",
+    "addons/utils/SkeletonUtils.js"
+  ];
+  for (const relPath of requiredVendorFiles) {
+    assert.ok(
+      fs.existsSync(path.join(PROJECT_ROOT, "src", "vendor", "three", relPath)),
+      `Missing vendored Three.js file: ${relPath}`
+    );
+  }
+});

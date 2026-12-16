@@ -1,6 +1,6 @@
 {
   "name": "nongton-office",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "Nongton Office 3D - True Low-Poly Pixel-Art 5-floor office built in Blender and rendered live at 60 FPS with Three.js.",
   "main": "main.js",
@@ -9,9 +9,10 @@
     "icon": "node scripts/build-icon.js",
     "sprites": "node scripts/build-sprites.js",
     "textures": "node scripts/build-3d-textures.js",
+    "vendor": "node scripts/sync-vendor-three.js",
     "status": "node scripts/set-status.js",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-desktop-shortcut.ps1",
-    "build:win": "node scripts/build-icon.js && node scripts/build-sprites.js && electron-builder --win nsis portable",
+    "build:win": "node scripts/build-icon.js && node scripts/build-sprites.js && node scripts/sync-vendor-three.js && electron-builder --win nsis portable",
     "test": "node --test tests/"
   },
   "build": {
@@ -27,9 +28,7 @@
       "config/**/*",
       "src/**/*",
       "assets/**/*",
-      "!assets/models/*.blend*",
-      "node_modules/three/build/**/*",
-      "node_modules/three/examples/jsm/**/*"
+      "!assets/models/*.blend*"
     ],
     "win": {
       "icon": "assets/app-icon.ico",

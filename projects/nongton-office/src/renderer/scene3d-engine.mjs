@@ -93,7 +93,7 @@ export async function createThreeOfficeEngine(canvas) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xdfd8cb);
@@ -127,7 +127,8 @@ export async function createThreeOfficeEngine(canvas) {
   controls.update();
 
   const loader = new GLTFLoader();
-  const gltf = await loader.loadAsync("../../assets/models/nongton-office-5f.glb");
+  const glbBytes = await window.officeApi.loadModelBytes();
+  const gltf = await loader.parseAsync(glbBytes, "");
   const modelRoot = gltf.scene;
   const outlineSegments = [];
   applyPixelTexturesAndOutlines(modelRoot, outlineSegments);
