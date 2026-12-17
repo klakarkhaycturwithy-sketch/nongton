@@ -313,6 +313,46 @@ def add_window_frame(col, win_name, center, size_wh, rot_z, mats):
         add_box(col, f"{win_name}_{tag}", (px, py, wz), (0.09, 0.14, height), mats["wood_dark"], rot_z=rot_z)
 
 
+def add_hinged_door(col, pivot_name, center, width, height, mats, is_glass=False):
+    dx, dy, dz = center
+    add_box(col, f"{pivot_name}_JambL", (dx - width * 0.5 - 0.06, dy, dz + height * 0.5), (0.12, 0.22, height + 0.12), mats["wood_dark"])
+    add_box(col, f"{pivot_name}_JambR", (dx + width * 0.5 + 0.06, dy, dz + height * 0.5), (0.12, 0.22, height + 0.12), mats["wood_dark"])
+    add_box(col, f"{pivot_name}_Header", (dx, dy, dz + height + 0.08), (width + 0.24, 0.24, 0.14), mats["wood_dark"])
+
+    pivot = bpy.data.objects.new(pivot_name, None)
+    pivot.location = (dx - width * 0.5, dy, dz)
+    col.objects.link(pivot)
+
+    if is_glass:
+        add_box(col, f"{pivot_name}_FrameB", (width * 0.5, 0.0, 0.14), (width, 0.10, 0.28), mats["wood_mid"], parent=pivot)
+        add_box(col, f"{pivot_name}_FrameT", (width * 0.5, 0.0, height - 0.10), (width, 0.10, 0.20), mats["wood_mid"], parent=pivot)
+        add_box(col, f"{pivot_name}_StileL", (0.08, 0.0, height * 0.5), (0.14, 0.10, height), mats["wood_mid"], parent=pivot)
+        add_box(col, f"{pivot_name}_StileR", (width - 0.08, 0.0, height * 0.5), (0.14, 0.10, height), mats["wood_mid"], parent=pivot)
+        add_box(col, f"{pivot_name}_Pane", (width * 0.5, 0.0, height * 0.52), (width - 0.28, 0.05, height - 0.48), mats["glass"], parent=pivot)
+    else:
+        add_box(col, f"{pivot_name}_Panel", (width * 0.5, 0.0, height * 0.5), (width - 0.04, 0.11, height - 0.04), mats["wood_mid"], parent=pivot)
+        add_box(col, f"{pivot_name}_Trim", (width * 0.5, -0.05, height * 0.5), (width - 0.26, 0.04, height - 0.32), mats["wood_dark"], parent=pivot)
+    add_box(col, f"{pivot_name}_KnobF", (width - 0.18, -0.09, height * 0.45), (0.09, 0.09, 0.09), mats["brass"], parent=pivot)
+    add_box(col, f"{pivot_name}_KnobB", (width - 0.18, 0.09, height * 0.45), (0.09, 0.09, 0.09), mats["brass"], parent=pivot)
+    return pivot
+
+
+def add_stair_flight(col, stair_name, x_pos, y_start, y_end, z_start, z_end, width, steps, mats):
+    dy_step = (y_end - y_start) / steps
+    dz_step = (z_end - z_start) / steps
+    for idx in range(steps):
+        sy = y_start + (idx + 0.5) * dy_step
+        sz = z_start + (idx + 0.5) * dz_step
+        add_box(col, f"{stair_name}_Step{idx}", (x_pos, sy, sz), (width, abs(dy_step) + 0.08, 0.14), mats["wood_mid"])
+    mid_y = (y_start + y_end) * 0.5
+    mid_z = (z_start + z_end) * 0.5 + 0.85
+    slope_len = math.hypot(y_end - y_start, z_end - z_start)
+    pitch = math.atan2(z_end - z_start, y_end - y_start)
+    add_box(col, f"{stair_name}_Rail", (x_pos + width * 0.48, mid_y, mid_z), (0.09, slope_len, 0.09), mats["wood_dark"], rot_euler=(pitch, 0.0, 0.0))
+    add_box(col, f"{stair_name}_PostB", (x_pos + width * 0.48, y_start, z_start + 0.45), (0.10, 0.10, 0.90), mats["wood_dark"])
+    add_box(col, f"{stair_name}_PostT", (x_pos + width * 0.48, y_end, z_end + 0.45), (0.10, 0.10, 0.90), mats["wood_dark"])
+
+
 def add_bridge_posts(col, br_name, idx, px, py, z_top, width, rot_z, mats):
     c_val = math.cos(rot_z)
     s_val = math.sin(rot_z)

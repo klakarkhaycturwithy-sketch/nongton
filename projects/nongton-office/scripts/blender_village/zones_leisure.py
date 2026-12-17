@@ -1,13 +1,11 @@
-import math
-import bpy
 from .primitives import (
     ensure_collection,
-    make_material,
     add_box,
     add_cyl,
     add_fence_run,
     add_picnic_table,
-    add_beanbag
+    add_beanbag,
+    add_hinged_door
 )
 
 
@@ -17,8 +15,9 @@ def build_recreation_cottage(mats, anim_col):
     add_box(col, "Lng_DeckBase", (lx, ly - 0.5, 0.34), (10.6, 9.2, 0.56), mats["wood_deck"])
     add_box(col, "Lng_Steps", (lx - 2.0, ly - 5.45, 0.18), (2.8, 0.92, 0.34), mats["wood_mid"])
     add_fence_run(col, "Lng_DeckRailL", (lx - 5.15, ly - 4.95), (lx - 5.15, ly + 3.95), 0.62, mats, height=0.78)
-    add_fence_run(col, "Lng_DeckRailF1", (lx - 5.15, ly - 4.95), (lx - 3.45, ly - 4.95), 0.62, mats, height=0.78)
-    add_fence_run(col, "Lng_DeckRailF2", (lx - 0.55, ly - 4.95), (lx + 5.15, ly - 4.95), 0.62, mats, height=0.78)
+    add_fence_run(col, "Lng_DeckRailF1", (lx - 5.15, ly - 4.95), (lx - 2.75, ly - 4.95), 0.62, mats, height=0.78)
+    add_fence_run(col, "Lng_DeckRailF2", (lx - 1.25, ly - 4.95), (lx + 5.15, ly - 4.95), 0.62, mats, height=0.78)
+    add_hinged_door(col, "Door_lounge_Pivot", (10.6, -6.55, 0.62), 1.35, 1.05, mats, is_glass=False)
     add_fence_run(col, "Lng_DeckRailR", (lx + 5.15, ly - 4.95), (lx + 5.15, ly + 3.95), 0.62, mats, height=0.78)
     add_box(col, "Lng_WallBack", (lx, ly + 3.88, 2.42), (10.2, 0.32, 3.6), mats["wood_dark"])
     add_box(col, "Lng_WallRightBack", (lx + 5.02, ly + 2.25, 2.42), (0.32, 3.3, 3.6), mats["wood_dark"])
@@ -91,103 +90,4 @@ def build_sky_garden_zone(mats, anim_col):
     add_box(col, "BBQ_Embers", (19.6, 5.2, 1.19), (1.16, 0.58, 0.06), mats["red_paint"])
     add_box(col, "BBQ_PrepTable", (21.2, 4.0, 0.54), (1.0, 1.45, 0.86), mats["wood_mid"])
     add_beanbag(col, "Sky_Bean", (18.8, 2.8, 0.06), mats["bean_blue"])
-    return col
-
-
-def build_human_character(col, member, spawn_pos):
-    member_id = member["id"]
-    look = member["look"]
-    skin_m = make_material(f"CharSkin_{member_id}", color_hex=look["skin"], roughness=0.72)
-    hair_m = make_material(f"CharHair_{member_id}", color_hex=look["hair"], roughness=0.8)
-    shirt_m = make_material(f"CharShirt_{member_id}", color_hex=look["shirt"], roughness=0.78)
-    pants_m = make_material(f"CharPants_{member_id}", color_hex=look["pants"], roughness=0.82)
-    shoes_m = make_material(f"CharShoes_{member_id}", color_hex=look["shoes"], roughness=0.75)
-    eye_m = make_material("CharEyeDark", color_hex="#18181B", roughness=0.4)
-
-    root = bpy.data.objects.new(f"Char_{member_id}", None)
-    root.location = spawn_pos
-    col.objects.link(root)
-
-    add_box(col, f"{member_id}_Torso", (0.0, 0.0, 0.92), (0.48, 0.28, 0.52), shirt_m, parent=root)
-    leg_l = bpy.data.objects.new(f"{member_id}_Leg_L", None)
-    leg_l.location = (-0.13, 0.0, 0.66)
-    col.objects.link(leg_l)
-    leg_l.parent = root
-    add_box(col, f"{member_id}_LegLMesh", (0.0, 0.0, -0.24), (0.18, 0.20, 0.46), pants_m, parent=leg_l)
-    add_box(col, f"{member_id}_ShoeL", (0.0, -0.04, -0.52), (0.19, 0.26, 0.14), shoes_m, parent=leg_l)
-
-    leg_r = bpy.data.objects.new(f"{member_id}_Leg_R", None)
-    leg_r.location = (0.13, 0.0, 0.66)
-    col.objects.link(leg_r)
-    leg_r.parent = root
-    add_box(col, f"{member_id}_LegRMesh", (0.0, 0.0, -0.24), (0.18, 0.20, 0.46), pants_m, parent=leg_r)
-    add_box(col, f"{member_id}_ShoeR", (0.0, -0.04, -0.52), (0.19, 0.26, 0.14), shoes_m, parent=leg_r)
-
-    arm_l = bpy.data.objects.new(f"{member_id}_Arm_L", None)
-    arm_l.location = (-0.32, 0.0, 1.10)
-    col.objects.link(arm_l)
-    arm_l.parent = root
-    add_box(col, f"{member_id}_ArmLMesh", (0.0, 0.0, -0.20), (0.15, 0.16, 0.44), shirt_m, parent=arm_l)
-    add_box(col, f"{member_id}_HandL", (0.0, 0.0, -0.44), (0.13, 0.13, 0.12), skin_m, parent=arm_l)
-
-    arm_r = bpy.data.objects.new(f"{member_id}_Arm_R", None)
-    arm_r.location = (0.32, 0.0, 1.10)
-    col.objects.link(arm_r)
-    arm_r.parent = root
-    add_box(col, f"{member_id}_ArmRMesh", (0.0, 0.0, -0.20), (0.15, 0.16, 0.44), shirt_m, parent=arm_r)
-    add_box(col, f"{member_id}_HandR", (0.0, 0.0, -0.44), (0.13, 0.13, 0.12), skin_m, parent=arm_r)
-
-    head = bpy.data.objects.new(f"{member_id}_Head", None)
-    head.location = (0.0, 0.0, 1.38)
-    col.objects.link(head)
-    head.parent = root
-    add_box(col, f"{member_id}_Skull", (0.0, 0.0, 0.05), (0.42, 0.40, 0.42), skin_m, parent=head)
-    add_box(col, f"{member_id}_HairTop", (0.0, 0.03, 0.24), (0.46, 0.45, 0.18), hair_m, parent=head)
-    add_box(col, f"{member_id}_HairBack", (0.0, 0.19, 0.02), (0.45, 0.14, 0.44), hair_m, parent=head)
-    add_box(col, f"{member_id}_EyeL", (-0.10, -0.21, 0.05), (0.06, 0.03, 0.07), eye_m, parent=head)
-    add_box(col, f"{member_id}_EyeR", (0.10, -0.21, 0.05), (0.06, 0.03, 0.07), eye_m, parent=head)
-    return root
-
-
-def build_corgi_mascot(col, spawn_pos):
-    orange_m = make_material("Corgi_Orange", color_hex="#E39B4B", roughness=0.8)
-    cream_m = make_material("Corgi_Cream", color_hex="#FAF4E8", roughness=0.82)
-    nose_m = make_material("Corgi_Nose", color_hex="#1E1B18", roughness=0.45)
-
-    root = bpy.data.objects.new("Char_mascot", None)
-    root.location = spawn_pos
-    col.objects.link(root)
-
-    add_box(col, "mascot_Body", (0.0, 0.0, 0.28), (0.34, 0.62, 0.28), orange_m, parent=root)
-    add_box(col, "mascot_Belly", (0.0, -0.05, 0.20), (0.28, 0.50, 0.14), cream_m, parent=root)
-    for tag, lx, ly in (("FL", -0.11, -0.18), ("FR", 0.11, -0.18), ("BL", -0.11, 0.18), ("BR", 0.11, 0.18)):
-        add_box(col, f"mascot_Leg{tag}", (lx, ly, 0.10), (0.09, 0.09, 0.18), cream_m, parent=root)
-
-    head = bpy.data.objects.new("mascot_Head", None)
-    head.location = (0.0, -0.32, 0.42)
-    col.objects.link(head)
-    head.parent = root
-    add_box(col, "mascot_Skull", (0.0, 0.0, 0.04), (0.32, 0.30, 0.28), orange_m, parent=head)
-    add_box(col, "mascot_Snout", (0.0, -0.16, -0.02), (0.18, 0.14, 0.14), cream_m, parent=head)
-    add_box(col, "mascot_Nose", (0.0, -0.24, 0.01), (0.07, 0.05, 0.05), nose_m, parent=head)
-    add_box(col, "mascot_EarL", (-0.11, 0.02, 0.22), (0.08, 0.06, 0.16), orange_m, parent=head)
-    add_box(col, "mascot_EarR", (0.11, 0.02, 0.22), (0.08, 0.06, 0.16), orange_m, parent=head)
-
-    tail = bpy.data.objects.new("mascot_Tail", None)
-    tail.location = (0.0, 0.32, 0.34)
-    col.objects.link(tail)
-    tail.parent = root
-    add_box(col, "mascot_TailMesh", (0.0, 0.08, 0.04), (0.12, 0.18, 0.12), cream_m, parent=tail)
-    return root
-
-
-def build_all_characters(roster, layout):
-    col = ensure_collection("Village_Characters")
-    assign_map = layout["initialRelaxAssignment"]
-    relax_list = layout["relaxSpots"]
-    for member in roster["members"]:
-        spot = relax_list[assign_map.get(member["id"], 0)]
-        build_human_character(col, member, (spot["bx"], spot["by"], spot["bz"]))
-    corgi_home = layout["corgiSpots"][0]
-    build_corgi_mascot(col, (corgi_home["bx"], corgi_home["by"], corgi_home["bz"]))
     return col

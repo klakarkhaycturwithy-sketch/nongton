@@ -10,7 +10,9 @@ from .primitives import (
     add_bicycle,
     add_desk_pc,
     add_picnic_table,
-    add_window_frame
+    add_window_frame,
+    add_hinged_door,
+    add_stair_flight
 )
 
 
@@ -64,7 +66,8 @@ def build_dev_cottage_shell(col, mats):
     add_box(col, "Dev_Floor2", (cx, cy + 0.15, 3.54), (9.6, 7.0, 0.22), mats["wood_floor"])
     add_box(col, "Dev_ColFrontL", (cx - 4.68, cy - 3.52, 3.55), (0.32, 0.32, 6.2), mats["wood_dark"])
     add_box(col, "Dev_ColFrontR", (cx + 4.68, cy - 3.52, 3.55), (0.32, 0.32, 6.2), mats["wood_dark"])
-    add_box(col, "Dev_GlassFront", (cx + 2.55, cy - 3.52, 2.0), (4.0, 0.08, 3.05), mats["glass"])
+    add_box(col, "Dev_GlassFront", (cx + 1.9, cy - 3.52, 2.0), (2.7, 0.08, 3.05), mats["glass"])
+    add_hinged_door(col, "Door_dev_Pivot", (-12.6, -6.02, 0.44), 1.25, 2.35, mats, is_glass=True)
     add_box(col, "Dev_RoofBackSlope", (cx, cy + 1.85, 7.65), (10.8, 4.6, 0.24), mats["slate"], rot_euler=(0.46, 0.0, 0.0))
     add_gable_prism(col, "Dev_GableTri", (cx - 4.82, cy + 0.3, 6.8), 0.38, 6.8, 1.95, mats["brick"], axis="y")
     for idx in range(7):
@@ -89,8 +92,7 @@ def build_dev_cottage_interior(col, desks_cfg, mats):
     add_box(col, "Dev_ServerLeds", (cx - 4.15, cy + 2.48, 1.75), (0.64, 0.04, 1.35), mats["code_screen"], fit_unit=True)
     for idx, mx in enumerate((0.65, 2.55, 4.45)):
         add_box(col, f"Dev_GlassMull{idx}", (cx + mx, cy - 3.52, 2.0), (0.10, 0.16, 3.05), mats["glass_frame"])
-    for step in range(8):
-        add_box(col, f"Dev_Stair{step}", (cx - 4.1, cy - 1.5 + step * 0.42, 0.66 + step * 0.37), (0.98, 0.38, 0.14), mats["wood_mid"])
+    add_stair_flight(col, "Dev_Stair1F2F", -20.85, -4.1, -0.7, 0.44, 3.64, 1.05, 8, mats)
     add_box(col, "Dev_Bookcase2F", (cx - 4.25, cy + 2.65, 4.78), (0.56, 1.85, 2.25), mats["wood_mid"])
     for idx, b_mat in enumerate((mats["red_paint"], mats["blue_paint"], mats["green_paint"], mats["bean_yellow"])):
         add_box(col, f"Dev_Books{idx}", (cx - 4.02, cy + 2.0 + idx * 0.38, 5.05), (0.32, 0.28, 0.38), b_mat)
@@ -117,8 +119,10 @@ def build_creative_hub(desks_cfg, mats, anim_col):
     for sx in (-4.2, -1.4, 1.4, 4.2):
         for sy in (-3.3, 3.3):
             add_cyl(col, f"Cre_Stilt_{sx:.0f}_{sy:.0f}", (cx + sx, cy + sy, 0.28), 0.16, 0.80, mats["wood_dark"], segments=6)
-    add_fence_run(col, "Cre_RailS1", (cx - 4.6, cy - 3.65), (cx - 1.2, cy - 3.65), 0.75, mats, height=0.78)
-    add_fence_run(col, "Cre_RailS2", (cx + 1.5, cy - 3.65), (cx + 4.6, cy - 3.65), 0.75, mats, height=0.78)
+    add_fence_run(col, "Cre_RailS1", (cx - 4.6, cy - 3.65), (cx - 0.35, cy - 3.65), 0.75, mats, height=0.78)
+    add_fence_run(col, "Cre_RailS2", (cx + 1.15, cy - 3.65), (cx + 4.6, cy - 3.65), 0.75, mats, height=0.78)
+    add_hinged_door(col, "Door_creative_Pivot", (-7.6, 3.55, 0.74), 1.25, 2.25, mats, is_glass=True)
+    add_stair_flight(col, "Cre_Stair1F2F", -4.15, 4.2, 7.8, 0.74, 4.04, 1.05, 8, mats)
     add_fence_run(col, "Cre_RailE", (cx + 4.65, cy - 3.65), (cx + 4.65, cy + 3.65), 0.75, mats, height=0.78)
     add_box(col, "Cre_WallBack", (cx + 0.1, cy + 3.25, 2.38), (8.6, 0.28, 3.25), mats["plaster"])
     add_box(col, "Cre_WallLeft", (cx - 4.15, cy + 0.2, 2.38), (0.28, 6.2, 3.25), mats["plaster"])
@@ -170,7 +174,9 @@ def build_town_hall(desks_cfg, mats, anim_col):
     add_gable_prism(col, "TH_PorticoPed", (hx - 2.9, hy - 4.4, 3.38), 3.2, 1.75, 0.92, mats["stone_trim"], axis="x")
     for side, ox in (("L", -1.2), ("R", 1.2)):
         add_cyl(col, f"TH_Col{side}", (hx - 2.9 + ox, hy - 5.0, 1.78), 0.17, 2.92, mats["plaster"], segments=8)
-    add_box(col, "TH_Door", (hx - 2.9, hy - 3.76, 1.56), (1.38, 0.14, 2.25), mats["wood_dark"])
+    add_hinged_door(col, "Door_townhall_Pivot", (-5.4, 12.64, 0.52), 1.42, 2.35, mats, is_glass=False)
+    add_stair_flight(col, "TH_Stair1F2F", -6.4, 14.3, 17.7, 0.52, 3.86, 1.05, 8, mats)
+    add_stair_flight(col, "TH_Stair2FRoof", 1.9, 18.6, 15.0, 3.86, 7.36, 1.0, 8, mats)
     add_gable_prism(col, "TH_RoofL", (hx - 2.8, hy, 7.36), 5.4, 7.8, 2.55, mats["slate"], axis="x")
     tx, ty = hx - 2.8, hy - 0.8
     add_box(col, "TH_ClockTower", (tx, ty, 10.2), (2.5, 2.5, 2.85), mats["brick"])

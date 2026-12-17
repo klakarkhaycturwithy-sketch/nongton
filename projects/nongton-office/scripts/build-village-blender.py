@@ -12,7 +12,8 @@ if SCRIPT_DIR not in sys.path:
 from blender_village.primitives import build_material_palette
 from blender_village.zones_terrain import build_terrain_and_commons
 from blender_village.zones_work import build_entrance_zone, build_dev_cottage, build_creative_hub, build_town_hall
-from blender_village.zones_leisure import build_recreation_cottage, build_sky_garden_zone, build_all_characters
+from blender_village.zones_leisure import build_recreation_cottage, build_sky_garden_zone
+from blender_village.characters import build_all_characters
 
 
 def reset_empty_scene():
@@ -90,10 +91,10 @@ def main():
     build_town_hall(layout["desks"], mats, bpy.data.collections.get("Village_Animated"))
     build_recreation_cottage(mats, bpy.data.collections.get("Village_Animated"))
     build_sky_garden_zone(mats, bpy.data.collections.get("Village_Animated"))
-    build_all_characters(roster, layout)
+    build_all_characters(roster, layout, mats)
 
     setup_preview_camera_and_lights(scene)
-    print(f"VILLAGE_V08_OBJECTS={len(bpy.data.objects)}")
+    print(f"VILLAGE_V09_OBJECTS={len(bpy.data.objects)}")
 
     blend_path = os.path.join(PROJECT_ROOT, "assets", "models", "nongton-village.blend")
     glb_path = os.path.join(PROJECT_ROOT, "assets", "models", "nongton-village.glb")

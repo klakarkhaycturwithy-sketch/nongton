@@ -16,6 +16,7 @@ import {
 } from "../src/domain/status-model.mjs";
 import { buildVillageMapFromLayout, buildVillagePath } from "../src/renderer/village-map.mjs";
 import { createVillageSimulation, syncVillageStatus, stepVillageSimulation } from "../src/renderer/scene3d-simulation.mjs";
+import { resolveHeldProp } from "../src/renderer/scene3d-animator.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -145,10 +146,12 @@ test("village-layout aligns all 9 computer chairs mathematically and routes idle
 
   const bridgeRoute = buildVillagePath(
     { zone: "plaza", floor: 0, x: 1.8, y: 0.11, z: 4.1 },
-    villageMap.workSpots["backend-lead"],
-    villageMap.portals
+    villageMap.workSpots["qa-ops-lead"],
+    villageMap
   );
-  assert.ok(bridgeRoute.length >= 4, "Expected multi-waypoint bridge path between plaza and dev cottage");
+  assert.ok(bridgeRoute.length >= 7, "Expected bridge + doorway + 1F->2F stair waypoints to Dev 2F");
+  assert.ok(bridgeRoute.some((pt) => pt.doorId === "dev"), "Expected Dev doorway waypoint");
+  assert.ok(bridgeRoute.some((pt) => pt.climb === true), "Expected stair climb waypoint to 2F");
 
   const sim = createVillageSimulation(ROSTER, LAYOUT, null);
   const zoneCounts = { plaza: 0, lounge: 0, garden: 0 };
@@ -171,16 +174,52 @@ test("village-layout aligns all 9 computer chairs mathematically and routes idle
     statusDoc = applyTeamUpdate(statusDoc, { teamId: memberId, state: "working", task: "Desk coding" }, TEAM_IDS);
   }
   syncVillageStatus(sim, statusDoc);
-  for (let tick = 0; tick < 800; tick += 1) {
+  for (let tick = 0; tick < 1200; tick += 1) {
     stepVillageSimulation(sim, 0.05);
   }
   for (const actor of sim.actors) {
     const expected = villageMap.workSpots[actor.id];
     assert.equal(actor.zone, expected.zone);
+    assert.equal(actor.floor, expected.floor);
     assert.equal(actor.motion, "seated");
     assert.ok(Math.abs(actor.x - expected.x) < 0.01);
     assert.ok(Math.abs(actor.z - expected.z) < 0.01);
   }
+});
+
+test("hinged doors open in ~0.35s, hold 0.9s, close in ~0.7s, and held props match activities", () => {
+  const sim = createVillageSimulation(ROSTER, LAYOUT, null);
+  const devDoor = sim.doors.find((door) => door.id === "dev");
+  assert.ok(devDoor, "Missing dev hinged door");
+  assert.equal(devDoor.openFrac, 0);
+
+  const actor = sim.actors[0];
+  actor.x = devDoor.x;
+  actor.y = devDoor.y;
+  actor.z = devDoor.z + 0.5;
+  actor.motion = "walking";
+  for (let step = 0; step < 8; step += 1) {
+    stepVillageSimulation(sim, 0.05);
+  }
+  assert.ok(devDoor.openFrac >= 0.95, `Expected door to open within 0.4s, got ${devDoor.openFrac}`);
+
+  actor.x = 20;
+  actor.z = 20;
+  for (let step = 0; step < 12; step += 1) {
+    stepVillageSimulation(sim, 0.05);
+  }
+  assert.ok(devDoor.openFrac >= 0.95, "Expected door to stay held open for 0.9s");
+
+  for (let step = 0; step < 30; step += 1) {
+    stepVillageSimulation(sim, 0.05);
+  }
+  assert.equal(devDoor.openFrac, 0, "Expected door to close smoothly after hold window");
+
+  assert.equal(resolveHeldProp({ state: "reviewing", motion: "walking", activity: "stand", coffeeCarryTimer: 0 }), "clipboard");
+  assert.equal(resolveHeldProp({ state: "idle", motion: "walking", activity: "stand", coffeeCarryTimer: 12 }), "coffee");
+  assert.equal(resolveHeldProp({ state: "idle", motion: "idle", activity: "pool", coffeeCarryTimer: 0 }), "poolCue");
+  assert.equal(resolveHeldProp({ state: "idle", motion: "idle", activity: "pingpong", coffeeCarryTimer: 0 }), "paddle");
+  assert.equal(resolveHeldProp({ state: "idle", motion: "idle", activity: "bbq", coffeeCarryTimer: 0 }), "spatula");
 });
 
 test("4-phase time-of-day resolver maps hours accurately to morning, day, sunset, and night", async () => {

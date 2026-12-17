@@ -1,17 +1,44 @@
 import { buildVillageMapFromLayout, buildVillagePath } from "./village-map.mjs";
+import { lerpAngle, animateArticulatedActor, animateArticulatedCorgi } from "./scene3d-animator.mjs";
 
 const WALK_SPEED = 5.4;
-const CORGI_SPEED = 1.6;
+const CLIMB_SPEED = 2.85;
+const CORGI_SPEED = 1.65;
 
 function findLimbs(rootObj, prefix) {
   return {
     root: rootObj,
+    bodyPivot: rootObj?.getObjectByName(`${prefix}_BodyPivot`) || null,
     legL: rootObj?.getObjectByName(`${prefix}_Leg_L`) || null,
     legR: rootObj?.getObjectByName(`${prefix}_Leg_R`) || null,
+    shinL: rootObj?.getObjectByName(`${prefix}_Shin_L`) || null,
+    shinR: rootObj?.getObjectByName(`${prefix}_Shin_R`) || null,
     armL: rootObj?.getObjectByName(`${prefix}_Arm_L`) || null,
     armR: rootObj?.getObjectByName(`${prefix}_Arm_R`) || null,
-    head: rootObj?.getObjectByName(`${prefix}_Head`) || null
+    forearmL: rootObj?.getObjectByName(`${prefix}_Forearm_L`) || null,
+    forearmR: rootObj?.getObjectByName(`${prefix}_Forearm_R`) || null,
+    head: rootObj?.getObjectByName(`${prefix}_Head`) || null,
+    props: {
+      coffee: rootObj?.getObjectByName(`${prefix}_Prop_Coffee`) || null,
+      poolCue: rootObj?.getObjectByName(`${prefix}_Prop_PoolCue`) || null,
+      paddle: rootObj?.getObjectByName(`${prefix}_Prop_Paddle`) || null,
+      clipboard: rootObj?.getObjectByName(`${prefix}_Prop_Clipboard`) || null,
+      spatula: rootObj?.getObjectByName(`${prefix}_Prop_Spatula`) || null
+    }
   };
+}
+
+function initHingedDoors(villageMap, sceneRoot) {
+  const doors = [];
+  for (const spec of Object.values(villageMap.doors || {})) {
+    doors.push({
+      ...spec,
+      node: sceneRoot ? sceneRoot.getObjectByName(spec.pivotName) : null,
+      openFrac: 0,
+      holdTimer: 0
+    });
+  }
+  return doors;
 }
 
 function nextRoamDelay(seedOffset = 0) {
@@ -25,10 +52,7 @@ export function createVillageSimulation(roster, layout, sceneRoot) {
     const relaxSpot = villageMap.relaxSpots[spotIdx];
     const celebrateSpot = villageMap.celebrateSpots[idx % villageMap.celebrateSpots.length];
     const node = sceneRoot ? sceneRoot.getObjectByName(`Char_${member.id}`) : null;
-    if (node) {
-      node.position.set(relaxSpot.x, relaxSpot.y, relaxSpot.z);
-      node.rotation.y = relaxSpot.yaw;
-    }
+    const limbs = findLimbs(node, member.id);
     return {
       id: member.id,
       member,
@@ -38,24 +62,26 @@ export function createVillageSimulation(roster, layout, sceneRoot) {
       y: relaxSpot.y,
       z: relaxSpot.z,
       yaw: relaxSpot.yaw,
+      targetYaw: relaxSpot.yaw,
       state: "idle",
       task: "",
       motion: relaxSpot.posture === "sit" ? "seated" : "idle",
+      activity: relaxSpot.activity || "stand",
+      isClimbing: false,
+      doorPushTimer: 0,
+      coffeeCarryTimer: relaxSpot.activity === "coffee" ? 18 : 0,
       waypoints: [],
       relaxSpotIdx: spotIdx,
       relaxSpot,
       celebrateSpot,
       roamTimer: 10 + idx * 2.3,
       clock: idx * 0.6,
-      limbs: findLimbs(node, member.id)
+      limbs
     };
   });
 
   const mascotHome = villageMap.corgiSpots[0];
   const mascotNode = sceneRoot ? sceneRoot.getObjectByName("Char_mascot") : null;
-  if (mascotNode) {
-    mascotNode.position.set(mascotHome.x, mascotHome.y, mascotHome.z);
-  }
   const mascot = {
     id: roster.mascot.id,
     nameTh: roster.mascot.nameTh,
@@ -68,11 +94,27 @@ export function createVillageSimulation(roster, layout, sceneRoot) {
     pauseTimer: 2.2,
     clock: 0,
     node: mascotNode,
+    bodyPivot: mascotNode?.getObjectByName("mascot_BodyPivot") || null,
     tail: mascotNode?.getObjectByName("mascot_Tail") || null,
-    head: mascotNode?.getObjectByName("mascot_Head") || null
+    head: mascotNode?.getObjectByName("mascot_Head") || null,
+    legFL: mascotNode?.getObjectByName("mascot_Leg_FL") || null,
+    legFR: mascotNode?.getObjectByName("mascot_Leg_FR") || null,
+    legBL: mascotNode?.getObjectByName("mascot_Leg_BL") || null,
+    legBR: mascotNode?.getObjectByName("mascot_Leg_BR") || null
   };
 
-  return { actors, mascot, mission: "", villageMap };
+  for (const actor of actors) {
+    animateArticulatedActor(actor);
+  }
+  animateArticulatedCorgi(mascot, false);
+
+  return {
+    actors,
+    mascot,
+    doors: initHingedDoors(villageMap, sceneRoot),
+    mission: "",
+    villageMap
+  };
 }
 
 function resolveSpotForState(sim, actor, stateName) {
@@ -131,47 +173,9 @@ export function syncVillageStatus(sim, officeStatus) {
     actor.waypoints = buildVillagePath(
       { zone: actor.zone, floor: actor.floor, x: actor.x, y: actor.y, z: actor.z },
       dest,
-      sim.villageMap.portals
+      sim.villageMap
     );
     actor.motion = "walking";
-  }
-}
-
-function animateHumanLimbs(actor) {
-  const { root, legL, legR, armL, armR, head } = actor.limbs;
-  if (!root) {
-    return;
-  }
-  const hopY = actor.state === "done" && actor.motion !== "walking"
-    ? Math.abs(Math.sin(actor.clock * 7)) * 0.25
-    : 0;
-  const seatDrop = actor.motion === "seated" && actor.state !== "done" ? -0.14 : 0;
-  root.position.set(actor.x, actor.y + hopY + seatDrop, actor.z);
-  root.rotation.y = actor.yaw;
-
-  if (actor.motion === "walking") {
-    const swing = Math.sin(actor.clock * 11) * 0.55;
-    if (legL) legL.rotation.x = swing;
-    if (legR) legR.rotation.x = -swing;
-    if (armL) armL.rotation.x = -swing * 0.8;
-    if (armR) armR.rotation.x = swing * 0.8;
-    return;
-  }
-  if (legL) legL.rotation.x = actor.motion === "seated" ? -0.92 : 0;
-  if (legR) legR.rotation.x = actor.motion === "seated" ? -0.92 : 0;
-  if (actor.state === "working" || actor.state === "reviewing") {
-    const typeBob = Math.sin(actor.clock * 16) * 0.14;
-    if (armL) armL.rotation.x = -1.16 + typeBob;
-    if (armR) armR.rotation.x = -1.16 - typeBob;
-  } else if (actor.state === "done") {
-    if (armL) armL.rotation.x = -2.4;
-    if (armR) armR.rotation.x = -2.4;
-  } else {
-    if (armL) armL.rotation.x = Math.sin(actor.clock * 2) * 0.08;
-    if (armR) armR.rotation.x = -Math.sin(actor.clock * 2) * 0.08;
-  }
-  if (head) {
-    head.rotation.y = Math.sin(actor.clock * 1.4) * 0.14;
   }
 }
 
@@ -183,6 +187,9 @@ function triggerIdleRoam(sim, actor, dt) {
   if (actor.roamTimer > 0) {
     return;
   }
+  if (actor.activity === "coffee") {
+    actor.coffeeCarryTimer = 18.0;
+  }
   const nextIdx = pickFreeRelaxSpotIndex(sim, actor);
   actor.relaxSpotIdx = nextIdx;
   actor.relaxSpot = sim.villageMap.relaxSpots[nextIdx];
@@ -190,33 +197,41 @@ function triggerIdleRoam(sim, actor, dt) {
   actor.waypoints = buildVillagePath(
     { zone: actor.zone, floor: actor.floor, x: actor.x, y: actor.y, z: actor.z },
     actor.relaxSpot,
-    sim.villageMap.portals
+    sim.villageMap
   );
   actor.motion = "walking";
 }
 
 function advanceActor(sim, actor, dt) {
   actor.clock += dt;
+  actor.doorPushTimer = Math.max(0, actor.doorPushTimer - dt);
+  if (actor.coffeeCarryTimer > 0 && actor.activity !== "coffee") {
+    actor.coffeeCarryTimer = Math.max(0, actor.coffeeCarryTimer - dt);
+  }
   if (actor.waypoints.length === 0) {
+    actor.isClimbing = false;
+    actor.yaw = lerpAngle(actor.yaw, actor.targetYaw, Math.min(1, dt * 8));
     triggerIdleRoam(sim, actor, dt);
-    animateHumanLimbs(actor);
+    animateArticulatedActor(actor);
     return;
   }
   const target = actor.waypoints[0];
+  actor.isClimbing = Boolean(target.climb);
   const dx = target.x - actor.x;
   const dy = target.y - actor.y;
   const dz = target.z - actor.z;
   const dist = Math.hypot(dx, dy, dz);
-  const maxStep = WALK_SPEED * dt;
+  const maxStep = (actor.isClimbing ? CLIMB_SPEED : WALK_SPEED) * dt;
 
   if (dist > maxStep) {
     actor.x += (dx / dist) * maxStep;
     actor.y += (dy / dist) * maxStep;
     actor.z += (dz / dist) * maxStep;
     if (Math.hypot(dx, dz) > 0.02) {
-      actor.yaw = Math.atan2(dx, dz);
+      actor.targetYaw = Math.atan2(dx, dz);
+      actor.yaw = lerpAngle(actor.yaw, actor.targetYaw, Math.min(1, dt * 11));
     }
-    animateHumanLimbs(actor);
+    animateArticulatedActor(actor);
     return;
   }
   actor.x = target.x;
@@ -227,22 +242,51 @@ function advanceActor(sim, actor, dt) {
   actor.waypoints.shift();
   if (actor.waypoints.length === 0) {
     const finalSpot = resolveSpotForState(sim, actor, actor.state);
-    actor.yaw = finalSpot.yaw;
+    actor.targetYaw = finalSpot.yaw;
+    actor.activity = finalSpot.activity || "stand";
+    actor.isClimbing = false;
+    if (actor.activity === "coffee") {
+      actor.coffeeCarryTimer = 18.0;
+    }
     actor.motion = actor.state === "idle" && finalSpot.posture !== "sit" ? "idle" : "seated";
   }
-  animateHumanLimbs(actor);
+  animateArticulatedActor(actor);
+}
+
+function stepHingedDoors(sim, dt) {
+  const timing = sim.villageMap.doorTiming;
+  for (const door of sim.doors) {
+    let triggered = false;
+    for (const actor of sim.actors) {
+      const horizDist = Math.hypot(actor.x - door.x, actor.z - door.z);
+      const vertDist = Math.abs(actor.y - door.y);
+      if (horizDist <= timing.triggerRadius && vertDist <= 1.8) {
+        triggered = true;
+        if (door.openFrac < 0.85 && actor.motion === "walking") {
+          actor.doorPushTimer = 0.35;
+        }
+      }
+    }
+    if (triggered) {
+      door.holdTimer = timing.holdSec;
+      door.openFrac = Math.min(1, door.openFrac + dt / timing.openSec);
+    } else if (door.holdTimer > 0) {
+      door.holdTimer = Math.max(0, door.holdTimer - dt);
+    } else {
+      door.openFrac = Math.max(0, door.openFrac - dt / timing.closeSec);
+    }
+    if (door.node) {
+      const eased = door.openFrac * door.openFrac * (3 - 2 * door.openFrac);
+      door.node.rotation.y = eased * timing.openAngleRad;
+    }
+  }
 }
 
 function advanceMascot(sim, mascot, dt) {
   mascot.clock += dt;
-  if (mascot.tail) {
-    mascot.tail.rotation.y = Math.sin(mascot.clock * 11) * 0.45;
-  }
   if (mascot.pauseTimer > 0) {
     mascot.pauseTimer -= dt;
-    if (mascot.node) {
-      mascot.node.position.set(mascot.x, mascot.y, mascot.z);
-    }
+    animateArticulatedCorgi(mascot, false);
     return;
   }
   const spots = sim.villageMap.corgiSpots;
@@ -254,18 +298,15 @@ function advanceMascot(sim, mascot, dt) {
   if (dist > step) {
     mascot.x += (dx / dist) * step;
     mascot.z += (dz / dist) * step;
-    mascot.yaw = Math.atan2(dx, dz);
-    if (mascot.node) {
-      const hop = Math.abs(Math.sin(mascot.clock * 12)) * 0.07;
-      mascot.node.position.set(mascot.x, mascot.y + hop, mascot.z);
-      mascot.node.rotation.y = mascot.yaw;
-    }
+    mascot.yaw = lerpAngle(mascot.yaw, Math.atan2(dx, dz), Math.min(1, dt * 10));
+    animateArticulatedCorgi(mascot, true);
     return;
   }
   mascot.x = dest.x;
   mascot.z = dest.z;
   mascot.spotIdx = (mascot.spotIdx + 1) % spots.length;
-  mascot.pauseTimer = 3.0;
+  mascot.pauseTimer = 3.2;
+  animateArticulatedCorgi(mascot, false);
 }
 
 export function stepVillageSimulation(sim, dt) {
@@ -273,5 +314,6 @@ export function stepVillageSimulation(sim, dt) {
   for (const actor of sim.actors) {
     advanceActor(sim, actor, safeDt);
   }
+  stepHingedDoors(sim, safeDt);
   advanceMascot(sim, sim.mascot, safeDt);
 }
