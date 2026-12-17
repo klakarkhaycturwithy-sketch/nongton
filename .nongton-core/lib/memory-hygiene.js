@@ -10,7 +10,7 @@ function ensureDir(dirPath) {
 }
 
 function formatStamp(dateObj) {
-  const padTwo = (val) => String(val).padStart(2, "0");
+  const padTwo = (digitValue) => String(digitValue).padStart(2, "0");
   return `${dateObj.getFullYear()}${padTwo(dateObj.getMonth() + 1)}${padTwo(dateObj.getDate())}-${padTwo(dateObj.getHours())}${padTwo(dateObj.getMinutes())}${padTwo(dateObj.getSeconds())}`;
 }
 

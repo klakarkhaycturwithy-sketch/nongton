@@ -1,4 +1,4 @@
-import { buildVillageMapFromLayout, buildVillagePath } from "./village-map.mjs";
+import { buildVillageMapFromLayout, buildVillagePath, resolveCrewPodSpot } from "./village-map.mjs";
 import { lerpAngle, animateArticulatedActor, animateArticulatedCorgi } from "./scene3d-animator.mjs";
 
 const WALK_SPEED = 5.4;
@@ -45,9 +45,8 @@ function nextRoamDelay(seedOffset = 0) {
   return 13 + ((Math.random() * 14 + seedOffset) % 14);
 }
 
-export function createVillageSimulation(roster, layout, sceneRoot) {
-  const villageMap = buildVillageMapFromLayout(layout);
-  const actors = roster.members.map((member, idx) => {
+function buildHeadActors(roster, villageMap, sceneRoot) {
+  return (roster.members || []).map((member, idx) => {
     const spotIdx = villageMap.initialRelaxAssignment[member.id] ?? (idx % villageMap.relaxSpots.length);
     const relaxSpot = villageMap.relaxSpots[spotIdx];
     const celebrateSpot = villageMap.celebrateSpots[idx % villageMap.celebrateSpots.length];
@@ -56,6 +55,11 @@ export function createVillageSimulation(roster, layout, sceneRoot) {
     return {
       id: member.id,
       member,
+      isCrew: false,
+      departmentId: member.id,
+      parentTeamId: member.id,
+      realAgent: "",
+      visible: true,
       floor: relaxSpot.floor || 0,
       zone: relaxSpot.zone,
       x: relaxSpot.x,
@@ -79,6 +83,66 @@ export function createVillageSimulation(roster, layout, sceneRoot) {
       limbs
     };
   });
+}
+
+function buildCrewActors(roster, villageMap, sceneRoot) {
+  const crewActors = [];
+  for (const dept of roster.departments || []) {
+    const headDesk = villageMap.workSpots[dept.headId] || villageMap.workSpots["web-lead"];
+    (dept.crew || []).forEach((crewEntry, crewIdx) => {
+      const podSpot = resolveCrewPodSpot(headDesk, crewIdx);
+      const celebrateSpot = villageMap.celebrateSpots[(crewActors.length + crewIdx) % villageMap.celebrateSpots.length];
+      const node = sceneRoot ? sceneRoot.getObjectByName(`Char_${crewEntry.id}`) : null;
+      if (node) {
+        node.visible = false;
+      }
+      const limbs = findLimbs(node, crewEntry.id);
+      crewActors.push({
+        id: crewEntry.id,
+        member: {
+          ...crewEntry,
+          role: crewEntry.roleEn || crewEntry.roleTh,
+          agent: crewEntry.id
+        },
+        isCrew: true,
+        crewIndex: crewIdx,
+        departmentId: dept.id,
+        parentTeamId: dept.headId,
+        realAgent: "",
+        visible: false,
+        floor: podSpot.floor || 0,
+        zone: podSpot.zone,
+        x: podSpot.x,
+        y: podSpot.y,
+        z: podSpot.z,
+        yaw: podSpot.yaw,
+        targetYaw: podSpot.yaw,
+        state: "idle",
+        task: "",
+        motion: "idle",
+        activity: "stand",
+        isClimbing: false,
+        doorPushTimer: 0,
+        coffeeCarryTimer: 0,
+        waypoints: [],
+        relaxSpotIdx: -1,
+        relaxSpot: podSpot,
+        workSpot: podSpot,
+        celebrateSpot,
+        roamTimer: 999,
+        clock: crewIdx * 0.5,
+        limbs
+      });
+    });
+  }
+  return crewActors;
+}
+
+export function createVillageSimulation(roster, layout, sceneRoot) {
+  const villageMap = buildVillageMapFromLayout(layout);
+  const actors = buildHeadActors(roster, villageMap, sceneRoot);
+  const crewActors = buildCrewActors(roster, villageMap, sceneRoot);
+  const allActors = [...actors, ...crewActors];
 
   const mascotHome = villageMap.corgiSpots[0];
   const mascotNode = sceneRoot ? sceneRoot.getObjectByName("Char_mascot") : null;
@@ -103,21 +167,31 @@ export function createVillageSimulation(roster, layout, sceneRoot) {
     legBR: mascotNode?.getObjectByName("mascot_Leg_BR") || null
   };
 
-  for (const actor of actors) {
+  for (const actor of allActors) {
     animateArticulatedActor(actor);
   }
   animateArticulatedCorgi(mascot, false);
 
   return {
     actors,
+    crewActors,
+    allActors,
     mascot,
     doors: initHingedDoors(villageMap, sceneRoot),
     mission: "",
+    focusedDepartmentId: null,
+    lastOfficeStatus: null,
     villageMap
   };
 }
 
 function resolveSpotForState(sim, actor, stateName) {
+  if (actor.isCrew) {
+    if (stateName === "done") {
+      return actor.celebrateSpot;
+    }
+    return actor.workSpot;
+  }
   if (stateName === "done") {
     return actor.celebrateSpot;
   }
@@ -153,10 +227,78 @@ function pickFreeRelaxSpotIndex(sim, actor) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+function syncSingleCrewVisibility(sim, crewActor, teamEntry) {
+  const activeCrewList = Array.isArray(teamEntry.activeCrew) ? teamEntry.activeCrew : [];
+  const matchedSlot = activeCrewList.find((slot) => slot.slotId === crewActor.id) || null;
+  const isTeamActive = teamEntry.state !== "idle";
+  const isFocusedDept = sim.focusedDepartmentId === crewActor.departmentId;
+  const fallbackVisible = isTeamActive && activeCrewList.length === 0 && crewActor.crewIndex < 3;
+  const shouldShow = Boolean(matchedSlot || fallbackVisible || isFocusedDept);
+
+  const wasVisible = crewActor.visible;
+  crewActor.visible = shouldShow;
+  if (crewActor.limbs.root) {
+    crewActor.limbs.root.visible = shouldShow;
+  }
+  if (!shouldShow) {
+    crewActor.state = "idle";
+    crewActor.task = "";
+    crewActor.realAgent = "";
+    crewActor.waypoints = [];
+    return;
+  }
+
+  const nextState = matchedSlot ? matchedSlot.state : isTeamActive ? teamEntry.state : "idle";
+  const nextTask = matchedSlot ? matchedSlot.task : isTeamActive ? teamEntry.task : "";
+  const nextRealAgent = matchedSlot ? matchedSlot.realAgent || "" : "";
+  const stateChanged = crewActor.state !== nextState || !wasVisible;
+  crewActor.state = nextState;
+  crewActor.task = nextTask;
+  crewActor.realAgent = nextRealAgent;
+
+  const destSpot = resolveSpotForState(sim, crewActor, nextState);
+  if (!wasVisible) {
+    crewActor.zone = destSpot.zone;
+    crewActor.floor = destSpot.floor || 0;
+    crewActor.x = destSpot.x;
+    crewActor.y = destSpot.y;
+    crewActor.z = destSpot.z;
+    crewActor.yaw = destSpot.yaw;
+    crewActor.targetYaw = destSpot.yaw;
+    crewActor.waypoints = [];
+    crewActor.activity = nextState === "idle" ? "stand" : destSpot.activity || "type";
+    crewActor.motion = nextState === "idle" ? "idle" : "seated";
+    animateArticulatedActor(crewActor);
+    return;
+  }
+  if (stateChanged) {
+    crewActor.waypoints = buildVillagePath(
+      { zone: crewActor.zone, floor: crewActor.floor, x: crewActor.x, y: crewActor.y, z: crewActor.z },
+      destSpot,
+      sim.villageMap
+    );
+    crewActor.motion = "walking";
+  }
+}
+
+export function syncDynamicSquads(sim) {
+  const teamsMap = sim.lastOfficeStatus?.teams || {};
+  for (const crewActor of sim.crewActors) {
+    const teamEntry = teamsMap[crewActor.parentTeamId] || { state: "idle", task: "", activeCrew: [] };
+    syncSingleCrewVisibility(sim, crewActor, teamEntry);
+  }
+}
+
+export function setFocusedDepartment(sim, departmentId) {
+  sim.focusedDepartmentId = departmentId || null;
+  syncDynamicSquads(sim);
+}
+
 export function syncVillageStatus(sim, officeStatus) {
   sim.mission = officeStatus.mission || "";
+  sim.lastOfficeStatus = officeStatus;
   for (const actor of sim.actors) {
-    const entry = officeStatus.teams[actor.id] || { state: "idle", task: "" };
+    const entry = officeStatus.teams[actor.id] || { state: "idle", task: "", activeCrew: [] };
     const changed = actor.state !== entry.state;
     actor.state = entry.state;
     actor.task = entry.task;
@@ -177,10 +319,11 @@ export function syncVillageStatus(sim, officeStatus) {
     );
     actor.motion = "walking";
   }
+  syncDynamicSquads(sim);
 }
 
 function triggerIdleRoam(sim, actor, dt) {
-  if (actor.state !== "idle") {
+  if (actor.isCrew || actor.state !== "idle") {
     return;
   }
   actor.roamTimer -= dt;
@@ -203,6 +346,9 @@ function triggerIdleRoam(sim, actor, dt) {
 }
 
 function advanceActor(sim, actor, dt) {
+  if (!actor.visible) {
+    return;
+  }
   actor.clock += dt;
   actor.doorPushTimer = Math.max(0, actor.doorPushTimer - dt);
   if (actor.coffeeCarryTimer > 0 && actor.activity !== "coffee") {
@@ -257,7 +403,10 @@ function stepHingedDoors(sim, dt) {
   const timing = sim.villageMap.doorTiming;
   for (const door of sim.doors) {
     let triggered = false;
-    for (const actor of sim.actors) {
+    for (const actor of sim.allActors) {
+      if (!actor.visible) {
+        continue;
+      }
       const horizDist = Math.hypot(actor.x - door.x, actor.z - door.z);
       const vertDist = Math.abs(actor.y - door.y);
       if (horizDist <= timing.triggerRadius && vertDist <= 1.8) {
@@ -311,7 +460,7 @@ function advanceMascot(sim, mascot, dt) {
 
 export function stepVillageSimulation(sim, dt) {
   const safeDt = Math.min(0.05, Math.max(0.001, dt));
-  for (const actor of sim.actors) {
+  for (const actor of sim.allActors) {
     advanceActor(sim, actor, safeDt);
   }
   stepHingedDoors(sim, safeDt);

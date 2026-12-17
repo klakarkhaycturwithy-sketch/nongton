@@ -35,9 +35,9 @@ description: >-
    - `references/multi-agent-orchestrator.md` — คู่มือการทำงานแบบ Multi-Agent ที่เป็น Model-Agnostic (`fast-high` / `deep-high`), Adaptive Orchestration, และวงจร `Generator-Critic` สูงสุด 2 รอบ
    - `references/global-rules-guide.md` — คู่มือวิเคราะห์และจัดระเบียบกฎ Global ที่ขัดกันโดยไม่แตะไฟล์นอกโปรเจกต์
 
-2. **คลังโปรไฟล์ Sub-Agent ลำดับชั้น 2–3 ชั้น, เวิร์กโฟลว์ และตารางเส้นทางอัตโนมัติ (`.nongton-core/agent-registry.json`, `.nongton-core/agents/*.md`, `.nongton-core/agents/supervisors/*.md`, `.nongton-core/workflows/*.md`, `.nongton-core/evals/`, `.nongton-core/routing-matrix.json` — Hierarchical Core v4.0):**
-   - `.nongton-core/agent-registry.json` — ทะเบียนระบบ 2 ชั้น (**Tier 1:** 8 Domain Supervisors + **Tier 2:** 64 Specialist Leaf Slots พร้อม Lazy Loading สูงสุด 4 ตัวต่อขั้น)
-   - `.nongton-core/agents/supervisors/*.md` — โปรไฟล์หัวหน้ากลุ่มสายงานทั้ง 8 ด้าน (`web-lead`, `backend-lead`, `research-lead`, `security-lead`, `academic-lead`, `product-lead`, `qa-ops-lead`, `game-hub-lead`)
+2. **คลังโปรไฟล์ Sub-Agent ลำดับชั้น 2–3 ชั้น, เวิร์กโฟลว์ และตารางเส้นทางอัตโนมัติ (`.nongton-core/agent-registry.json`, `.nongton-core/agents/*.md`, `.nongton-core/agents/supervisors/*.md`, `.nongton-core/workflows/*.md`, `.nongton-core/evals/`, `.nongton-core/routing-matrix.json` — Hierarchical Core v4.1):**
+   - `.nongton-core/agent-registry.json` — ทะเบียนระบบ 2 ชั้น (**Tier 1:** 10 Domain Supervisors + **Tier 2:** 80+ Specialist Leaf Slots พร้อม `visualSlotId` เชื่อมหน้าบ้าน และ Lazy Loading สูงสุด 4 ตัวต่อขั้น)
+   - `.nongton-core/agents/supervisors/*.md` — โปรไฟล์หัวหน้าทีมทั้ง 10 ด้าน (`web-lead`, `backend-lead`, `research-lead`, `security-lead`, `academic-lead`, `product-lead`, `qa-ops-lead`, `game-hub-lead`, `media-lead`, `marketing-lead`) — **กฎเปิดใช้งานตามสายงาน (Skill-Matched Activation):** เรียกเฉพาะทีมที่ตรงกับสกิล/โจทย์งาน ส่วนทีมที่ไม่เกี่ยวข้องอยู่ในสถานะรองาน (`idle`) จนกว่าจะมีงานตรงสายหรือถูกสั่งตรง
    - `.nongton-core/routing-matrix.json` — ตารางจับคู่เจตนางานกับระดับความสามารถ (`fast-high`/`deep-high`), ระดับการตรวจ (`light`/`normal`/`strict`), โหมด orchestration, Sub-Agent, Workflow, และ Domain Pack
    - `.nongton-core/agents/handoff-schema.md` — สัญญาส่งต่องานมาตรฐาน (`TASK BRIEF` / `HANDOFF REPORT`)
    - `.nongton-core/agents/researcher.md`, `architect.md`, `ui-ux-designer.md`, `writer-editor.md`, `security-auditor.md`, `planner-coach.md`, `builder.md`, `critic-redteam.md`, `qa-verifier.md` — โปรไฟล์ Sub-Agent เฉพาะทางทั้ง 9 บทบาท
@@ -53,6 +53,8 @@ description: >-
    - `.nongton-core/domains/design-and-ux.md` — โดเมนดีไซน์และ UX/UI (เชื่อมโยงกับ `web-design-development.md`)
    - `.nongton-core/domains/planning-and-management.md` — โดเมนจัดการงานและวางแผน
    - `.nongton-core/domains/game-design-and-dev.md` — โดเมนศูนย์กลางเครื่องมือช่วยออกแบบและพัฒนาเกม
+   - `.nongton-core/domains/media-and-video.md` — โดเมนทีมตัดต่อและสื่อสร้างสรรค์ (Script, Pacing, B-Roll, Motion/Subtitles, Color, Audio LUFS, FFmpeg)
+   - `.nongton-core/domains/marketing-and-social.md` — โดเมนทีมการตลาดและโซเชียล (Channel Positioning, YouTube/TikTok SEO, Title/Thumbnail CTR, Shorts, Retention)
    - *(กฎสำคัญ: ห้ามย่อหรือลดขนาดไฟล์เดิมของผู้ใช้ เมื่อข้อมูลมากขึ้นให้ขยายพื้นที่โดยเพิ่มเนื้อหาหรือเพิ่มไฟล์ใน `.nongton-core/domains/*.md` และ `.agents/skills/st-orchestrator/references/*.md` ได้ไม่จำกัด)*
 
 ### ขั้นที่ 2: ด่านซักถามบังคับ (Mandatory Grill-Me Gate — ไม่มีทางลัด)
@@ -67,5 +69,5 @@ description: >-
 
 ### ขั้นที่ 4: รายงานสถานะสดไปยังออฟฟิศบน Desktop (`Nongton Office Live Sync`)
 - ทุกครั้งที่ทีมเริ่มรับงาน, สลับไปตรวจทาน, หรือจบงาน ให้รันคำสั่งอัปเดต `.nongton-core/context/office-status.json` เพื่อให้ตัวละครในแอป Desktop `projects/nongton-office/` เดินไปนั่งโต๊ะและแสดงบอลลูนงานจริง:
-  - เริ่มงาน: `node projects/nongton-office/scripts/set-status.js --team <office-lead|web-lead|backend-lead|research-lead|security-lead|academic-lead|product-lead|qa-ops-lead|game-hub-lead> --state working --task "<สรุปงานสั้นๆ>" --mission "<ภารกิจหลัก>"`
+  - เริ่มงาน: `node projects/nongton-office/scripts/set-status.js --team <office-lead|web-lead|backend-lead|research-lead|security-lead|academic-lead|product-lead|qa-ops-lead|game-hub-lead|media-lead|marketing-lead> --state working --task "<สรุปงานสั้นๆ>" --mission "<ภารกิจหลัก>" [--crew <slotId> --real-agent <specialistId>]`
   - ตรวจทาน/เสร็จสิ้น: เปลี่ยน `--state reviewing` หรือ `--state done` และเมื่อจบเซสชันรัน `--reset` เพื่อให้ทีมเดินกลับไปพักผ่อนที่โซน Lounge/Coffee Bar

@@ -1,8 +1,14 @@
 import { createThreeVillageEngine } from "./scene3d-engine.mjs";
-import { createVillageSimulation, syncVillageStatus, stepVillageSimulation } from "./scene3d-simulation.mjs";
+import {
+  createVillageSimulation,
+  syncVillageStatus,
+  setFocusedDepartment,
+  stepVillageSimulation
+} from "./scene3d-simulation.mjs";
+import { renderOrgPanel, renderGroupedTeamModal } from "./org-panel-view.mjs";
 import { VILLAGE_ZONE_LABELS } from "./village-map.mjs";
 import { getCopy } from "../i18n/translations.mjs";
-import { countActiveTeams } from "../domain/status-model.mjs";
+import { countActiveTeams, countActiveCrew } from "../domain/status-model.mjs";
 
 const STATE_COLORS = Object.freeze({
   working: "#2563EB",
@@ -18,8 +24,11 @@ const state = {
   lang: "th",
   widgetMode: false,
   showLabels: true,
+  orgPanelOpen: false,
+  focusedDeptId: null,
   selectedId: null,
   roster: null,
+  agentRegistry: null,
   officeStatus: null,
   engine: null,
   sim: null,
@@ -32,15 +41,17 @@ const dom = {
   canvas: document.getElementById("office-canvas"),
   stageWrap: document.querySelector(".canvas-stage"),
   labelOverlay: document.getElementById("label-overlay"),
-  missionText: document.getElementById("mission-text"),
-  activeBadge: document.getElementById("active-badge"),
   inspectorCard: document.getElementById("inspector-card"),
+  orgPanel: document.getElementById("org-panel"),
   teamModal: document.getElementById("team-modal"),
   teamGrid: document.getElementById("team-grid"),
   focusList: document.getElementById("focus-list"),
+  missionText: document.getElementById("mission-text"),
+  activeBadge: document.getElementById("active-badge"),
   timeBtn: document.getElementById("btn-time"),
   camBtn: document.getElementById("btn-cam"),
   outlineBtn: document.getElementById("btn-outline"),
+  orgBtn: document.getElementById("btn-org"),
   widgetBtn: document.getElementById("btn-widget"),
   langBtn: document.getElementById("btn-lang"),
   teamBtn: document.getElementById("btn-team"),
@@ -50,7 +61,7 @@ const dom = {
   closeModalBtn: document.getElementById("btn-close-modal")
 };
 
-function ensureTagElement(tagId) {
+function ensureTagElement(tagId, isCrew = false) {
   if (state.tagMap.has(tagId)) {
     return state.tagMap.get(tagId);
   }
@@ -59,7 +70,7 @@ function ensureTagElement(tagId) {
   const bubble = document.createElement("div");
   bubble.className = "char-bubble";
   const pill = document.createElement("div");
-  pill.className = "char-pill";
+  pill.className = isCrew ? "char-pill char-pill-crew" : "char-pill";
   const dot = document.createElement("span");
   dot.className = "char-dot";
   const nameSpan = document.createElement("span");
@@ -71,14 +82,21 @@ function ensureTagElement(tagId) {
   return entry;
 }
 
+function formatBubbleText(actor) {
+  if (actor.realAgent && actor.task) {
+    return `[${actor.realAgent}] ${actor.task}`;
+  }
+  return actor.realAgent ? `[${actor.realAgent}]` : actor.task;
+}
+
 function updateProjectedLabels() {
   if (!state.sim || !state.engine) {
     return;
   }
-  for (const actor of state.sim.actors) {
-    const tag = ensureTagElement(actor.id);
-    const isVisible = Boolean(actor.limbs.root?.visible);
-    const pt = state.engine.projectToScreen(actor.x, actor.y + 1.85, actor.z);
+  for (const actor of state.sim.allActors) {
+    const tag = ensureTagElement(actor.id, actor.isCrew);
+    const isVisible = Boolean(actor.visible && actor.limbs.root?.visible);
+    const pt = state.engine.projectToScreen(actor.x, actor.y + (actor.isCrew ? 1.72 : 1.85), actor.z);
     const shouldShow = isVisible && pt.visible && (state.showLabels || actor.id === state.selectedId || actor.state !== "idle");
     tag.wrap.style.display = shouldShow ? "flex" : "none";
     if (!shouldShow) {
@@ -86,19 +104,20 @@ function updateProjectedLabels() {
     }
     tag.wrap.style.left = `${Math.round(pt.x)}px`;
     tag.wrap.style.top = `${Math.round(pt.y)}px`;
-    tag.dot.style.backgroundColor = STATE_COLORS[actor.state] || "#64748B";
+    tag.dot.style.backgroundColor = STATE_COLORS[actor.state] || STATE_COLORS.idle;
     tag.nameSpan.textContent = state.lang === "en" ? actor.member.nameEn : actor.member.nameTh;
     tag.pill.style.display = state.showLabels || actor.id === state.selectedId ? "inline-flex" : "none";
-    const showBubble = actor.state !== "idle" && Boolean(actor.task);
+    const bubbleText = formatBubbleText(actor);
+    const showBubble = actor.state !== "idle" && Boolean(bubbleText);
     tag.bubble.style.display = showBubble ? "block" : "none";
     if (showBubble) {
-      tag.bubble.textContent = actor.task;
+      tag.bubble.textContent = bubbleText;
       tag.bubble.style.borderColor = STATE_COLORS[actor.state] || "#1D4ED8";
     }
   }
 
   const mascot = state.sim.mascot;
-  const mTag = ensureTagElement("mascot");
+  const mTag = ensureTagElement("mascot", false);
   const mPt = state.engine.projectToScreen(mascot.x, mascot.y + 0.85, mascot.z);
   const mVisible = Boolean(mascot.node?.visible) && mPt.visible && state.showLabels;
   mTag.wrap.style.display = mVisible ? "flex" : "none";
@@ -139,11 +158,51 @@ function formatTimeButtonLabel(copy) {
   return phaseLabel;
 }
 
+function handleSelectDepartment(dept) {
+  state.focusedDeptId = dept ? dept.id : null;
+  if (state.sim) {
+    setFocusedDepartment(state.sim, state.focusedDeptId);
+  }
+  if (state.engine) {
+    state.engine.setFocusPreset(dept ? dept.zone : "all");
+  }
+  if (dept) {
+    state.selectedId = dept.headId;
+  }
+  renderHudText();
+}
+
+function handleSelectActor(actorId) {
+  state.selectedId = actorId;
+  renderInspectorCard();
+}
+
+function refreshOrgPanelView() {
+  dom.orgPanel.classList.toggle("hidden", !state.orgPanelOpen);
+  if (!state.orgPanelOpen || !state.roster) {
+    return;
+  }
+  renderOrgPanel(dom.orgPanel, {
+    roster: state.roster,
+    officeStatus: state.officeStatus,
+    agentRegistry: state.agentRegistry,
+    focusedDeptId: state.focusedDeptId,
+    lang: state.lang,
+    onSelectDept: handleSelectDepartment,
+    onSelectActor: handleSelectActor
+  });
+}
+
 function renderHudText() {
   const copy = getCopy(state.lang);
   const activeCount = state.officeStatus ? countActiveTeams(state.officeStatus) : 0;
+  const crewCount = state.officeStatus ? countActiveCrew(state.officeStatus) : 0;
+  const totalHeads = state.roster?.members.length || 11;
   dom.missionText.textContent = state.sim?.mission || copy.missionIdle;
-  dom.activeBadge.textContent = `${copy.activeTeams}: ${activeCount}/${state.roster?.members.length || 9}`;
+  dom.activeBadge.textContent = crewCount > 0
+    ? `${copy.activeTeams}: ${activeCount}/${totalHeads} · ${copy.activeCrew}: ${crewCount}`
+    : `${copy.activeTeams}: ${activeCount}/${totalHeads}`;
+  dom.orgBtn.textContent = copy.orgPanelBtn;
   dom.widgetBtn.textContent = state.widgetMode ? copy.fullMode : copy.widgetMode;
   dom.langBtn.textContent = state.lang.toUpperCase();
   dom.teamBtn.textContent = copy.meetTeam;
@@ -160,6 +219,7 @@ function renderHudText() {
     renderFocusButtons();
   }
   renderInspectorCard();
+  refreshOrgPanelView();
 }
 
 function renderInspectorCard() {
@@ -172,50 +232,25 @@ function renderInspectorCard() {
     dom.inspectorCard.appendChild(hint);
     return;
   }
-  const actor = state.sim.actors.find((entry) => entry.id === state.selectedId);
+  const actor = state.sim.allActors.find((entry) => entry.id === state.selectedId);
   if (!actor) {
     return;
   }
   const title = document.createElement("strong");
   const name = state.lang === "en" ? actor.member.nameEn : actor.member.nameTh;
-  title.textContent = `${name} — ${actor.member.role}`;
+  const roleLabel = actor.isCrew
+    ? (state.lang === "en" ? actor.member.roleEn : actor.member.roleTh)
+    : actor.member.role;
+  title.textContent = `${name} — ${roleLabel}`;
   const detail = document.createElement("span");
   const stateLabel = copy.states[actor.state] || actor.state;
   const zoneCopy = VILLAGE_ZONE_LABELS[actor.zone] || VILLAGE_ZONE_LABELS.plaza;
   const locLabel = zoneCopy[state.lang] || zoneCopy.en;
-  detail.textContent = actor.task ? `[${locLabel} · ${stateLabel}] ${actor.task}` : `[${locLabel} · ${stateLabel}]`;
+  const proxyInfo = actor.realAgent ? ` · AI: ${actor.realAgent}` : "";
+  detail.textContent = actor.task
+    ? `[${locLabel} · ${stateLabel}${proxyInfo}] ${actor.task}`
+    : `[${locLabel} · ${stateLabel}${proxyInfo}]`;
   dom.inspectorCard.append(title, detail);
-}
-
-function renderMeetTheTeamModal() {
-  const copy = getCopy(state.lang);
-  dom.teamGrid.replaceChildren();
-  for (const member of state.roster.members) {
-    const card = document.createElement("article");
-    card.className = "team-card";
-    const swatch = document.createElement("div");
-    swatch.className = "avatar-swatch";
-    swatch.style.backgroundColor = member.look.shirt;
-    swatch.textContent = (state.lang === "en" ? member.nameEn : member.nameTh).slice(0, 2);
-    const title = document.createElement("h3");
-    title.textContent = state.lang === "en" ? member.nameEn : member.nameTh;
-    const role = document.createElement("p");
-    role.textContent = `${member.role} (${member.agent})`;
-    card.append(swatch, title, role);
-    dom.teamGrid.appendChild(card);
-  }
-  const mascotCard = document.createElement("article");
-  mascotCard.className = "team-card mascot-card";
-  const mascotSwatch = document.createElement("div");
-  mascotSwatch.className = "avatar-swatch";
-  mascotSwatch.style.backgroundColor = "#E39B4B";
-  mascotSwatch.textContent = "C";
-  const mascotTitle = document.createElement("h3");
-  mascotTitle.textContent = state.lang === "en" ? state.roster.mascot.nameEn : state.roster.mascot.nameTh;
-  const mascotRole = document.createElement("p");
-  mascotRole.textContent = copy.mascotTag;
-  mascotCard.append(mascotSwatch, mascotTitle, mascotRole);
-  dom.teamGrid.appendChild(mascotCard);
 }
 
 function syncResize() {
@@ -246,8 +281,12 @@ function wireControls() {
     if (!state.engine || !state.sim) {
       return;
     }
-    state.selectedId = state.engine.pickActorAtPointer(clickEvent.clientX, clickEvent.clientY, state.sim.actors);
+    state.selectedId = state.engine.pickActorAtPointer(clickEvent.clientX, clickEvent.clientY, state.sim.allActors);
     renderInspectorCard();
+  });
+  dom.orgBtn.addEventListener("click", () => {
+    state.orgPanelOpen = !state.orgPanelOpen;
+    refreshOrgPanelView();
   });
   dom.timeBtn.addEventListener("click", () => {
     state.engine.cycleTimeMode();
@@ -264,7 +303,7 @@ function wireControls() {
   dom.langBtn.addEventListener("click", () => {
     state.lang = state.lang === "th" ? "en" : "th";
     renderHudText();
-    renderMeetTheTeamModal();
+    renderGroupedTeamModal(dom.teamGrid, state.roster, state.agentRegistry, state.lang);
   });
   dom.widgetBtn.addEventListener("click", async () => {
     state.widgetMode = await window.officeApi.toggleWidgetMode();
@@ -273,7 +312,7 @@ function wireControls() {
     renderHudText();
   });
   dom.teamBtn.addEventListener("click", () => {
-    renderMeetTheTeamModal();
+    renderGroupedTeamModal(dom.teamGrid, state.roster, state.agentRegistry, state.lang);
     dom.teamModal.classList.remove("hidden");
   });
   dom.closeModalBtn.addEventListener("click", () => dom.teamModal.classList.add("hidden"));
@@ -288,10 +327,12 @@ function wireControls() {
 async function bootstrapVillage() {
   const initialBundle = await window.officeApi.getInitialState();
   state.roster = initialBundle.roster;
+  state.agentRegistry = initialBundle.agentRegistry || null;
   state.officeStatus = initialBundle.status;
   state.widgetMode = Boolean(initialBundle.widgetMode);
 
   state.engine = await createThreeVillageEngine(dom.canvas, initialBundle.layout);
+  state.engine.ensureRosterRigs(state.roster);
   state.sim = createVillageSimulation(state.roster, initialBundle.layout, state.engine.modelRoot);
   syncVillageStatus(state.sim, state.officeStatus);
 

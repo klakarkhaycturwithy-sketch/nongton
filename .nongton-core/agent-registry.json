@@ -1,12 +1,13 @@
 {
-  "schemaVersion": "4.0.0",
+  "schemaVersion": "4.1.0",
   "architecture": "hierarchical-two-stage-lazy-loaded",
   "policy": "model-agnostic-capability-routing",
+  "activationPolicy": "skill-matched-on-demand",
   "maxLazyLoadedLeafAgentsPerStep": 4,
   "totals": {
     "tier0Lead": 1,
-    "tier1Supervisors": 8,
-    "tier2SpecialistSlots": 64,
+    "tier1Supervisors": 10,
+    "tier2SpecialistSlots": 80,
     "coreSubAgents": 9
   },
   "coreSubAgents": [
@@ -24,137 +25,201 @@
     {
       "id": "web-lead",
       "group": "web",
+      "departmentNameTh": "ทีมเว็บและดีไซน์",
+      "departmentNameEn": "Web & UI Studio",
+      "officeZone": "creative",
       "profilePath": ".nongton-core/agents/supervisors/web-lead.md",
       "defaultTier": "deep-high",
       "intents": ["web_architecture"],
       "specialists": [
-        { "id": "ia-sitemap-designer", "title": "IA & Sitemap Designer", "keywords": ["sitemap", "navigation", "ia", "โครงสร้างหน้า"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/ia-sitemap-designer.md" },
-        { "id": "design-tokens-architect", "title": "Design Tokens Architect", "keywords": ["token", "tokens", "palette", "theme", "สี", "ฟอนต์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/design-tokens-architect.md" },
-        { "id": "responsive-layout-builder", "title": "Responsive Layout Builder", "keywords": ["responsive", "mobile", "grid", "layout", "มือถือ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/responsive-layout-builder.md" },
-        { "id": "wcag-a11y-auditor", "title": "WCAG 2.2 Accessibility Auditor", "keywords": ["wcag", "a11y", "contrast", "keyboard", "aria", "คอนทราสต์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/wcag-a11y-auditor.md" },
-        { "id": "cwv-perf-optimizer", "title": "Core Web Vitals Optimizer", "keywords": ["lcp", "inp", "cls", "performance", "speed", "เร็ว"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/cwv-perf-optimizer.md" },
-        { "id": "bilingual-ui-copywriter", "title": "Bilingual TH/EN UI Copywriter", "keywords": ["i18n", "bilingual", "th", "en", "2 ภาษา", "แปล"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/bilingual-ui-copywriter.md" },
-        { "id": "form-validation-engineer", "title": "Form & UI State Engineer", "keywords": ["form", "validation", "input", "error state", "loading", "ฟอร์ม"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/form-validation-engineer.md" },
-        { "id": "frontend-state-integrator", "title": "Frontend DOM & API Integrator", "keywords": ["dom", "fetch", "state", "frontend", "react", "html"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/frontend-state-integrator.md" }
+        { "id": "ia-sitemap-designer", "title": "IA & Sitemap Designer", "visualSlotId": "web-design", "keywords": ["sitemap", "navigation", "ia", "โครงสร้างหน้า"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/ia-sitemap-designer.md" },
+        { "id": "design-tokens-architect", "title": "Design Tokens Architect", "visualSlotId": "web-design", "keywords": ["token", "tokens", "palette", "theme", "สี", "ฟอนต์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/design-tokens-architect.md" },
+        { "id": "responsive-layout-builder", "title": "Responsive Layout Builder", "visualSlotId": "web-frontend", "keywords": ["responsive", "mobile", "grid", "layout", "มือถือ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/responsive-layout-builder.md" },
+        { "id": "wcag-a11y-auditor", "title": "WCAG 2.2 Accessibility Auditor", "visualSlotId": "web-quality", "keywords": ["wcag", "a11y", "contrast", "keyboard", "aria", "คอนทราสต์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/wcag-a11y-auditor.md" },
+        { "id": "cwv-perf-optimizer", "title": "Core Web Vitals Optimizer", "visualSlotId": "web-quality", "keywords": ["lcp", "inp", "cls", "performance", "speed", "เร็ว"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/cwv-perf-optimizer.md" },
+        { "id": "bilingual-ui-copywriter", "title": "Bilingual TH/EN UI Copywriter", "visualSlotId": "web-copy", "keywords": ["i18n", "bilingual", "th", "en", "2 ภาษา", "แปล"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/bilingual-ui-copywriter.md" },
+        { "id": "form-validation-engineer", "title": "Form & UI State Engineer", "visualSlotId": "web-copy", "keywords": ["form", "validation", "input", "error state", "loading", "ฟอร์ม"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/form-validation-engineer.md" },
+        { "id": "frontend-state-integrator", "title": "Frontend DOM & API Integrator", "visualSlotId": "web-frontend", "keywords": ["dom", "fetch", "state", "frontend", "react", "html"], "status": "active", "targetPath": ".nongton-core/agents/specialists/web/frontend-state-integrator.md" }
       ]
     },
     {
       "id": "backend-lead",
       "group": "backend",
+      "departmentNameTh": "ทีมระบบหลังบ้าน",
+      "departmentNameEn": "Backend & API Studio",
+      "officeZone": "dev",
       "profilePath": ".nongton-core/agents/supervisors/backend-lead.md",
       "defaultTier": "deep-high",
       "intents": ["code_implementation", "bug_investigation"],
       "specialists": [
-        { "id": "api-contract-architect", "title": "API Contract & DTO Architect", "keywords": ["api", "endpoint", "rest", "dto", "schema", "route"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/api-contract-architect.md" },
-        { "id": "database-schema-designer", "title": "Database Schema & Migration Designer", "keywords": ["database", "sql", "postgres", "supabase", "migration", "index"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/database-schema-designer.md" },
-        { "id": "env-runtime-manager", "title": "Env & Cloud Runtime Manager", "keywords": ["env", "port", "host", "railway", "vercel", "config"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/env-runtime-manager.md" },
-        { "id": "webhook-async-engineer", "title": "Async Webhook & Queue Engineer", "keywords": ["webhook", "line", "async", "queue", "200", "hmac"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/webhook-async-engineer.md" },
-        { "id": "external-api-adapter", "title": "External API Retry & Fallback Engineer", "keywords": ["retry", "fallback", "503", "429", "timeout", "provider"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/external-api-adapter.md" },
-        { "id": "cli-tooling-engineer", "title": "CLI & Workspace Tooling Engineer", "keywords": ["cli", "npx", "init", "backup", "scaffold", "command"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/cli-tooling-engineer.md" },
-        { "id": "cache-concurrency-guard", "title": "Cache & Concurrency Guard", "keywords": ["cache", "memory", "concurrency", "lock", "rate", "ttl"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/cache-concurrency-guard.md" },
-        { "id": "static-asset-server", "title": "Static Server & MIME Specialist", "keywords": ["static", "mime", "asset", "server", "http", "file"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/static-asset-server.md" }
+        { "id": "api-contract-architect", "title": "API Contract & DTO Architect", "visualSlotId": "be-api", "keywords": ["api", "endpoint", "rest", "dto", "schema", "route"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/api-contract-architect.md" },
+        { "id": "database-schema-designer", "title": "Database Schema & Migration Designer", "visualSlotId": "be-api", "keywords": ["database", "sql", "postgres", "supabase", "migration", "index"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/database-schema-designer.md" },
+        { "id": "env-runtime-manager", "title": "Env & Cloud Runtime Manager", "visualSlotId": "be-cloud", "keywords": ["env", "port", "host", "railway", "vercel", "config"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/env-runtime-manager.md" },
+        { "id": "webhook-async-engineer", "title": "Async Webhook & Queue Engineer", "visualSlotId": "be-async", "keywords": ["webhook", "line", "async", "queue", "200", "hmac"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/webhook-async-engineer.md" },
+        { "id": "external-api-adapter", "title": "External API Retry & Fallback Engineer", "visualSlotId": "be-cloud", "keywords": ["retry", "fallback", "503", "429", "timeout", "provider"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/external-api-adapter.md" },
+        { "id": "cli-tooling-engineer", "title": "CLI & Workspace Tooling Engineer", "visualSlotId": "be-async", "keywords": ["cli", "npx", "init", "backup", "scaffold", "command"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/cli-tooling-engineer.md" },
+        { "id": "cache-concurrency-guard", "title": "Cache & Concurrency Guard", "visualSlotId": "be-perf", "keywords": ["cache", "memory", "concurrency", "lock", "rate", "ttl"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/cache-concurrency-guard.md" },
+        { "id": "static-asset-server", "title": "Static Server & MIME Specialist", "visualSlotId": "be-perf", "keywords": ["static", "mime", "asset", "server", "http", "file"], "status": "active", "targetPath": ".nongton-core/agents/specialists/backend/static-asset-server.md" }
       ]
     },
     {
       "id": "security-lead",
       "group": "security",
+      "departmentNameTh": "ทีมความปลอดภัยและสิทธิ์",
+      "departmentNameEn": "Security & Compliance",
+      "officeZone": "dev",
       "profilePath": ".nongton-core/agents/supervisors/security-lead.md",
       "defaultTier": "deep-high",
       "intents": ["security_audit"],
       "specialists": [
-        { "id": "secrets-leak-scanner", "title": "Secrets & Git Hygiene Scanner", "keywords": ["secret", "key", "token", "gitignore", "ความลับ", "รหัสลับ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/secrets-leak-scanner.md" },
-        { "id": "auth-token-verifier", "title": "Auth & Timing-Safe Verifier", "keywords": ["auth", "bearer", "login", "session", "jwt", "access token"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/auth-token-verifier.md" },
-        { "id": "webhook-hmac-auditor", "title": "Webhook Signature Auditor", "keywords": ["signature", "hmac", "webhook", "sha256", "verify"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/webhook-hmac-auditor.md" },
-        { "id": "rate-limit-dos-guard", "title": "Rate Limit & DoS Guard", "keywords": ["rate", "limit", "429", "dos", "abuse", "quota"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/rate-limit-dos-guard.md" },
-        { "id": "owasp-input-sanitizer", "title": "OWASP Input & CSP/XSS Sanitizer", "keywords": ["xss", "csp", "owasp", "traversal", "injection", "mime"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/owasp-input-sanitizer.md" },
-        { "id": "safe-error-redactor", "title": "Error Redaction Auditor", "keywords": ["502", "500", "stack", "redact", "error", "leak"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/safe-error-redactor.md" },
-        { "id": "license-copyright-auditor", "title": "License & Copyright Gatekeeper", "keywords": ["license", "copyright", "assets", "ลิขสิทธิ์", "attribution"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/license-copyright-auditor.md" },
-        { "id": "external-action-gatekeeper", "title": "External Action Approval Gatekeeper", "keywords": ["deploy", "push", "publish", "approval", "อนุมัติ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/external-action-gatekeeper.md" }
+        { "id": "secrets-leak-scanner", "title": "Secrets & Git Hygiene Scanner", "visualSlotId": "sec-auth", "keywords": ["secret", "key", "token", "gitignore", "ความลับ", "รหัสลับ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/secrets-leak-scanner.md" },
+        { "id": "auth-token-verifier", "title": "Auth & Timing-Safe Verifier", "visualSlotId": "sec-auth", "keywords": ["auth", "bearer", "login", "session", "jwt", "access token"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/auth-token-verifier.md" },
+        { "id": "webhook-hmac-auditor", "title": "Webhook Signature Auditor", "visualSlotId": "sec-auth", "keywords": ["signature", "hmac", "webhook", "sha256", "verify"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/webhook-hmac-auditor.md" },
+        { "id": "rate-limit-dos-guard", "title": "Rate Limit & DoS Guard", "visualSlotId": "sec-app", "keywords": ["rate", "limit", "429", "dos", "abuse", "quota"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/rate-limit-dos-guard.md" },
+        { "id": "owasp-input-sanitizer", "title": "OWASP Input & CSP/XSS Sanitizer", "visualSlotId": "sec-app", "keywords": ["xss", "csp", "owasp", "traversal", "injection", "mime"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/owasp-input-sanitizer.md" },
+        { "id": "safe-error-redactor", "title": "Error Redaction Auditor", "visualSlotId": "sec-app", "keywords": ["502", "500", "stack", "redact", "error", "leak"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/safe-error-redactor.md" },
+        { "id": "license-copyright-auditor", "title": "License & Copyright Gatekeeper", "visualSlotId": "sec-policy", "keywords": ["license", "copyright", "assets", "ลิขสิทธิ์", "attribution"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/license-copyright-auditor.md" },
+        { "id": "external-action-gatekeeper", "title": "External Action Approval Gatekeeper", "visualSlotId": "sec-policy", "keywords": ["deploy", "push", "publish", "approval", "อนุมัติ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/security/external-action-gatekeeper.md" }
       ]
     },
     {
       "id": "qa-ops-lead",
       "group": "qa-ops",
+      "departmentNameTh": "ทีมทดสอบและคุณภาพ",
+      "departmentNameEn": "QA & DevOps",
+      "officeZone": "dev",
       "profilePath": ".nongton-core/agents/supervisors/qa-ops-lead.md",
       "defaultTier": "fast-high",
       "intents": ["code_implementation", "bug_investigation"],
       "specialists": [
-        { "id": "unit-test-engineer", "title": "Unit Test Engineer", "keywords": ["unit test", "node:test", "assert", "test"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/unit-test-engineer.md" },
-        { "id": "integration-api-tester", "title": "Integration & HTTP Tester", "keywords": ["integration", "http", "endpoint", "mock"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/integration-api-tester.md" },
-        { "id": "regression-guard-builder", "title": "Regression Guard Builder", "keywords": ["regression", "bug", "repro", "บัค", "กันซ้ำ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/regression-guard-builder.md" },
-        { "id": "eval-benchmark-runner", "title": "Eval Benchmark Runner", "keywords": ["eval", "benchmark", "score", "matrix", "routing"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/eval-benchmark-runner.md" },
-        { "id": "cli-doctor-auditor", "title": "CLI & Workspace Doctor Auditor", "keywords": ["doctor", "status", "bytes", "agents.md", "backup"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/cli-doctor-auditor.md" },
-        { "id": "gatekeeper-complexity-auditor", "title": "Complexity & Clean-Code Auditor", "keywords": ["complexity", "span", "lint", "refactor", "clean code"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/gatekeeper-complexity-auditor.md" },
-        { "id": "ci-pipeline-maintainer", "title": "CI Pipeline Maintainer", "keywords": ["ci", "github actions", "workflow", "ubuntu", "windows"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/ci-pipeline-maintainer.md" },
-        { "id": "powershell-playbook-writer", "title": "Windows PowerShell Playbook Writer", "keywords": ["powershell", "windows", "command", "run"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/powershell-playbook-writer.md" }
+        { "id": "unit-test-engineer", "title": "Unit Test Engineer", "visualSlotId": "qa-test", "keywords": ["unit test", "node:test", "assert", "test"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/unit-test-engineer.md" },
+        { "id": "integration-api-tester", "title": "Integration & HTTP Tester", "visualSlotId": "qa-test", "keywords": ["integration", "http", "endpoint", "mock"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/integration-api-tester.md" },
+        { "id": "regression-guard-builder", "title": "Regression Guard Builder", "visualSlotId": "qa-test", "keywords": ["regression", "bug", "repro", "บัค", "กันซ้ำ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/regression-guard-builder.md" },
+        { "id": "eval-benchmark-runner", "title": "Eval Benchmark Runner", "visualSlotId": "qa-eval", "keywords": ["eval", "benchmark", "score", "matrix", "routing"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/eval-benchmark-runner.md" },
+        { "id": "cli-doctor-auditor", "title": "CLI & Workspace Doctor Auditor", "visualSlotId": "qa-eval", "keywords": ["doctor", "status", "bytes", "agents.md", "backup"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/cli-doctor-auditor.md" },
+        { "id": "gatekeeper-complexity-auditor", "title": "Complexity & Clean-Code Auditor", "visualSlotId": "qa-eval", "keywords": ["complexity", "span", "lint", "refactor", "clean code"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/gatekeeper-complexity-auditor.md" },
+        { "id": "ci-pipeline-maintainer", "title": "CI Pipeline Maintainer", "visualSlotId": "qa-ops", "keywords": ["ci", "github actions", "workflow", "ubuntu", "windows"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/ci-pipeline-maintainer.md" },
+        { "id": "powershell-playbook-writer", "title": "Windows PowerShell Playbook Writer", "visualSlotId": "qa-ops", "keywords": ["powershell", "windows", "command", "run"], "status": "active", "targetPath": ".nongton-core/agents/specialists/qa-ops/powershell-playbook-writer.md" }
       ]
     },
     {
       "id": "research-lead",
       "group": "research",
+      "departmentNameTh": "ทีมค้นคว้าและตรวจสอบข้อมูล",
+      "departmentNameEn": "Research & Fact-Check",
+      "officeZone": "townhall",
       "profilePath": ".nongton-core/agents/supervisors/research-lead.md",
       "defaultTier": "deep-high",
       "intents": ["deep_research", "quick_question"],
       "specialists": [
-        { "id": "primary-doc-hunter", "title": "Primary Official Docs Hunter", "keywords": ["official", "docs", "spec", "rfc", "w3c", "mdn", "เอกสาร"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/primary-doc-hunter.md" },
-        { "id": "codebase-evidence-tracer", "title": "Codebase Evidence Tracer", "keywords": ["file", "line", "caller", "grep", "search", "โค้ด"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/codebase-evidence-tracer.md" },
-        { "id": "comparative-tradeoff-analyst", "title": "Comparative Trade-Off Analyst", "keywords": ["compare", "vs", "tradeoff", "option", "เปรียบเทียบ", "ข้อดี"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/comparative-tradeoff-analyst.md" },
-        { "id": "fact-consistency-checker", "title": "Independent Fact-Checker", "keywords": ["fact", "verify", "claim", "ตรวจ", "ยืนยัน", "pdpa"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/fact-consistency-checker.md" },
-        { "id": "numbers-script-auditor", "title": "Script-Based Numbers Auditor", "keywords": ["number", "count", "stat", "math", "percent", "สถิติ", "ตัวเลข"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/numbers-script-auditor.md" },
-        { "id": "citation-integrity-auditor", "title": "Citation Integrity Auditor", "keywords": ["citation", "source", "quote", "link", "แหล่งอ้างอิง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/citation-integrity-auditor.md" },
-        { "id": "counter-evidence-scout", "title": "Counter-Evidence Red-Team Scout", "keywords": ["risk", "limit", "counter", "flaw", "ข้อเสีย", "ความเสี่ยง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/counter-evidence-scout.md" },
-        { "id": "source-registry-curator", "title": "Sources Registry Curator", "keywords": ["sources.md", "tier", "date", "register", "ทะเบียน"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/source-registry-curator.md" }
+        { "id": "primary-doc-hunter", "title": "Primary Official Docs Hunter", "visualSlotId": "res-docs", "keywords": ["official", "docs", "spec", "rfc", "w3c", "mdn", "เอกสาร"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/primary-doc-hunter.md" },
+        { "id": "codebase-evidence-tracer", "title": "Codebase Evidence Tracer", "visualSlotId": "res-trace", "keywords": ["file", "line", "caller", "grep", "search", "โค้ด"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/codebase-evidence-tracer.md" },
+        { "id": "comparative-tradeoff-analyst", "title": "Comparative Trade-Off Analyst", "visualSlotId": "res-trace", "keywords": ["compare", "vs", "tradeoff", "option", "เปรียบเทียบ", "ข้อดี"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/comparative-tradeoff-analyst.md" },
+        { "id": "fact-consistency-checker", "title": "Independent Fact-Checker", "visualSlotId": "res-verify", "keywords": ["fact", "verify", "claim", "ตรวจ", "ยืนยัน", "pdpa"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/fact-consistency-checker.md" },
+        { "id": "numbers-script-auditor", "title": "Script-Based Numbers Auditor", "visualSlotId": "res-verify", "keywords": ["number", "count", "stat", "math", "percent", "สถิติ", "ตัวเลข"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/numbers-script-auditor.md" },
+        { "id": "citation-integrity-auditor", "title": "Citation Integrity Auditor", "visualSlotId": "res-critic", "keywords": ["citation", "source", "quote", "link", "แหล่งอ้างอิง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/citation-integrity-auditor.md" },
+        { "id": "counter-evidence-scout", "title": "Counter-Evidence Red-Team Scout", "visualSlotId": "res-critic", "keywords": ["risk", "limit", "counter", "flaw", "ข้อเสีย", "ความเสี่ยง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/counter-evidence-scout.md" },
+        { "id": "source-registry-curator", "title": "Sources Registry Curator", "visualSlotId": "res-docs", "keywords": ["sources.md", "tier", "date", "register", "ทะเบียน"], "status": "active", "targetPath": ".nongton-core/agents/specialists/research/source-registry-curator.md" }
       ]
     },
     {
       "id": "academic-lead",
       "group": "academic",
+      "departmentNameTh": "ทีมงานเรียนและการเขียน",
+      "departmentNameEn": "Academic & Writing",
+      "officeZone": "creative",
       "profilePath": ".nongton-core/agents/supervisors/academic-lead.md",
       "defaultTier": "deep-high",
       "intents": ["academic_writing"],
       "specialists": [
-        { "id": "literature-synthesizer", "title": "Literature Review Synthesizer", "keywords": ["literature", "paper", "study", "วิจัย", "งานวิจัย"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/literature-synthesizer.md" },
-        { "id": "academic-outliner", "title": "Academic Report & Slide Outliner", "keywords": ["outline", "report", "slide", "รายงาน", "โครงสร้าง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/academic-outliner.md" },
-        { "id": "citation-formatter", "title": "Academic Citation Formatter", "keywords": ["apa", "ieee", "doi", "citation", "อ้างอิง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/citation-formatter.md" },
-        { "id": "paraphrase-originality-editor", "title": "Paraphrase & Originality Editor", "keywords": ["paraphrase", "plagiarism", "rewrite", "เรียบเรียง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/paraphrase-originality-editor.md" },
-        { "id": "thai-clarity-editor", "title": "Thai Prose Clarity Editor", "keywords": ["thai", "tone", "readability", "ภาษาไทย", "อ่านง่าย"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/thai-clarity-editor.md" },
-        { "id": "bilingual-i18n-translator", "title": "Academic Bilingual Translator", "keywords": ["translate", "english", "bilingual", "แปล", "ภาษาอังกฤษ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/bilingual-i18n-translator.md" },
-        { "id": "pedagogy-analogy-tutor", "title": "Beginner Pedagogy & Analogy Tutor", "keywords": ["explain", "learn", "beginner", "อธิบาย", "เปรียบเทียบ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/pedagogy-analogy-tutor.md" },
-        { "id": "study-quiz-designer", "title": "Study Exercise & Quiz Designer", "keywords": ["quiz", "exam", "practice", "แบบฝึกหัด", "ทบทวน"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/study-quiz-designer.md" }
+        { "id": "literature-synthesizer", "title": "Literature Review Synthesizer", "visualSlotId": "aca-struct", "keywords": ["literature", "paper", "study", "วิจัย", "งานวิจัย"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/literature-synthesizer.md" },
+        { "id": "academic-outliner", "title": "Academic Report & Slide Outliner", "visualSlotId": "aca-struct", "keywords": ["outline", "report", "slide", "รายงาน", "โครงสร้าง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/academic-outliner.md" },
+        { "id": "citation-formatter", "title": "Academic Citation Formatter", "visualSlotId": "aca-struct", "keywords": ["apa", "ieee", "doi", "citation", "อ้างอิง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/citation-formatter.md" },
+        { "id": "paraphrase-originality-editor", "title": "Paraphrase & Originality Editor", "visualSlotId": "aca-edit", "keywords": ["paraphrase", "plagiarism", "rewrite", "เรียบเรียง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/paraphrase-originality-editor.md" },
+        { "id": "thai-clarity-editor", "title": "Thai Prose Clarity Editor", "visualSlotId": "aca-edit", "keywords": ["thai", "tone", "readability", "ภาษาไทย", "อ่านง่าย"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/thai-clarity-editor.md" },
+        { "id": "bilingual-i18n-translator", "title": "Academic Bilingual Translator", "visualSlotId": "aca-edit", "keywords": ["translate", "english", "bilingual", "แปล", "ภาษาอังกฤษ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/bilingual-i18n-translator.md" },
+        { "id": "pedagogy-analogy-tutor", "title": "Beginner Pedagogy & Analogy Tutor", "visualSlotId": "aca-tutor", "keywords": ["explain", "learn", "beginner", "อธิบาย", "เปรียบเทียบ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/pedagogy-analogy-tutor.md" },
+        { "id": "study-quiz-designer", "title": "Study Exercise & Quiz Designer", "visualSlotId": "aca-tutor", "keywords": ["quiz", "exam", "practice", "แบบฝึกหัด", "ทบทวน"], "status": "active", "targetPath": ".nongton-core/agents/specialists/academic/study-quiz-designer.md" }
       ]
     },
     {
       "id": "product-lead",
       "group": "planning",
+      "departmentNameTh": "ทีมวางแผนและโปรดักต์",
+      "departmentNameEn": "Product & Planning",
+      "officeZone": "townhall",
       "profilePath": ".nongton-core/agents/supervisors/product-lead.md",
       "defaultTier": "deep-high",
       "intents": ["planning_roadmap"],
       "specialists": [
-        { "id": "spec-card-framer", "title": "Spec Card Alignment Framer", "keywords": ["spec", "alignment", "scope", "confirm", "คำถาม"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/spec-card-framer.md" },
-        { "id": "scope-slicer", "title": "Vertical Slice Scope Slicer", "keywords": ["slice", "phase", "milestone", "เฟส", "รอบ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/scope-slicer.md" },
-        { "id": "evening-sprint-estimator", "title": "Evening Solo Sprint Estimator", "keywords": ["estimate", "schedule", "time", "week", "เวลา", "สัปดาห์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/evening-sprint-estimator.md" },
-        { "id": "backlog-priority-groomer", "title": "Backlog Priority Groomer", "keywords": ["backlog", "priority", "todo", "รายการค้าง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/backlog-priority-groomer.md" },
-        { "id": "adr-decision-recorder", "title": "ADR Decision Recorder", "keywords": ["decision", "adr", "choice", "ตัดสินใจ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/adr-decision-recorder.md" },
-        { "id": "risk-dependency-mapper", "title": "Risk & Dependency Mapper", "keywords": ["dependency", "risk", "blocker", "ความเสี่ยง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/risk-dependency-mapper.md" },
-        { "id": "unblock-options-coach", "title": "Unblock Mode Options Coach", "keywords": ["stuck", "unblock", "options", "ตัน", "ติดปัญหา"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/unblock-options-coach.md" },
-        { "id": "session-handoff-summarizer", "title": "Session State Summarizer", "keywords": ["summary", "status", "session", "สรุป", "สถานะ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/session-handoff-summarizer.md" }
+        { "id": "spec-card-framer", "title": "Spec Card Alignment Framer", "visualSlotId": "prod-spec", "keywords": ["spec", "alignment", "scope", "confirm", "คำถาม"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/spec-card-framer.md" },
+        { "id": "scope-slicer", "title": "Vertical Slice Scope Slicer", "visualSlotId": "prod-spec", "keywords": ["slice", "phase", "milestone", "เฟส", "รอบ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/scope-slicer.md" },
+        { "id": "evening-sprint-estimator", "title": "Evening Solo Sprint Estimator", "visualSlotId": "prod-sprint", "keywords": ["estimate", "schedule", "time", "week", "เวลา", "สัปดาห์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/evening-sprint-estimator.md" },
+        { "id": "backlog-priority-groomer", "title": "Backlog Priority Groomer", "visualSlotId": "prod-sprint", "keywords": ["backlog", "priority", "todo", "รายการค้าง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/backlog-priority-groomer.md" },
+        { "id": "adr-decision-recorder", "title": "ADR Decision Recorder", "visualSlotId": "prod-spec", "keywords": ["decision", "adr", "choice", "ตัดสินใจ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/adr-decision-recorder.md" },
+        { "id": "risk-dependency-mapper", "title": "Risk & Dependency Mapper", "visualSlotId": "prod-coach", "keywords": ["dependency", "risk", "blocker", "ความเสี่ยง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/risk-dependency-mapper.md" },
+        { "id": "unblock-options-coach", "title": "Unblock Mode Options Coach", "visualSlotId": "prod-coach", "keywords": ["stuck", "unblock", "options", "ตัน", "ติดปัญหา"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/unblock-options-coach.md" },
+        { "id": "session-handoff-summarizer", "title": "Session State Summarizer", "visualSlotId": "prod-coach", "keywords": ["summary", "status", "session", "สรุป", "สถานะ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/planning/session-handoff-summarizer.md" }
       ]
     },
     {
       "id": "game-hub-lead",
       "group": "game-hub",
+      "departmentNameTh": "ทีมออกแบบและพัฒนาเกม",
+      "departmentNameEn": "Game Dev Hub",
+      "officeZone": "dev",
       "profilePath": ".nongton-core/agents/supervisors/game-hub-lead.md",
       "defaultTier": "fast-high",
       "intents": ["game_dev_hub"],
       "specialists": [
-        { "id": "core-loop-designer", "title": "Game Core Loop & GDD Designer", "keywords": ["core loop", "gdd", "gameplay", "ระบบเกม"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/core-loop-designer.md" },
-        { "id": "economy-balance-mathematician", "title": "Game Economy & DPS Mathematician", "keywords": ["dps", "economy", "drop", "balance", "สมดุล"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/economy-balance-mathematician.md" },
-        { "id": "roblox-luau-architect", "title": "Roblox Luau & Rojo Architect", "keywords": ["roblox", "luau", "rojo", "datastore", "inventory"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/roblox-luau-architect.md" },
-        { "id": "godot-gdscript-specialist", "title": "Godot GDScript & Scene Specialist", "keywords": ["godot", "gdscript", "scene", "signal"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/godot-gdscript-specialist.md" },
-        { "id": "web-canvas-prototyper", "title": "Web Canvas / Phaser Prototyper", "keywords": ["canvas", "phaser", "three", "webgl", "web game"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/web-canvas-prototyper.md" },
-        { "id": "save-versioning-engineer", "title": "Game Save Versioning Engineer", "keywords": ["save", "slot", "version", "เซฟ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/save-versioning-engineer.md" },
-        { "id": "game-feel-vfx-tuner", "title": "Game Feel & VFX Feedback Tuner", "keywords": ["vfx", "shake", "glow", "effect", "เอฟเฟกต์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/game-feel-vfx-tuner.md" },
-        { "id": "platform-asset-license-checker", "title": "Game Asset License & Store Checker", "keywords": ["asset", "license", "publish", "ลิขสิทธิ์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/platform-asset-license-checker.md" }
+        { "id": "core-loop-designer", "title": "Game Core Loop & GDD Designer", "visualSlotId": "game-design", "keywords": ["core loop", "gdd", "gameplay", "ระบบเกม"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/core-loop-designer.md" },
+        { "id": "economy-balance-mathematician", "title": "Game Economy & DPS Mathematician", "visualSlotId": "game-qa", "keywords": ["dps", "economy", "drop", "balance", "สมดุล"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/economy-balance-mathematician.md" },
+        { "id": "roblox-luau-architect", "title": "Roblox Luau & Rojo Architect", "visualSlotId": "game-roblox", "keywords": ["roblox", "luau", "rojo", "datastore", "inventory"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/roblox-luau-architect.md" },
+        { "id": "godot-gdscript-specialist", "title": "Godot GDScript & Scene Specialist", "visualSlotId": "game-engine", "keywords": ["godot", "gdscript", "scene", "signal"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/godot-gdscript-specialist.md" },
+        { "id": "web-canvas-prototyper", "title": "Web Canvas / Phaser Prototyper", "visualSlotId": "game-engine", "keywords": ["canvas", "phaser", "three", "webgl", "web game"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/web-canvas-prototyper.md" },
+        { "id": "save-versioning-engineer", "title": "Game Save Versioning Engineer", "visualSlotId": "game-roblox", "keywords": ["save", "slot", "version", "เซฟ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/save-versioning-engineer.md" },
+        { "id": "game-feel-vfx-tuner", "title": "Game Feel & VFX Feedback Tuner", "visualSlotId": "game-design", "keywords": ["vfx", "shake", "glow", "effect", "เอฟเฟกต์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/game-feel-vfx-tuner.md" },
+        { "id": "platform-asset-license-checker", "title": "Game Asset License & Store Checker", "visualSlotId": "game-qa", "keywords": ["asset", "license", "publish", "ลิขสิทธิ์"], "status": "active", "targetPath": ".nongton-core/agents/specialists/game-hub/platform-asset-license-checker.md" }
+      ]
+    },
+    {
+      "id": "media-lead",
+      "group": "media",
+      "departmentNameTh": "ทีมตัดต่อและสื่อสร้างสรรค์",
+      "departmentNameEn": "Media & Video Studio",
+      "officeZone": "creative",
+      "profilePath": ".nongton-core/agents/supervisors/media-lead.md",
+      "defaultTier": "deep-high",
+      "intents": ["media_production"],
+      "specialists": [
+        { "id": "script-hook-writer", "title": "Script & Hook Writer", "visualSlotId": "media-script", "keywords": ["script", "hook", "สคริปต์", "บทพูด", "เปิดคลิป"], "status": "active", "targetPath": ".nongton-core/agents/specialists/media/script-hook-writer.md" },
+        { "id": "storyboard-shot-planner", "title": "Storyboard & Shot List Planner", "visualSlotId": "media-script", "keywords": ["storyboard", "shot list", "สตอรี่บอร์ด", "มุมกล้อง", "ถ่ายทำ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/media/storyboard-shot-planner.md" },
+        { "id": "rough-cut-pacing-editor", "title": "Rough Cut & Pacing Editor", "visualSlotId": "media-editor", "keywords": ["ตัดต่อ", "rough cut", "pacing", "timeline", "a-roll", "jump cut", "จังหวะ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/media/rough-cut-pacing-editor.md" },
+        { "id": "broll-visual-storyteller", "title": "B-Roll & Visual Storyteller", "visualSlotId": "media-editor", "keywords": ["b-roll", "broll", "cutaway", "ฟุตเทจ", "ภาพประกอบ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/media/broll-visual-storyteller.md" },
+        { "id": "motion-subtitle-designer", "title": "Motion & Subtitle Designer", "visualSlotId": "media-motion", "keywords": ["subtitle", "caption", "motion", "ซับไตเติล", "โมชัน", "safe area"], "status": "active", "targetPath": ".nongton-core/agents/specialists/media/motion-subtitle-designer.md" },
+        { "id": "color-grading-finisher", "title": "Color Grading & Shot Matcher", "visualSlotId": "media-motion", "keywords": ["color grading", "lut", "grade", "เกรดสี", "ปรับสี", "โทนสีภาพ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/media/color-grading-finisher.md" },
+        { "id": "audio-mix-sfx-designer", "title": "Audio Mix, BGM & SFX Designer", "visualSlotId": "media-sound", "keywords": ["audio mix", "lufs", "bgm", "sfx", "มิกซ์เสียง", "เสียงประกอบ"], "status": "active", "targetPath": ".nongton-core/agents/specialists/media/audio-mix-sfx-designer.md" },
+        { "id": "ffmpeg-render-automator", "title": "FFmpeg & Batch Render Automator", "visualSlotId": "media-sound", "keywords": ["ffmpeg", "render", "export", "codec", "เรนเดอร์", "บิตเรต"], "status": "active", "targetPath": ".nongton-core/agents/specialists/media/ffmpeg-render-automator.md" }
+      ]
+    },
+    {
+      "id": "marketing-lead",
+      "group": "marketing",
+      "departmentNameTh": "ทีมการตลาดและโซเชียล",
+      "departmentNameEn": "Marketing & Social Growth",
+      "officeZone": "townhall",
+      "profilePath": ".nongton-core/agents/supervisors/marketing-lead.md",
+      "defaultTier": "deep-high",
+      "intents": ["marketing_social"],
+      "specialists": [
+        { "id": "channel-positioning-strategist", "title": "Channel Positioning Strategist", "visualSlotId": "mkt-strategy", "keywords": ["positioning", "pillar", "audience", "กลยุทธ์ช่อง", "จุดยืนช่อง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/marketing/channel-positioning-strategist.md" },
+        { "id": "short-form-repurposer", "title": "Short-Form Shorts/TikTok Repurposer", "visualSlotId": "mkt-strategy", "keywords": ["shorts", "reels", "tiktok", "repurpose", "แตกคลิปสั้น", "คลิปสั้น"], "status": "active", "targetPath": ".nongton-core/agents/specialists/marketing/short-form-repurposer.md" },
+        { "id": "launch-campaign-planner", "title": "Launch Campaign Calendar Planner", "visualSlotId": "mkt-strategy", "keywords": ["campaign", "launch", "teaser", "แคมเปญ", "เปิดตัวช่อง"], "status": "active", "targetPath": ".nongton-core/agents/specialists/marketing/launch-campaign-planner.md" },
+        { "id": "viral-hook-title-crafter", "title": "Hook & Video Title Crafter", "visualSlotId": "mkt-seo", "keywords": ["title", "headline", "ชื่อคลิป", "พาดหัว", "คลิก"], "status": "active", "targetPath": ".nongton-core/agents/specialists/marketing/viral-hook-title-crafter.md" },
+        { "id": "youtube-tiktok-seo-specialist", "title": "YouTube & TikTok SEO Specialist", "visualSlotId": "mkt-seo", "keywords": ["youtube seo", "tiktok seo", "hashtag", "keyword", "แฮชแท็ก", "คำอธิบายคลิป"], "status": "active", "targetPath": ".nongton-core/agents/specialists/marketing/youtube-tiktok-seo-specialist.md" },
+        { "id": "thumbnail-ctr-optimizer", "title": "Thumbnail & CTR Composition Optimizer", "visualSlotId": "mkt-seo", "keywords": ["thumbnail", "ctr", "ปกคลิป", "ภาพปก"], "status": "active", "targetPath": ".nongton-core/agents/specialists/marketing/thumbnail-ctr-optimizer.md" },
+        { "id": "social-copy-community-writer", "title": "Social Copy & Community Writer", "visualSlotId": "mkt-copy", "keywords": ["social copy", "community", "pinned comment", "แคปชัน", "โพสต์โซเชียล"], "status": "active", "targetPath": ".nongton-core/agents/specialists/marketing/social-copy-community-writer.md" },
+        { "id": "retention-analytics-auditor", "title": "Retention & Channel Analytics Auditor", "visualSlotId": "mkt-copy", "keywords": ["retention", "drop-off", "avd", "analytics", "กราฟคนดู", "ยอดคลิก"], "status": "active", "targetPath": ".nongton-core/agents/specialists/marketing/retention-analytics-auditor.md" }
       ]
     }
   ]

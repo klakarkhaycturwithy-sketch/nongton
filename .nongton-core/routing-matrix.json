@@ -214,6 +214,44 @@
         ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
       ],
       "workflow": ".nongton-core/workflows/game-prototype-playtest.md"
+    },
+    {
+      "intent": "media_production",
+      "description": "Video editing, scriptwriting, storyboards, motion subtitles, color grading, audio mixing, and FFmpeg workflows",
+      "reasoningTier": "deep-high",
+      "verificationDepth": "normal",
+      "orchestrationMode": "parallel-critic",
+      "agents": [
+        ".nongton-core/agents/writer-editor.md",
+        ".nongton-core/agents/ui-ux-designer.md",
+        ".nongton-core/agents/critic-redteam.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/media-and-video.md"
+      ],
+      "references": [
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md",
+        ".agents/skills/st-orchestrator/references/deploy-security.md"
+      ]
+    },
+    {
+      "intent": "marketing_social",
+      "description": "Channel positioning, YouTube/TikTok SEO, title and thumbnail packaging, short-form repurposing, and retention audits",
+      "reasoningTier": "deep-high",
+      "verificationDepth": "normal",
+      "orchestrationMode": "parallel-critic",
+      "agents": [
+        ".nongton-core/agents/researcher.md",
+        ".nongton-core/agents/writer-editor.md",
+        ".nongton-core/agents/critic-redteam.md"
+      ],
+      "domainPacks": [
+        ".nongton-core/domains/marketing-and-social.md"
+      ],
+      "references": [
+        ".agents/skills/st-orchestrator/references/research-verification.md",
+        ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
+      ]
     }
   ]
 }

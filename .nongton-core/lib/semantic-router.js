@@ -108,22 +108,53 @@ const SEMANTIC_CONCEPT_CLUSTERS = [
       { phrase: "extract helper", weight: 3 },
       { phrase: "add endpoint", weight: 3 }
     ]
+  },
+  {
+    intent: "media_production",
+    signals: [
+      { phrase: "ตัดคลิป", weight: 3 },
+      { phrase: "จังหวะคลิปช้า", weight: 3 },
+      { phrase: "ใส่ซับให้ชัด", weight: 3 },
+      { phrase: "เสียงพูดเบา", weight: 3 },
+      { phrase: "ปรับโทนวิดีโอ", weight: 3 },
+      { phrase: "edit this clip", weight: 3 },
+      { phrase: "fix video pacing", weight: 3 },
+      { phrase: "mix voiceover", weight: 3 }
+    ]
+  },
+  {
+    intent: "marketing_social",
+    signals: [
+      { phrase: "คนไม่กดดู", weight: 3 },
+      { phrase: "ปั้นช่อง", weight: 3 },
+      { phrase: "ตั้งชื่อให้ปัง", weight: 3 },
+      { phrase: "ลงโซเชียล", weight: 3 },
+      { phrase: "แตกเป็นคลิปสั้น", weight: 3 },
+      { phrase: "grow channel", weight: 3 },
+      { phrase: "improve click rate", weight: 3 },
+      { phrase: "social launch plan", weight: 3 }
+    ]
   }
 ];
+
+function evaluateSingleCluster(normalizedPrompt, cluster) {
+  let clusterScore = 0;
+  const hits = [];
+  for (const signal of cluster.signals) {
+    if (normalizedPrompt.includes(signal.phrase)) {
+      clusterScore += signal.weight;
+      hits.push(signal.phrase);
+    }
+  }
+  return { clusterScore, hits };
+}
 
 function scoreSemanticSignals(normalizedPrompt) {
   const scoreMap = new Map();
   const matchedMap = new Map();
 
   for (const cluster of SEMANTIC_CONCEPT_CLUSTERS) {
-    let clusterScore = 0;
-    const hits = [];
-    for (const signal of cluster.signals) {
-      if (normalizedPrompt.includes(signal.phrase)) {
-        clusterScore += signal.weight;
-        hits.push(signal.phrase);
-      }
-    }
+    const { clusterScore, hits } = evaluateSingleCluster(normalizedPrompt, cluster);
     if (clusterScore > 0) {
       scoreMap.set(cluster.intent, clusterScore);
       matchedMap.set(cluster.intent, hits);

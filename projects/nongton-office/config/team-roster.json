@@ -1,4 +1,5 @@
 {
+  "schemaVersion": "2.0.0",
   "officeName": "Nongton Office",
   "mascot": {
     "id": "mascot",
@@ -14,6 +15,7 @@
       "nameEn": "Tonkla",
       "role": "Office Lead",
       "agent": "Lead Orchestrator",
+      "zone": "townhall",
       "deskSlot": "lead",
       "look": { "skin": "#F1C9A5", "hair": "#4A3222", "hairStyle": "short", "shirt": "#7A2E3A", "pants": "#3B3F4A", "shoes": "#5A3A28", "accessory": "glasses", "prop": "clipboard" }
     },
@@ -23,6 +25,7 @@
       "nameEn": "Mint",
       "role": "Web Lead",
       "agent": "web-lead",
+      "zone": "creative",
       "deskSlot": 0,
       "look": { "skin": "#C98F65", "hair": "#2A1E22", "hairStyle": "long", "shirt": "#7B4FB5", "pants": "#2F4A7A", "shoes": "#E8E3F5", "accessory": "headphones", "prop": "laptop" }
     },
@@ -32,6 +35,7 @@
       "nameEn": "Poom",
       "role": "Backend Lead",
       "agent": "backend-lead",
+      "zone": "dev",
       "deskSlot": 1,
       "look": { "skin": "#E8B993", "hair": "#5A3A24", "hairStyle": "short", "shirt": "#7A4A2A", "pants": "#2E3D5C", "shoes": "#3A2A20", "accessory": "none", "prop": "thermos" }
     },
@@ -41,6 +45,7 @@
       "nameEn": "Fah",
       "role": "Research Lead",
       "agent": "research-lead",
+      "zone": "townhall",
       "deskSlot": 2,
       "look": { "skin": "#F3CDA8", "hair": "#8A5A34", "hairStyle": "bob", "shirt": "#D9C39A", "pants": "#34507E", "shoes": "#6A4A30", "accessory": "glasses", "prop": "notepad" }
     },
@@ -50,6 +55,7 @@
       "nameEn": "Guard",
       "role": "Security Lead",
       "agent": "security-lead",
+      "zone": "dev",
       "deskSlot": 3,
       "look": { "skin": "#D7A27A", "hair": "#1E1A1A", "hairStyle": "buzz", "shirt": "#26365C", "pants": "#22262E", "shoes": "#14161A", "accessory": "hood", "prop": "none" }
     },
@@ -59,6 +65,7 @@
       "nameEn": "Baitoey",
       "role": "Academic Lead",
       "agent": "academic-lead",
+      "zone": "creative",
       "deskSlot": 4,
       "look": { "skin": "#F0C49E", "hair": "#6B3E22", "hairStyle": "ponytail", "shirt": "#3E8E5A", "pants": "#2F4A7A", "shoes": "#C9824A", "accessory": "none", "prop": "tablet" }
     },
@@ -68,6 +75,7 @@
       "nameEn": "Pun",
       "role": "Product Lead",
       "agent": "product-lead",
+      "zone": "townhall",
       "deskSlot": 5,
       "look": { "skin": "#EDBE95", "hair": "#5C3B22", "hairStyle": "short", "shirt": "#E3B02E", "pants": "#2C3F66", "shoes": "#6A3F24", "accessory": "none", "prop": "blueprint" }
     },
@@ -77,6 +85,7 @@
       "nameEn": "Peh",
       "role": "QA Lead",
       "agent": "qa-ops-lead",
+      "zone": "dev",
       "deskSlot": 6,
       "look": { "skin": "#8D5A3B", "hair": "#1B1412", "hairStyle": "curly", "shirt": "#F4F4F2", "pants": "#30508A", "shoes": "#E6E6E6", "accessory": "none", "prop": "laptop" }
     },
@@ -86,8 +95,456 @@
       "nameEn": "Boss",
       "role": "Game Lead",
       "agent": "game-hub-lead",
+      "zone": "dev",
       "deskSlot": 7,
       "look": { "skin": "#F0C29C", "hair": "#7A4A26", "hairStyle": "spiky", "shirt": "#5FA0D8", "pants": "#B8A27A", "shoes": "#EDEDED", "accessory": "headphones", "prop": "mug" }
+    },
+    {
+      "id": "media-lead",
+      "nameTh": "อาร์ต",
+      "nameEn": "Art",
+      "role": "Media & Video Head",
+      "agent": "media-lead",
+      "zone": "creative",
+      "deskSlot": 8,
+      "look": { "skin": "#EBC09B", "hair": "#2B2233", "hairStyle": "short", "shirt": "#C026D3", "pants": "#27273A", "shoes": "#F8FAFC", "accessory": "headphones", "prop": "clipboard" }
+    },
+    {
+      "id": "marketing-lead",
+      "nameTh": "พีช",
+      "nameEn": "Peach",
+      "role": "Marketing & Social Head",
+      "agent": "marketing-lead",
+      "zone": "townhall",
+      "deskSlot": 9,
+      "look": { "skin": "#F2C7A2", "hair": "#5E3621", "hairStyle": "bob", "shirt": "#EA580C", "pants": "#2C3E5F", "shoes": "#F1F5F9", "accessory": "glasses", "prop": "tablet" }
+    }
+  ],
+  "departments": [
+    {
+      "id": "media-lead",
+      "group": "media",
+      "headId": "media-lead",
+      "nameTh": "ทีมตัดต่อและสื่อสร้างสรรค์",
+      "nameEn": "Media & Video Studio",
+      "zone": "creative",
+      "accent": "#C026D3",
+      "crew": [
+        {
+          "id": "media-script",
+          "nameTh": "เกรซ",
+          "nameEn": "Grace",
+          "roleTh": "เขียนสคริปต์และสตอรี่บอร์ด",
+          "roleEn": "Script & Storyboard",
+          "skills": ["Hook 5 วิ", "Script", "Storyboard", "Shot List"],
+          "look": { "skin": "#F3CBA7", "hair": "#472B24", "shirt": "#EC4899", "pants": "#334155", "shoes": "#F8FAFC" }
+        },
+        {
+          "id": "media-editor",
+          "nameTh": "ไทม์",
+          "nameEn": "Time",
+          "roleTh": "ตัดต่อและคุมจังหวะ",
+          "roleEn": "Video Editor & Pacing",
+          "skills": ["Rough Cut", "Pacing", "J/L-Cut", "B-Roll"],
+          "look": { "skin": "#DFB08A", "hair": "#1F242D", "shirt": "#9333EA", "pants": "#1E293B", "shoes": "#E2E8F0" }
+        },
+        {
+          "id": "media-motion",
+          "nameTh": "พราว",
+          "nameEn": "Proud",
+          "roleTh": "ซับไตเติล โมชัน และเกรดสี",
+          "roleEn": "Motion, Subtitles & Color",
+          "skills": ["Subtitles", "Safe Area", "Color Grade", "Motion"],
+          "look": { "skin": "#F0C59F", "hair": "#6E3F24", "shirt": "#F97316", "pants": "#293548", "shoes": "#FFF7ED" }
+        },
+        {
+          "id": "media-sound",
+          "nameTh": "บีท",
+          "nameEn": "Beat",
+          "roleTh": "มิกซ์เสียงและเรนเดอร์ FFmpeg",
+          "roleEn": "Sound Mix & FFmpeg Tech",
+          "skills": ["LUFS Mix", "BGM/SFX", "FFmpeg", "AMD Export"],
+          "look": { "skin": "#C9936B", "hair": "#1D1B1A", "shirt": "#0891B2", "pants": "#222B3B", "shoes": "#E2E8F0" }
+        }
+      ]
+    },
+    {
+      "id": "marketing-lead",
+      "group": "marketing",
+      "headId": "marketing-lead",
+      "nameTh": "ทีมการตลาดและโซเชียล",
+      "nameEn": "Marketing & Social Growth",
+      "zone": "townhall",
+      "accent": "#EA580C",
+      "crew": [
+        {
+          "id": "mkt-strategy",
+          "nameTh": "เจนนี่",
+          "nameEn": "Jenny",
+          "roleTh": "กลยุทธ์ช่องและแตกคลิปสั้น",
+          "roleEn": "Channel & Shorts Strategist",
+          "skills": ["Positioning", "Shorts/TikTok", "Launch Plan"],
+          "look": { "skin": "#F2CAA5", "hair": "#5A3726", "shirt": "#FB923C", "pants": "#334155", "shoes": "#FFF7ED" }
+        },
+        {
+          "id": "mkt-seo",
+          "nameTh": "สกาย",
+          "nameEn": "Sky",
+          "roleTh": "YouTube/TikTok SEO และปก CTR",
+          "roleEn": "SEO, Titles & Thumbnail CTR",
+          "skills": ["Titles", "YouTube SEO", "Thumbnail CTR"],
+          "look": { "skin": "#E7BA93", "hair": "#252B36", "shirt": "#0284C7", "pants": "#1E293B", "shoes": "#F8FAFC" }
+        },
+        {
+          "id": "mkt-copy",
+          "nameTh": "มิลค์",
+          "nameEn": "Milk",
+          "roleTh": "แคปชันโซเชียลและวิเคราะห์ Retention",
+          "roleEn": "Social Copy & Retention",
+          "skills": ["Social Copy", "Pinned CTA", "Retention Audit"],
+          "look": { "skin": "#F4CFAF", "hair": "#75472E", "shirt": "#E11D48", "pants": "#334155", "shoes": "#F8FAFC" }
+        }
+      ]
+    },
+    {
+      "id": "web-lead",
+      "group": "web",
+      "headId": "web-lead",
+      "nameTh": "ทีมเว็บและดีไซน์",
+      "nameEn": "Web & UI Studio",
+      "zone": "creative",
+      "accent": "#7B4FB5",
+      "crew": [
+        {
+          "id": "web-design",
+          "nameTh": "พิม",
+          "nameEn": "Pim",
+          "roleTh": "IA Sitemap และ Design Tokens",
+          "roleEn": "IA & Design Tokens",
+          "skills": ["Sitemap", "tokens.css", "Blue & White"],
+          "look": { "skin": "#F1C8A4", "hair": "#3D2620", "shirt": "#6366F1", "pants": "#2E3B55", "shoes": "#EEF2FF" }
+        },
+        {
+          "id": "web-frontend",
+          "nameTh": "โอ๊ต",
+          "nameEn": "Oat",
+          "roleTh": "Responsive Layout และ Frontend",
+          "roleEn": "Responsive & Frontend DOM",
+          "skills": ["Responsive", "DOM/Fetch", "State"],
+          "look": { "skin": "#E4B58D", "hair": "#231E1C", "shirt": "#3B82F6", "pants": "#1E293B", "shoes": "#E2E8F0" }
+        },
+        {
+          "id": "web-quality",
+          "nameTh": "แพรว",
+          "nameEn": "Praew",
+          "roleTh": "WCAG 2.2 และความเร็ว CWV",
+          "roleEn": "Accessibility & CWV Perf",
+          "skills": ["WCAG 2.2 AA", "Contrast", "LCP/INP/CLS"],
+          "look": { "skin": "#D6A178", "hair": "#2E2019", "shirt": "#8B5CF6", "pants": "#2C3A52", "shoes": "#F1F5F9" }
+        },
+        {
+          "id": "web-copy",
+          "nameTh": "นีน่า",
+          "nameEn": "Nina",
+          "roleTh": "ฟอร์มและข้อความ 2 ภาษา TH/EN",
+          "roleEn": "Forms & Bilingual Copy",
+          "skills": ["TH/EN i18n", "Form States", "Copy Card"],
+          "look": { "skin": "#F3CEAA", "hair": "#694128", "shirt": "#14B8A6", "pants": "#2E3F5B", "shoes": "#F8FAFC" }
+        }
+      ]
+    },
+    {
+      "id": "backend-lead",
+      "group": "backend",
+      "headId": "backend-lead",
+      "nameTh": "ทีมระบบหลังบ้าน",
+      "nameEn": "Backend & API Studio",
+      "zone": "dev",
+      "accent": "#7A4A2A",
+      "crew": [
+        {
+          "id": "be-api",
+          "nameTh": "นัท",
+          "nameEn": "Nut",
+          "roleTh": "API Contract และฐานข้อมูล",
+          "roleEn": "API & Database Schema",
+          "skills": ["REST/DTO", "SQL/Postgres", "Migrations"],
+          "look": { "skin": "#E3B38C", "hair": "#2B211B", "shirt": "#B45309", "pants": "#26334D", "shoes": "#3B2F2F" }
+        },
+        {
+          "id": "be-cloud",
+          "nameTh": "เต้",
+          "nameEn": "Tae",
+          "roleTh": "Env Runtime และ API ภายนอก",
+          "roleEn": "Cloud Env & External API",
+          "skills": ["Env Config", "Retry/Fallback", "Deploy"],
+          "look": { "skin": "#D9A67E", "hair": "#1C1A19", "shirt": "#0F766E", "pants": "#1E293B", "shoes": "#334155" }
+        },
+        {
+          "id": "be-async",
+          "nameTh": "บีม",
+          "nameEn": "Beam",
+          "roleTh": "Webhook และเครื่องมือ CLI",
+          "roleEn": "Async Webhooks & CLI",
+          "skills": ["Webhook/HMAC", "CLI Tooling", "Queues"],
+          "look": { "skin": "#EFC29C", "hair": "#4E3422", "shirt": "#4F46E5", "pants": "#27344E", "shoes": "#E2E8F0" }
+        },
+        {
+          "id": "be-perf",
+          "nameTh": "เจ",
+          "nameEn": "Jay",
+          "roleTh": "แคชและ Static Server",
+          "roleEn": "Cache & Static Server",
+          "skills": ["Caching", "Concurrency", "Static/MIME"],
+          "look": { "skin": "#CA966E", "hair": "#201B18", "shirt": "#475569", "pants": "#1E293B", "shoes": "#CBD5E1" }
+        }
+      ]
+    },
+    {
+      "id": "security-lead",
+      "group": "security",
+      "headId": "security-lead",
+      "nameTh": "ทีมความปลอดภัยและสิทธิ์",
+      "nameEn": "Security & Compliance",
+      "zone": "dev",
+      "accent": "#26365C",
+      "crew": [
+        {
+          "id": "sec-auth",
+          "nameTh": "เฟิร์ส",
+          "nameEn": "First",
+          "roleTh": "สแกนความลับ Auth และ HMAC",
+          "roleEn": "Secrets, Auth & HMAC",
+          "skills": ["Secret Scan", "Timing-Safe Auth", "HMAC"],
+          "look": { "skin": "#DFB089", "hair": "#1E1E24", "shirt": "#1E3A8A", "pants": "#111827", "shoes": "#1F2937" }
+        },
+        {
+          "id": "sec-app",
+          "nameTh": "มายด์",
+          "nameEn": "Mind",
+          "roleTh": "OWASP, CSP และ Rate Limit",
+          "roleEn": "OWASP, CSP & Rate Limit",
+          "skills": ["CSP/XSS", "Rate Limit", "Error Redact"],
+          "look": { "skin": "#F0C49E", "hair": "#3B2820", "shirt": "#334155", "pants": "#1E293B", "shoes": "#CBD5E1" }
+        },
+        {
+          "id": "sec-policy",
+          "nameTh": "ปลื้ม",
+          "nameEn": "Pluem",
+          "roleTh": "ลิขสิทธิ์และด่านอนุมัติ",
+          "roleEn": "License & Approval Gate",
+          "skills": ["Copyright", "ASSETS.md", "Deploy Gate"],
+          "look": { "skin": "#E7B891", "hair": "#473022", "shirt": "#0369A1", "pants": "#1F2937", "shoes": "#334155" }
+        }
+      ]
+    },
+    {
+      "id": "qa-ops-lead",
+      "group": "qa-ops",
+      "headId": "qa-ops-lead",
+      "nameTh": "ทีมทดสอบและคุณภาพ",
+      "nameEn": "QA & DevOps",
+      "zone": "dev",
+      "accent": "#16A34A",
+      "crew": [
+        {
+          "id": "qa-test",
+          "nameTh": "ตอง",
+          "nameEn": "Tong",
+          "roleTh": "Unit, API และ Regression Test",
+          "roleEn": "Unit & Regression Tests",
+          "skills": ["node:test", "API Mock", "Regression"],
+          "look": { "skin": "#EDC099", "hair": "#2E221D", "shirt": "#15803D", "pants": "#29374F", "shoes": "#F8FAFC" }
+        },
+        {
+          "id": "qa-eval",
+          "nameTh": "กาย",
+          "nameEn": "Guy",
+          "roleTh": "Eval Benchmark และ Doctor",
+          "roleEn": "Eval, Doctor & Clean Code",
+          "skills": ["Evals", "CLI Doctor", "Complexity"],
+          "look": { "skin": "#C69069", "hair": "#1D1917", "shirt": "#0D9488", "pants": "#1E293B", "shoes": "#E2E8F0" }
+        },
+        {
+          "id": "qa-ops",
+          "nameTh": "พีท",
+          "nameEn": "Pete",
+          "roleTh": "CI Pipeline และ PowerShell",
+          "roleEn": "CI & PowerShell Ops",
+          "skills": ["GitHub CI", "PowerShell 5.1", "Release"],
+          "look": { "skin": "#E5B78F", "hair": "#4A3122", "shirt": "#64748B", "pants": "#1E293B", "shoes": "#334155" }
+        }
+      ]
+    },
+    {
+      "id": "research-lead",
+      "group": "research",
+      "headId": "research-lead",
+      "nameTh": "ทีมค้นคว้าและตรวจสอบข้อมูล",
+      "nameEn": "Research & Fact-Check",
+      "zone": "townhall",
+      "accent": "#B45309",
+      "crew": [
+        {
+          "id": "res-docs",
+          "nameTh": "ปิ่น",
+          "nameEn": "Pin",
+          "roleTh": "ค้นเอกสารทางการและ SOURCES",
+          "roleEn": "Official Docs & Registry",
+          "skills": ["Tier-1 Docs", "RFC/W3C", "SOURCES.md"],
+          "look": { "skin": "#F2CAA5", "hair": "#593825", "shirt": "#CA8A04", "pants": "#2D4263", "shoes": "#6B4E37" }
+        },
+        {
+          "id": "res-trace",
+          "nameTh": "นิว",
+          "nameEn": "New",
+          "roleTh": "ไล่หลักฐานโค้ดและเทียบตัวเลือก",
+          "roleEn": "Code Tracer & Trade-offs",
+          "skills": ["Code Trace", "Compare A/B", "Trade-offs"],
+          "look": { "skin": "#E6B790", "hair": "#2A211D", "shirt": "#0284C7", "pants": "#2B3B54", "shoes": "#E2E8F0" }
+        },
+        {
+          "id": "res-verify",
+          "nameTh": "ขวัญ",
+          "nameEn": "Kwan",
+          "roleTh": "ตรวจข้อเท็จจริงและคำนวณตัวเลข",
+          "roleEn": "Fact & Numbers Auditor",
+          "skills": ["Claim Ledger", "Math Script", "Fact-Check"],
+          "look": { "skin": "#F0C5A0", "hair": "#3D2920", "shirt": "#059669", "pants": "#334155", "shoes": "#F1F5F9" }
+        },
+        {
+          "id": "res-critic",
+          "nameTh": "เคน",
+          "nameEn": "Ken",
+          "roleTh": "ตรวจแหล่งอ้างอิงและ Red-Team",
+          "roleEn": "Citation & Red-Team Critic",
+          "skills": ["Citation Audit", "Red-Team", "Counter-Risk"],
+          "look": { "skin": "#D29C74", "hair": "#1E1B1A", "shirt": "#B91C1C", "pants": "#1F2937", "shoes": "#374151" }
+        }
+      ]
+    },
+    {
+      "id": "academic-lead",
+      "group": "academic",
+      "headId": "academic-lead",
+      "nameTh": "ทีมงานเรียนและการเขียน",
+      "nameEn": "Academic & Writing",
+      "zone": "creative",
+      "accent": "#3E8E5A",
+      "crew": [
+        {
+          "id": "aca-struct",
+          "nameTh": "อิงค์",
+          "nameEn": "Ink",
+          "roleTh": "สังเคราะห์งานวิจัย โครงเรื่อง และอ้างอิง",
+          "roleEn": "Lit Review, Outline & APA",
+          "skills": ["Lit Review", "Outline/Slides", "APA/IEEE"],
+          "look": { "skin": "#F1C9A5", "hair": "#472F22", "shirt": "#16A34A", "pants": "#2E405E", "shoes": "#D97706" }
+        },
+        {
+          "id": "aca-edit",
+          "nameTh": "พลอย",
+          "nameEn": "Ploy",
+          "roleTh": "เกลาภาษาไทย-อังกฤษและเรียบเรียง",
+          "roleEn": "Thai/EN Clarity & Rewrite",
+          "skills": ["Thai Clarity", "Paraphrase", "Translation"],
+          "look": { "skin": "#F4D0AE", "hair": "#69412A", "shirt": "#10B981", "pants": "#334155", "shoes": "#F8FAFC" }
+        },
+        {
+          "id": "aca-tutor",
+          "nameTh": "เติ้ล",
+          "nameEn": "Tle",
+          "roleTh": "ติวเตอร์อธิบายง่ายและออกโจทย์",
+          "roleEn": "Analogy Tutor & Quiz",
+          "skills": ["Analogies", "Beginner Guide", "Study Quiz"],
+          "look": { "skin": "#E3B48D", "hair": "#29201B", "shirt": "#22C55E", "pants": "#29384F", "shoes": "#E2E8F0" }
+        }
+      ]
+    },
+    {
+      "id": "product-lead",
+      "group": "planning",
+      "headId": "product-lead",
+      "nameTh": "ทีมวางแผนและโปรดักต์",
+      "nameEn": "Product & Planning",
+      "zone": "townhall",
+      "accent": "#E3B02E",
+      "crew": [
+        {
+          "id": "prod-spec",
+          "nameTh": "น้ำ",
+          "nameEn": "Nam",
+          "roleTh": "ทำ Spec Card, Scope และ ADR",
+          "roleEn": "Spec Card, Scope & ADR",
+          "skills": ["Spec Card", "Vertical Slices", "ADR"],
+          "look": { "skin": "#F2CAA5", "hair": "#4F3424", "shirt": "#D97706", "pants": "#2C3E5F", "shoes": "#F8FAFC" }
+        },
+        {
+          "id": "prod-sprint",
+          "nameTh": "โฟล์ค",
+          "nameEn": "Folk",
+          "roleTh": "จัดตารางรอบค่ำและ Backlog",
+          "roleEn": "Sprint & Backlog Groomer",
+          "skills": ["Evening Sprint", "Backlog", "Priorities"],
+          "look": { "skin": "#E6B790", "hair": "#2E221B", "shirt": "#EAB308", "pants": "#1E293B", "shoes": "#475569" }
+        },
+        {
+          "id": "prod-coach",
+          "nameTh": "เมย์",
+          "nameEn": "May",
+          "roleTh": "กันความเสี่ยง ปลดล็อกทางตัน และสรุป",
+          "roleEn": "Risk, Unblock & Handoff",
+          "skills": ["Unblock Coach", "Risk Map", "Handoff"],
+          "look": { "skin": "#F0C49E", "hair": "#633D26", "shirt": "#F59E0B", "pants": "#334155", "shoes": "#FEF3C7" }
+        }
+      ]
+    },
+    {
+      "id": "game-hub-lead",
+      "group": "game-hub",
+      "headId": "game-hub-lead",
+      "nameTh": "ทีมออกแบบและพัฒนาเกม",
+      "nameEn": "Game Dev Hub",
+      "zone": "dev",
+      "accent": "#5FA0D8",
+      "crew": [
+        {
+          "id": "game-design",
+          "nameTh": "วิน",
+          "nameEn": "Win",
+          "roleTh": "Core Loop, GDD และ Game Feel",
+          "roleEn": "Core Loop, GDD & VFX",
+          "skills": ["Core Loop", "GDD", "Game Feel/VFX"],
+          "look": { "skin": "#EBC09A", "hair": "#3B281E", "shirt": "#2563EB", "pants": "#334155", "shoes": "#F8FAFC" }
+        },
+        {
+          "id": "game-roblox",
+          "nameTh": "ซัน",
+          "nameEn": "Sun",
+          "roleTh": "Roblox Luau, Rojo และ Save",
+          "roleEn": "Roblox Luau, Rojo & Save",
+          "skills": ["Luau/Rojo", "Remote Guard", "DataStore"],
+          "look": { "skin": "#DFB089", "hair": "#201A18", "shirt": "#0284C7", "pants": "#1E293B", "shoes": "#E2E8F0" }
+        },
+        {
+          "id": "game-engine",
+          "nameTh": "จีน",
+          "nameEn": "Jean",
+          "roleTh": "Godot GDScript และ Web Canvas",
+          "roleEn": "Godot & Web Game Engine",
+          "skills": ["Godot/GDScript", "Canvas/Three", "Prototyping"],
+          "look": { "skin": "#F2C9A4", "hair": "#5C3924", "shirt": "#06B6D4", "pants": "#2B3C54", "shoes": "#F8FAFC" }
+        },
+        {
+          "id": "game-qa",
+          "nameTh": "ปาล์ม",
+          "nameEn": "Palm",
+          "roleTh": "สมดุลตัวเลขและตรวจสิทธิ์ Asset",
+          "roleEn": "Balance Math & Asset Check",
+          "skills": ["DPS/Economy", "Playtest", "Asset License"],
+          "look": { "skin": "#D49F77", "hair": "#251E1B", "shirt": "#38BDF8", "pants": "#334155", "shoes": "#F1F5F9" }
+        }
+      ]
     }
   ]
 }

@@ -1,5 +1,17 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-17] จัดองค์กร 10 ทีมแบบ Dual-Layer + Dynamic Squad & Org Panel UI (Core v4.1 / Office v0.10.0 — `B-27`)
+- สำรองไฟล์เดิมทั้งหมด 25 ไฟล์ไว้ที่ `.storage/.backups/20261217-2225/`
+- **Backend Multi-Agent Core v4.1 (`.nongton-core/`):**
+  - เพิ่ม 2 ทีมใหม่ครบชุด: **ทีมตัดต่อและสื่อสร้างสรรค์ (`media-lead` — อาร์ต)** และ **ทีมการตลาดและโซเชียล (`marketing-lead` — พีช)** พร้อม Domain Packs (`media-and-video.md`, `marketing-and-social.md`), 2 Supervisors, และ 16 Leaf Specialists (รวมเป็น **10 Supervisors, 80 Active Specialists, 9 Domain Packs, 106 Eval Benchmarks, 11 Lossless Bundles** — Model-Agnostic 100%)
+  - เพิ่ม `visualSlotId` ให้ Specialist ทั้ง 80 ตัวใน `agent-registry.json` (`4.1.0`) และเพิ่ม **Skill-Matched Multi-Team Activation** ใน `routing-eval.js` (`supportingTeams`, `standbySupervisors`, `visualAssignments`) ให้เปิดใช้งานเฉพาะทีมที่ตรงสายงาน ส่วนทีมอื่นพักรองาน (`idle`)
+- **Frontend Nongton Office 3D (`projects/nongton-office/` v0.10.0):**
+  - อัปเกรด `config/team-roster.json` (`2.0.0`) เป็น **11 Heads + 10 Departments + 35 Visible Crew** และเพิ่มโต๊ะหัวหน้าใหม่ใน `config/village-layout.json` (`0.10.0`)
+  - สร้าง `src/renderer/scene3d-character-factory.mjs` (Three.js Runtime Rig Cloning) และอัปเกรด `scene3d-simulation.mjs` เป็นโหมด **Dynamic Squad** (ซ่อนลูกทีมของทีมที่พักผ่อน และเรียกลูกทีม 3–4 คนออกมารอบโต๊ะหัวหน้าเฉพาะเมื่อทีมกำลังทำงานหรือผู้ใช้กดเลือกทีม)
+  - ขยาย `status-model.mjs` + `scripts/set-status.js` (`office-status.json v2`) รองรับ `activeCrew[]`, `--crew`, และ `--real-agent` พร้อมโหลด `.nongton-core/agent-registry.json` สดผ่าน IPC ใน `main.js`
+  - สร้างแผง **Org Panel** (`src/renderer/org-panel-view.mjs`) แสดงรายชื่อ 10 ทีม การ์ด Head & ลูกทีม 3–4 คนพร้อมทักษะ ปุ่มกางดู **Backend Pool (8+ Unlimited AI)** และป้าย `[realAgent]` บนบอลลูนตัวละครในฉาก 3D
+- **การตรวจรับ:** ผ่าน Root Tests `28/28`, Eval Benchmarks `106/106` (`100%`), Nongton Office Tests `10/10`, และ `gk_claim_done` (`0 violations`)
+
 ## [2026-12-17] เก็บงานรายละเอียดเชิงลึกและแก้จุดบกพร่องทุกจุดใน Nongton Village 3D (v0.9.1 QA Polish)
 - แก้แกนพร็อพมือถือทั้ง 5 ชิ้น (`Coffee Cup`, `Pool Cue`, `Paddle`, `Clipboard`, `BBQ Spatula`) ให้พุ่งตรงตามแนวข้อมือและแก้วกาแฟตั้งตรงขนานพื้น ไม่ชี้ขึ้นฟ้าข้างหู พร้อมเติมแว่นตาให้ `ต้นกล้า/ฟ้า` และหูฟังให้ `มิ้นท์/บอส` (`characters.py`)
 - แก้ `yaw` ม้านั่งน้ำพุทั้ง 4 ตัวให้หันหน้าเข้าหาน้ำพุตรงเป๊ะ, ปรับ `chairOffsetY` เป็น `-0.56` ให้มือพิมพ์แตะคีย์บอร์ดพอดี, ปรับความสูงเก้าอี้บาร์กาแฟใน Lounge (`0.46m`) และจัดระยะทุกจุดพักผ่อน 19 จุดไม่ให้ทะลุเฟอร์นิเจอร์ (`village-layout.json`)

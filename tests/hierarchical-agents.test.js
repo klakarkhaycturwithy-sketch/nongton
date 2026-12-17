@@ -11,11 +11,11 @@ const REGISTRY_PATH = path.join(REPO_ROOT, ".nongton-core", "agent-registry.json
 const SUPERVISORS_DIR = path.join(REPO_ROOT, ".nongton-core", "agents", "supervisors");
 const VENDOR_PATTERN = /gemini|neon|hydrogen|gpt-|claude-/i;
 
-test("agent-registry.json defines 8 Tier-1 supervisors and 64 Tier-2 specialist slots across 8 groups", () => {
+test("agent-registry.json defines 10 Tier-1 supervisors and 80 Tier-2 specialist slots with visualSlotId", () => {
   const registryDoc = JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf8"));
-  assert.equal(registryDoc.schemaVersion, "4.0.0");
+  assert.equal(registryDoc.schemaVersion, "4.1.0");
   assert.equal(registryDoc.maxLazyLoadedLeafAgentsPerStep, 4);
-  assert.equal(registryDoc.supervisors.length, 8);
+  assert.equal(registryDoc.supervisors.length, 10);
 
   const uniqueSpecialistIds = new Set();
   for (const supervisorEntry of registryDoc.supervisors) {
@@ -26,13 +26,14 @@ test("agent-registry.json defines 8 Tier-1 supervisors and 64 Tier-2 specialist 
     assert.match(contentText, /Group Anti-Patterns/);
     assert.equal(supervisorEntry.specialists.length, 8, `${supervisorEntry.id} must have 8 specialists`);
     for (const specialist of supervisorEntry.specialists) {
+      assert.ok(specialist.visualSlotId, `${specialist.id} must declare visualSlotId`);
       uniqueSpecialistIds.add(specialist.id);
     }
   }
-  assert.equal(uniqueSpecialistIds.size, 64);
+  assert.equal(uniqueSpecialistIds.size, 80);
 });
 
-test("all 8 supervisors and agent-registry.json contain zero vendor or model tokens", () => {
+test("all 10 supervisors and agent-registry.json contain zero vendor or model tokens", () => {
   const filesToScan = [
     REGISTRY_PATH,
     ...fs
@@ -40,7 +41,7 @@ test("all 8 supervisors and agent-registry.json contain zero vendor or model tok
       .filter((name) => name.endsWith(".md"))
       .map((name) => path.join(SUPERVISORS_DIR, name))
   ];
-  assert.equal(filesToScan.length, 9);
+  assert.equal(filesToScan.length, 11);
   for (const filePath of filesToScan) {
     const match = fs.readFileSync(filePath, "utf8").match(VENDOR_PATTERN);
     assert.equal(match, null, `Found "${match ? match[0] : ""}" in ${path.basename(filePath)}`);
@@ -68,15 +69,27 @@ test("resolveHierarchicalPlan executes Two-Stage Routing with lazy-loading cap <
   assert.equal(secPlan.intent, "security_audit");
   assert.equal(secPlan.supervisorId, "security-lead");
   assert.ok(secPlan.lazyLoadedSpecialists.length <= 4);
+
+  const crossTeamMedia = resolveHierarchicalPlan(
+    "ช่วยตัดต่อ rough cut ซับไตเติล พร้อมคิดชื่อคลิป ปกคลิป และ youtube seo ให้คนคลิกดู",
+    REPO_ROOT
+  );
+  assert.equal(crossTeamMedia.supervisorId, "media-lead");
+  assert.ok(
+    crossTeamMedia.supportingTeams.some((team) => team.supervisorId === "marketing-lead"),
+    "Expected marketing-lead activated as supporting team"
+  );
+  assert.ok(crossTeamMedia.standbySupervisors.includes("game-hub-lead"), "Unrelated teams should remain standby");
+  assert.ok(crossTeamMedia.visualAssignments.some((slot) => slot.slotId === "media-editor"));
 });
 
-test("Round 3 activates all 64 Deep-Rubric Tier-2 specialists across 8 groups with zero vendor tokens", () => {
+test("v4.1 activates all 80 Deep-Rubric Tier-2 specialists across 10 groups with zero vendor tokens", () => {
   const registryDoc = JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf8"));
   let activeSpecialistCount = 0;
 
   for (const supervisorEntry of registryDoc.supervisors) {
     for (const specEntry of supervisorEntry.specialists) {
-      assert.equal(specEntry.status, "active", `${specEntry.id} should be active in Round 3`);
+      assert.equal(specEntry.status, "active", `${specEntry.id} should be active`);
       const specPath = path.join(REPO_ROOT, specEntry.targetPath);
       assert.ok(fs.existsSync(specPath), `Missing specialist profile: ${specEntry.targetPath}`);
       const specText = fs.readFileSync(specPath, "utf8");
@@ -90,16 +103,16 @@ test("Round 3 activates all 64 Deep-Rubric Tier-2 specialists across 8 groups wi
     }
   }
 
-  assert.equal(activeSpecialistCount, 64);
+  assert.equal(activeSpecialistCount, 80);
 });
 
-test("CLI doctor verifies all 64 active specialists and 76 eval cases on the live repository", () => {
+test("CLI doctor verifies all 80 active specialists and 106 eval cases on the live repository", () => {
   const doctorRun = spawnSync(
     process.execPath,
     [path.join(REPO_ROOT, ".nongton-core", "bin", "cli.js"), "doctor"],
     { cwd: REPO_ROOT, encoding: "utf8" }
   );
   assert.equal(doctorRun.status, 0, doctorRun.stderr || doctorRun.stdout);
-  assert.match(doctorRun.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\) — 64 active/);
-  assert.match(doctorRun.stdout, /Eval benchmarks valid \(88 cases\)/);
+  assert.match(doctorRun.stdout, /Agent registry valid \(10 supervisors, 80 specialist slots\) — 80 active/);
+  assert.match(doctorRun.stdout, /Eval benchmarks valid \(106 cases\)/);
 });

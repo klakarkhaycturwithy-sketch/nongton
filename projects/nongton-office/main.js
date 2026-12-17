@@ -70,14 +70,67 @@ function broadcastStatus(forceEmit = false) {
   }
 }
 
+function readBackendRegistry() {
+  const registryPath = path.join(runtime.settings.workspaceRoot, ".nongton-core", "agent-registry.json");
+  if (!fs.existsSync(registryPath)) {
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(registryPath, "utf8"));
+  } catch (readError) {
+    process.stderr.write(`agent-registry read warning: ${readError.message}\n`);
+    return null;
+  }
+}
+
 function writeDemoStatus() {
-  let demoDoc = runtime.statusModule.resetAllTeams(runtime.teamIds, "Demo: Multi-Agent Studio Working Live");
+  let demoDoc = runtime.statusModule.resetAllTeams(
+    runtime.teamIds,
+    "Demo: ตัดต่อคลิป Devlog EP.1 + YouTube SEO (ทีมที่ไม่ตรงสายพักรองาน)"
+  );
   const demoEntries = [
-    { teamId: "office-lead", state: "working", task: "Coordinating sprint & Spec Card" },
-    { teamId: "web-lead", state: "working", task: "Building Blue & White UI slice" },
-    { teamId: "game-hub-lead", state: "working", task: "Prototyping Roblox Luau combat" },
-    { teamId: "research-lead", state: "reviewing", task: "Auditing Level-1 docs & Claim Ledger" },
-    { teamId: "qa-ops-lead", state: "done", task: "All tests passed [tested]" }
+    {
+      teamId: "office-lead",
+      state: "working",
+      task: "ประสานงานทีมตัดต่อ + ทีมการตลาด + ทีมเว็บ"
+    },
+    {
+      teamId: "media-lead",
+      state: "working",
+      task: "คุมจังหวะตัดต่อคลิป Devlog EP.1",
+      activeCrew: [
+        { slotId: "media-script", realAgent: "script-hook-writer", state: "done", task: "สคริปต์ Hook 5 วิเสร็จแล้ว" },
+        { slotId: "media-editor", realAgent: "rough-cut-pacing-editor", state: "working", task: "ตัดจังหวะ A-Roll & B-Roll" },
+        { slotId: "media-motion", realAgent: "motion-subtitle-designer", state: "working", task: "ซับไตเติล Safe Area + เกรดสี" },
+        { slotId: "media-sound", realAgent: "audio-mix-sfx-designer", state: "reviewing", task: "มิกซ์เสียงพูด -14 LUFS" }
+      ]
+    },
+    {
+      teamId: "marketing-lead",
+      state: "working",
+      task: "วางแผนชื่อคลิป ปก CTR และ YouTube SEO",
+      activeCrew: [
+        { slotId: "mkt-seo", realAgent: "youtube-tiktok-seo-specialist", state: "working", task: "คีย์เวิร์ด + ปกคลิป CTR" },
+        { slotId: "mkt-strategy", realAgent: "short-form-repurposer", state: "working", task: "แตก 3 คลิปสั้น Shorts/TikTok" }
+      ]
+    },
+    {
+      teamId: "web-lead",
+      state: "working",
+      task: "อัปเดตหน้าเว็บ Blue & White + Org Panel",
+      activeCrew: [
+        { slotId: "web-design", realAgent: "design-tokens-architect", state: "working", task: "ปรับ Tokens & Contrast AA" },
+        { slotId: "web-frontend", realAgent: "frontend-state-integrator", state: "working", task: "เชื่อมสถานะ Org Panel" }
+      ]
+    },
+    {
+      teamId: "qa-ops-lead",
+      state: "done",
+      task: "All tests passed [tested]",
+      activeCrew: [
+        { slotId: "qa-test", realAgent: "unit-test-engineer", state: "done", task: "106/106 evals + unit tests" }
+      ]
+    }
   ];
   for (const entry of demoEntries) {
     demoDoc = runtime.statusModule.applyTeamUpdate(demoDoc, entry, runtime.teamIds);
@@ -253,6 +306,7 @@ function registerIpcHandlers() {
     roster: runtime.roster,
     layout: runtime.villageLayout,
     status: runtime.currentStatus,
+    agentRegistry: readBackendRegistry(),
     widgetMode: runtime.widgetMode
   }));
   ipcMain.handle("office:load-glb", () => {

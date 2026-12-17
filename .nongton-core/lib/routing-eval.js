@@ -122,6 +122,47 @@ const INTENT_RULES = [
       { keyword: "cli", weight: 2 },
       { keyword: "test", weight: 2 }
     ]
+  },
+  {
+    intent: "media_production",
+    signals: [
+      { keyword: "ตัดต่อ", weight: 3 },
+      { keyword: "video edit", weight: 3 },
+      { keyword: "rough cut", weight: 3 },
+      { keyword: "storyboard", weight: 3 },
+      { keyword: "สตอรี่บอร์ด", weight: 3 },
+      { keyword: "ซับไตเติล", weight: 3 },
+      { keyword: "subtitle", weight: 3 },
+      { keyword: "color grading", weight: 3 },
+      { keyword: "เกรดสี", weight: 3 },
+      { keyword: "มิกซ์เสียง", weight: 3 },
+      { keyword: "lufs", weight: 3 },
+      { keyword: "ffmpeg", weight: 3 },
+      { keyword: "b-roll", weight: 3 },
+      { keyword: "สคริปต์", weight: 2 },
+      { keyword: "ฟุตเทจ", weight: 2 },
+      { keyword: "เรนเดอร์", weight: 2 }
+    ]
+  },
+  {
+    intent: "marketing_social",
+    signals: [
+      { keyword: "youtube seo", weight: 3 },
+      { keyword: "tiktok seo", weight: 3 },
+      { keyword: "ปกคลิป", weight: 3 },
+      { keyword: "thumbnail", weight: 3 },
+      { keyword: "ชื่อคลิป", weight: 3 },
+      { keyword: "กลยุทธ์ช่อง", weight: 3 },
+      { keyword: "แตกคลิปสั้น", weight: 3 },
+      { keyword: "แคปชัน", weight: 3 },
+      { keyword: "retention", weight: 3 },
+      { keyword: "แคมเปญ", weight: 3 },
+      { keyword: "แฮชแท็ก", weight: 2 },
+      { keyword: "ctr", weight: 2 },
+      { keyword: "shorts", weight: 2 },
+      { keyword: "tiktok", weight: 2 },
+      { keyword: "โซเชียล", weight: 2 }
+    ]
   }
 ];
 
@@ -254,7 +295,9 @@ const INTENT_TO_SUPERVISOR = {
   quick_question: "research-lead",
   academic_writing: "academic-lead",
   planning_roadmap: "product-lead",
-  game_dev_hub: "game-hub-lead"
+  game_dev_hub: "game-hub-lead",
+  media_production: "media-lead",
+  marketing_social: "marketing-lead"
 };
 
 function selectTier1SupervisorId(intentName, normalizedPrompt, registryDoc) {
@@ -289,6 +332,56 @@ function selectLazySpecialists(normalizedPrompt, supervisorEntry, maxPerStep) {
   return pickedList.slice(0, maxPerStep);
 }
 
+function collectSupportingTeams(normalizedPrompt, registryDoc, primarySupervisorId, maxPerStep) {
+  const supportingTeams = [];
+  const standbySupervisors = [];
+  for (const supEntry of registryDoc.supervisors || []) {
+    if (supEntry.id === primarySupervisorId) {
+      continue;
+    }
+    const matchedSpecs = (supEntry.specialists || [])
+      .map((specEntry) => ({
+        ...specEntry,
+        matchCount: (specEntry.keywords || []).reduce(
+          (hits, keyword) => (matchesKeyword(normalizedPrompt, keyword) ? hits + 1 : hits),
+          0
+        )
+      }))
+      .filter((entry) => entry.matchCount > 0)
+      .sort((leftSpec, rightSpec) => rightSpec.matchCount - leftSpec.matchCount);
+    const totalScore = matchedSpecs.reduce((sum, entry) => sum + entry.matchCount, 0);
+    if (totalScore >= 2) {
+      supportingTeams.push({
+        supervisorId: supEntry.id,
+        profilePath: supEntry.profilePath,
+        lazyLoadedSpecialists: matchedSpecs.slice(0, maxPerStep)
+      });
+    } else {
+      standbySupervisors.push(supEntry.id);
+    }
+  }
+  return { supportingTeams, standbySupervisors };
+}
+
+function buildVisualSlotAssignments(supervisorId, specialists) {
+  const seenSlots = new Set();
+  const assignments = [];
+  for (const specEntry of specialists || []) {
+    const slotId = specEntry.visualSlotId || "";
+    if (!slotId || seenSlots.has(slotId)) {
+      continue;
+    }
+    seenSlots.add(slotId);
+    assignments.push({
+      teamId: supervisorId,
+      slotId,
+      realAgent: specEntry.id,
+      title: specEntry.title
+    });
+  }
+  return assignments;
+}
+
 function resolveHierarchicalPlan(promptText, targetDir) {
   const normalizedPrompt = String(promptText || "").toLowerCase();
   const intentName = classifyPromptIntent(promptText);
@@ -301,6 +394,18 @@ function resolveHierarchicalPlan(promptText, targetDir) {
     (registryDoc.supervisors || []).find((entry) => entry.id === supervisorId) || null;
   const maxPerStep = Number(registryDoc.maxLazyLoadedLeafAgentsPerStep) || 4;
   const lazyLoadedSpecialists = selectLazySpecialists(normalizedPrompt, supervisorEntry, maxPerStep);
+  const { supportingTeams, standbySupervisors } = collectSupportingTeams(
+    normalizedPrompt,
+    registryDoc,
+    supervisorId,
+    maxPerStep
+  );
+  const visualAssignments = [
+    ...buildVisualSlotAssignments(supervisorId, lazyLoadedSpecialists),
+    ...supportingTeams.flatMap((team) =>
+      buildVisualSlotAssignments(team.supervisorId, team.lazyLoadedSpecialists)
+    )
+  ];
 
   return {
     intent: intentName,
@@ -308,6 +413,9 @@ function resolveHierarchicalPlan(promptText, targetDir) {
     supervisorId,
     supervisorProfilePath: supervisorEntry ? supervisorEntry.profilePath : "",
     lazyLoadedSpecialists,
+    supportingTeams,
+    standbySupervisors,
+    visualAssignments,
     maxPerStep
   };
 }

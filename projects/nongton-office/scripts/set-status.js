@@ -44,13 +44,53 @@ function writeJsonAtomic(filePath, documentObject) {
 }
 
 function buildDemoStatus(statusModule, teamIds) {
-  let demoStatus = statusModule.resetAllTeams(teamIds, "Demo: Building Nongton Multi-Agent Web & Game Feature");
+  let demoStatus = statusModule.resetAllTeams(
+    teamIds,
+    "Demo: ตัดต่อคลิป Devlog EP.1 + YouTube SEO (ทีมที่ไม่ตรงสายพักรองาน)"
+  );
   const sampleUpdates = [
-    { teamId: "office-lead", state: "working", task: "Coordinating sprint & reviewing Spec Card" },
-    { teamId: "web-lead", state: "working", task: "Building responsive Blue & White UI slice" },
-    { teamId: "game-hub-lead", state: "working", task: "Prototyping Roblox Luau combat loop" },
-    { teamId: "research-lead", state: "reviewing", task: "Fact-checking Level-1 docs & Claim Ledger" },
-    { teamId: "qa-ops-lead", state: "done", task: "All 28 unit tests passed [tested]" }
+    {
+      teamId: "office-lead",
+      state: "working",
+      task: "ประสานงานทีมตัดต่อ + ทีมการตลาด + ทีมเว็บ"
+    },
+    {
+      teamId: "media-lead",
+      state: "working",
+      task: "คุมจังหวะตัดต่อคลิป Devlog EP.1",
+      activeCrew: [
+        { slotId: "media-script", realAgent: "script-hook-writer", state: "done", task: "สคริปต์ Hook 5 วิเสร็จแล้ว" },
+        { slotId: "media-editor", realAgent: "rough-cut-pacing-editor", state: "working", task: "ตัดจังหวะ A-Roll & B-Roll" },
+        { slotId: "media-motion", realAgent: "motion-subtitle-designer", state: "working", task: "ทำซับไตเติล Safe Area + เกรดสี" },
+        { slotId: "media-sound", realAgent: "audio-mix-sfx-designer", state: "reviewing", task: "มิกซ์เสียงพูด -14 LUFS" }
+      ]
+    },
+    {
+      teamId: "marketing-lead",
+      state: "working",
+      task: "วางแผนชื่อคลิป ปก CTR และ YouTube SEO",
+      activeCrew: [
+        { slotId: "mkt-seo", realAgent: "youtube-tiktok-seo-specialist", state: "working", task: "คิดคีย์เวิร์ด + ปกคลิป CTR" },
+        { slotId: "mkt-strategy", realAgent: "short-form-repurposer", state: "working", task: "แตก 3 คลิปสั้น Shorts/TikTok" }
+      ]
+    },
+    {
+      teamId: "web-lead",
+      state: "working",
+      task: "อัปเดตหน้าเว็บโปรเจกต์ Blue & White",
+      activeCrew: [
+        { slotId: "web-design", realAgent: "design-tokens-architect", state: "working", task: "ปรับ Tokens & Contrast AA" },
+        { slotId: "web-frontend", realAgent: "frontend-state-integrator", state: "working", task: "เชื่อมสถานะ Org Panel" }
+      ]
+    },
+    {
+      teamId: "qa-ops-lead",
+      state: "done",
+      task: "All tests passed [tested]",
+      activeCrew: [
+        { slotId: "qa-test", realAgent: "unit-test-engineer", state: "done", task: "106/106 evals + unit tests" }
+      ]
+    }
   ];
   for (const updateEntry of sampleUpdates) {
     demoStatus = statusModule.applyTeamUpdate(demoStatus, updateEntry, teamIds);
@@ -70,6 +110,19 @@ async function runCli() {
     nextStatus = buildDemoStatus(statusModule, teamIds);
   } else if (flags.reset) {
     nextStatus = statusModule.resetAllTeams(teamIds, flags.mission || "");
+  } else if (flags.team && flags.crew) {
+    nextStatus = statusModule.applyCrewUpdate(
+      current,
+      {
+        teamId: flags.team,
+        slotId: flags.crew,
+        realAgent: flags["real-agent"] || "",
+        state: flags.state || "working",
+        task: flags.task || "",
+        mission: flags.mission
+      },
+      teamIds
+    );
   } else if (flags.team) {
     nextStatus = statusModule.applyTeamUpdate(
       current,
@@ -82,7 +135,9 @@ async function runCli() {
   }
 
   writeJsonAtomic(flags.file, nextStatus);
-  process.stdout.write(`Updated ${flags.file} (${statusModule.countActiveTeams(nextStatus)} active)\n`);
+  process.stdout.write(
+    `Updated ${flags.file} (${statusModule.countActiveTeams(nextStatus)} active teams, ${statusModule.countActiveCrew(nextStatus)} active crew)\n`
+  );
 }
 
 runCli().catch((cliError) => {

@@ -30,10 +30,10 @@ test("all 6 reusable multi-agent workflow files and index exist with DoD gates",
   }
 });
 
-test("eval benchmark suite passes all 88/88 routing, hierarchical, semantic, and E2E benchmarks", () => {
+test("eval benchmark suite passes all 106/106 routing, hierarchical, semantic, and E2E benchmarks", () => {
   const evalSummary = runEvalSuite(REPO_ROOT);
-  assert.ok(evalSummary.totalCount >= 88, `Expected >= 88 benchmarks, got ${evalSummary.totalCount}`);
-  assert.equal(evalSummary.totalCount, 88);
+  assert.ok(evalSummary.totalCount >= 106, `Expected >= 106 benchmarks, got ${evalSummary.totalCount}`);
+  assert.equal(evalSummary.totalCount, 106);
   assert.equal(evalSummary.failedCount, 0, JSON.stringify(evalSummary.benchmarkOutcomes));
   assert.equal(evalSummary.passRatePercent, 100);
 });
@@ -55,12 +55,12 @@ test("classifyPromptIntent handles both Thai/English keywords and zero-keyword s
   assert.equal(classifyPromptIntent("งานเยอะมากตอนนี้ตันไปต่อไม่ถูกไม่รู้เริ่มตรงไหนดี"), "planning_roadmap");
 });
 
-test("CLI eval command exits 0 and prints 88/88 score", () => {
+test("CLI eval command exits 0 and prints 106/106 score", () => {
   const evalProcess = spawnSync(
     process.execPath,
     [path.join(REPO_ROOT, ".nongton-core", "bin", "cli.js"), "eval"],
     { cwd: REPO_ROOT, encoding: "utf8" }
   );
   assert.equal(evalProcess.status, 0);
-  assert.match(evalProcess.stdout, /Score: 88\/88 \(100%\)/);
+  assert.match(evalProcess.stdout, /Score: 106\/106 \(100%\)/);
 });

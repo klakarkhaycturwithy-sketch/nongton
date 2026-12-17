@@ -1,6 +1,7 @@
 export const TEAM_STATES = Object.freeze(["idle", "working", "reviewing", "done", "blocked"]);
 export const MAX_TASK_LENGTH = 80;
 export const MAX_MISSION_LENGTH = 120;
+export const MAX_ACTIVE_CREW_PER_TEAM = 4;
 
 export class OfficeStatusError extends Error {
   constructor(message) {
@@ -17,20 +18,58 @@ function clipText(rawText, maxLength) {
   return trimmedText.length > maxLength ? `${trimmedText.slice(0, maxLength - 1)}…` : trimmedText;
 }
 
+function normalizeCrewEntry(rawCrew) {
+  if (!rawCrew || typeof rawCrew !== "object" || typeof rawCrew.slotId !== "string") {
+    return null;
+  }
+  const slotId = clipText(rawCrew.slotId, 48);
+  if (!slotId) {
+    return null;
+  }
+  const state = TEAM_STATES.includes(rawCrew.state) ? rawCrew.state : "working";
+  return {
+    slotId,
+    realAgent: clipText(rawCrew.realAgent || "", 64),
+    state,
+    task: clipText(rawCrew.task || "", MAX_TASK_LENGTH)
+  };
+}
+
+function normalizeCrewList(rawCrewList) {
+  if (!Array.isArray(rawCrewList)) {
+    return [];
+  }
+  const seenSlots = new Set();
+  const normalized = [];
+  for (const rawCrew of rawCrewList) {
+    const entry = normalizeCrewEntry(rawCrew);
+    if (!entry || seenSlots.has(entry.slotId)) {
+      continue;
+    }
+    seenSlots.add(entry.slotId);
+    normalized.push(entry);
+    if (normalized.length >= MAX_ACTIVE_CREW_PER_TEAM) {
+      break;
+    }
+  }
+  return normalized;
+}
+
 function normalizeTeamEntry(rawEntry) {
   if (!rawEntry || typeof rawEntry !== "object") {
-    return { state: "idle", task: "" };
+    return { state: "idle", task: "", activeCrew: [] };
   }
   const state = TEAM_STATES.includes(rawEntry.state) ? rawEntry.state : "idle";
-  return { state, task: clipText(rawEntry.task, MAX_TASK_LENGTH) };
+  const activeCrew = state === "idle" ? [] : normalizeCrewList(rawEntry.activeCrew);
+  return { state, task: clipText(rawEntry.task, MAX_TASK_LENGTH), activeCrew };
 }
 
 export function createEmptyStatus(teamIds) {
   const teams = {};
   for (const teamId of teamIds) {
-    teams[teamId] = { state: "idle", task: "" };
+    teams[teamId] = { state: "idle", task: "", activeCrew: [] };
   }
-  return { version: 1, updatedAt: new Date(0).toISOString(), mission: "", teams };
+  return { version: 2, updatedAt: new Date(0).toISOString(), mission: "", teams };
 }
 
 export function normalizeOfficeStatus(rawStatus, teamIds) {
@@ -48,7 +87,7 @@ export function normalizeOfficeStatus(rawStatus, teamIds) {
 }
 
 export function applyTeamUpdate(currentStatus, teamUpdate, teamIds) {
-  const { teamId, state, task, mission } = teamUpdate;
+  const { teamId, state, task, mission, activeCrew } = teamUpdate;
   if (!teamIds.includes(teamId)) {
     throw new OfficeStatusError(`Unknown team "${teamId}". Valid teams: ${teamIds.join(", ")}`);
   }
@@ -56,7 +95,41 @@ export function applyTeamUpdate(currentStatus, teamUpdate, teamIds) {
     throw new OfficeStatusError(`Unknown state "${state}". Valid states: ${TEAM_STATES.join(", ")}`);
   }
   const nextStatus = normalizeOfficeStatus(currentStatus, teamIds);
-  nextStatus.teams[teamId] = { state, task: clipText(task, MAX_TASK_LENGTH) };
+  const existingCrew = nextStatus.teams[teamId]?.activeCrew || [];
+  const resolvedCrew = state === "idle"
+    ? []
+    : Array.isArray(activeCrew)
+      ? normalizeCrewList(activeCrew)
+      : existingCrew;
+  nextStatus.teams[teamId] = { state, task: clipText(task, MAX_TASK_LENGTH), activeCrew: resolvedCrew };
+  if (typeof mission === "string") {
+    nextStatus.mission = clipText(mission, MAX_MISSION_LENGTH);
+  }
+  nextStatus.updatedAt = new Date().toISOString();
+  return nextStatus;
+}
+
+export function applyCrewUpdate(currentStatus, crewUpdate, teamIds) {
+  const { teamId, slotId, realAgent = "", state = "working", task = "", mission } = crewUpdate;
+  if (!teamIds.includes(teamId)) {
+    throw new OfficeStatusError(`Unknown team "${teamId}". Valid teams: ${teamIds.join(", ")}`);
+  }
+  if (!TEAM_STATES.includes(state)) {
+    throw new OfficeStatusError(`Unknown state "${state}". Valid states: ${TEAM_STATES.join(", ")}`);
+  }
+  const nextStatus = normalizeOfficeStatus(currentStatus, teamIds);
+  const teamEntry = nextStatus.teams[teamId];
+  const filteredCrew = (teamEntry.activeCrew || []).filter((member) => member.slotId !== slotId);
+  if (state !== "idle") {
+    const normalizedCrew = normalizeCrewEntry({ slotId, realAgent, state, task });
+    if (normalizedCrew) {
+      filteredCrew.push(normalizedCrew);
+    }
+    if (teamEntry.state === "idle") {
+      teamEntry.state = "working";
+    }
+  }
+  teamEntry.activeCrew = filteredCrew.slice(0, MAX_ACTIVE_CREW_PER_TEAM);
   if (typeof mission === "string") {
     nextStatus.mission = clipText(mission, MAX_MISSION_LENGTH);
   }
@@ -74,12 +147,23 @@ export function resetAllTeams(teamIds, mission = "") {
 export function listChangedTeams(previousStatus, nextStatus) {
   const teamIds = Object.keys(nextStatus.teams);
   return teamIds.filter((teamId) => {
-    const before = previousStatus.teams[teamId] || { state: "idle", task: "" };
+    const before = previousStatus.teams[teamId] || { state: "idle", task: "", activeCrew: [] };
     const after = nextStatus.teams[teamId];
-    return before.state !== after.state || before.task !== after.task;
+    return (
+      before.state !== after.state
+      || before.task !== after.task
+      || JSON.stringify(before.activeCrew || []) !== JSON.stringify(after.activeCrew || [])
+    );
   });
 }
 
 export function countActiveTeams(officeStatus) {
   return Object.values(officeStatus.teams).filter((teamEntry) => teamEntry.state !== "idle").length;
+}
+
+export function countActiveCrew(officeStatus) {
+  return Object.values(officeStatus.teams).reduce(
+    (runningTotal, teamEntry) => runningTotal + (Array.isArray(teamEntry.activeCrew) ? teamEntry.activeCrew.length : 0),
+    0
+  );
 }

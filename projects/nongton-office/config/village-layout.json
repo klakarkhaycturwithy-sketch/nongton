@@ -1,5 +1,5 @@
 {
-  "version": "0.9.1",
+  "version": "0.10.0",
   "island": { "widthX": 50.0, "depthY": 44.0 },
   "chairOffsetY": -0.56,
   "doorTiming": {
@@ -51,10 +51,10 @@
       { "zone": "dev", "floor": 1, "bx": -19.8, "by": -2.2, "bz": 3.64, "climb": false }
     ],
     "creative_0_1": [
-      { "zone": "creative", "floor": 0, "bx": -4.15, "by": 4.2, "bz": 0.74, "climb": false },
-      { "zone": "creative", "floor": 0, "bx": -4.15, "by": 6.0, "bz": 2.39, "climb": true },
-      { "zone": "creative", "floor": 1, "bx": -4.15, "by": 7.8, "bz": 4.04, "climb": true },
-      { "zone": "creative", "floor": 1, "bx": -5.2, "by": 6.8, "bz": 4.04, "climb": false }
+      { "zone": "creative", "floor": 0, "bx": -11.35, "by": 4.6, "bz": 0.74, "climb": false },
+      { "zone": "creative", "floor": 0, "bx": -11.35, "by": 6.4, "bz": 2.39, "climb": true },
+      { "zone": "creative", "floor": 1, "bx": -11.35, "by": 8.2, "bz": 4.04, "climb": true },
+      { "zone": "creative", "floor": 1, "bx": -8.2, "by": 7.6, "bz": 4.04, "climb": false }
     ],
     "townhall_0_1": [
       { "zone": "townhall", "floor": 0, "bx": -6.4, "by": 14.3, "bz": 0.52, "climb": false },
@@ -74,10 +74,12 @@
     "qa-ops-lead": { "zone": "dev", "floor": 1, "bx": -19.0, "by": -0.6, "bz": 3.64, "dual": true },
     "game-hub-lead": { "zone": "dev", "floor": 1, "bx": -15.2, "by": -0.6, "bz": 3.64, "dual": true },
     "web-lead": { "zone": "creative", "floor": 0, "bx": -6.8, "by": 8.4, "bz": 0.74, "dual": true },
+    "media-lead": { "zone": "creative", "floor": 0, "bx": -4.6, "by": 8.4, "bz": 0.74, "dual": true },
     "academic-lead": { "zone": "creative", "floor": 1, "bx": -5.6, "by": 8.4, "bz": 4.04, "dual": true },
     "office-lead": { "zone": "townhall", "floor": 1, "bx": -3.8, "by": 17.8, "bz": 3.86, "dual": true },
     "product-lead": { "zone": "townhall", "floor": 1, "bx": 0.4, "by": 17.8, "bz": 3.86, "dual": true },
-    "research-lead": { "zone": "townhall", "floor": 0, "bx": -0.2, "by": 17.8, "bz": 0.52, "dual": true }
+    "research-lead": { "zone": "townhall", "floor": 0, "bx": -0.2, "by": 17.8, "bz": 0.52, "dual": true },
+    "marketing-lead": { "zone": "townhall", "floor": 0, "bx": -3.2, "by": 17.8, "bz": 0.52, "dual": true }
   },
   "relaxSpots": [
     { "zone": "plaza", "label": "Fountain Bench NE", "bx": 4.02, "by": -4.18, "bz": 0.11, "yaw": -0.7854, "posture": "sit", "activity": "sit" },
@@ -109,7 +111,9 @@
     "qa-ops-lead": 13,
     "web-lead": 15,
     "academic-lead": 16,
-    "game-hub-lead": 17
+    "game-hub-lead": 17,
+    "media-lead": 6,
+    "marketing-lead": 8
   },
   "celebrateSpots": [
     { "zone": "garden", "floor": 0, "bx": 12.6, "by": 12.2, "bz": 2.52, "yaw": 0.2 },
@@ -120,45 +124,50 @@
   ],
   "corgiSpots": [
     { "bx": -5.6, "by": -18.5, "bz": 0.10 },
-    { "bx": -3.6, "by": -13.6, "bz": 0.11 },
-    { "bx": 0.4, "by": -9.4, "bz": 0.11 },
-    { "bx": 4.4, "by": -6.4, "bz": 0.11 },
-    { "bx": -1.8, "by": -11.0, "bz": 0.11 }
+    { "bx": -3.6, "by": -13.4, "bz": 0.11 },
+    { "bx": -1.8, "by": -9.6, "bz": 0.11 },
+    { "bx": 4.4, "by": -10.2, "bz": 0.11 },
+    { "bx": 5.8, "by": -5.6, "bz": 0.11 },
+    { "bx": 1.8, "by": -2.0, "bz": 0.11 },
+    { "bx": -2.2, "by": -5.4, "bz": 0.11 }
   ],
   "portals": {
-    "plaza": [{ "zone": "plaza", "floor": 0, "bx": 1.8, "by": -3.2, "bz": 0.11 }],
+    "plaza": [{ "zone": "plaza", "floor": 0, "bx": 1.8, "by": -2.2, "bz": 0.11 }],
     "entrance": [
-      { "zone": "entrance", "floor": 0, "bx": -3.8, "by": -14.8, "bz": 0.11 },
-      { "zone": "plaza", "floor": 0, "bx": 0.2, "by": -9.2, "bz": 0.11 }
+      { "zone": "entrance", "floor": 0, "bx": -5.6, "by": -15.2, "bz": 0.11 },
+      { "zone": "plaza", "floor": 0, "bx": -2.0, "by": -11.4, "bz": 0.11 }
     ],
     "dev": [
       { "zone": "dev", "floor": 0, "bx": -12.6, "by": -4.85, "bz": 0.44, "doorId": "dev" },
       { "zone": "plaza", "floor": 0, "bx": -12.6, "by": -7.25, "bz": 0.11, "doorId": "dev" },
-      { "zone": "plaza", "floor": 0, "bx": -7.8, "by": -3.5, "bz": 0.62 },
-      { "zone": "plaza", "floor": 0, "bx": -3.2, "by": -3.5, "bz": 0.11 }
+      { "zone": "plaza", "floor": 0, "bx": -12.2, "by": -5.8, "bz": 0.18 },
+      { "zone": "plaza", "floor": 0, "bx": -9.8, "by": -5.8, "bz": 0.64 },
+      { "zone": "plaza", "floor": 0, "bx": -4.2, "by": -5.8, "bz": 0.11 }
     ],
     "creative": [
       { "zone": "creative", "floor": 0, "bx": -7.6, "by": 4.75, "bz": 0.74, "doorId": "creative" },
-      { "zone": "plaza", "floor": 0, "bx": -7.6, "by": 2.45, "bz": 0.68, "doorId": "creative" },
-      { "zone": "plaza", "floor": 0, "bx": -7.6, "by": 2.0, "bz": 0.68 },
-      { "zone": "plaza", "floor": 0, "bx": -2.8, "by": -0.4, "bz": 0.11 }
+      { "zone": "plaza", "floor": 0, "bx": -7.6, "by": 2.7, "bz": 0.11, "doorId": "creative" },
+      { "zone": "plaza", "floor": 0, "bx": -2.8, "by": 4.4, "bz": 0.11 },
+      { "zone": "plaza", "floor": 0, "bx": 0.0, "by": -0.4, "bz": 0.11 }
     ],
     "townhall": [
       { "zone": "townhall", "floor": 0, "bx": -5.4, "by": 14.0, "bz": 0.52, "doorId": "townhall" },
       { "zone": "plaza", "floor": 0, "bx": -5.4, "by": 11.15, "bz": 0.11, "doorId": "townhall" },
-      { "zone": "plaza", "floor": 0, "bx": -1.8, "by": 9.8, "bz": 0.11 },
-      { "zone": "plaza", "floor": 0, "bx": 0.2, "by": 3.0, "bz": 0.11 }
+      { "zone": "plaza", "floor": 0, "bx": -5.4, "by": 9.2, "bz": 0.11 },
+      { "zone": "plaza", "floor": 0, "bx": -2.8, "by": 4.4, "bz": 0.11 },
+      { "zone": "plaza", "floor": 0, "bx": 0.0, "by": -0.4, "bz": 0.11 }
     ],
     "lounge": [
       { "zone": "lounge", "floor": 0, "bx": 10.6, "by": -5.25, "bz": 0.62, "doorId": "lounge" },
-      { "zone": "plaza", "floor": 0, "bx": 10.6, "by": -7.85, "bz": 0.11, "doorId": "lounge" },
-      { "zone": "plaza", "floor": 0, "bx": 6.6, "by": -6.0, "bz": 0.11 }
+      { "zone": "plaza", "floor": 0, "bx": 10.6, "by": -7.4, "bz": 0.11, "doorId": "lounge" },
+      { "zone": "plaza", "floor": 0, "bx": 7.0, "by": -6.6, "bz": 0.11 }
     ],
     "garden": [
       { "zone": "garden", "floor": 0, "bx": 10.2, "by": 9.8, "bz": 2.52, "climb": true },
       { "zone": "garden", "floor": 0, "bx": 10.2, "by": 7.6, "bz": 1.32, "climb": true },
       { "zone": "garden", "floor": 0, "bx": 10.2, "by": 5.4, "bz": 0.11 },
-      { "zone": "plaza", "floor": 0, "bx": 4.2, "by": 1.5, "bz": 0.11 }
+      { "zone": "plaza", "floor": 0, "bx": 5.2, "by": 2.4, "bz": 0.11 },
+      { "zone": "plaza", "floor": 0, "bx": 0.0, "by": -0.4, "bz": 0.11 }
     ]
   },
   "cameraPresets": {

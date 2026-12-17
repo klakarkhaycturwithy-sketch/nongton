@@ -10,12 +10,19 @@ import {
   createEmptyStatus,
   normalizeOfficeStatus,
   applyTeamUpdate,
+  applyCrewUpdate,
   resetAllTeams,
   countActiveTeams,
+  countActiveCrew,
   OfficeStatusError
 } from "../src/domain/status-model.mjs";
 import { buildVillageMapFromLayout, buildVillagePath } from "../src/renderer/village-map.mjs";
-import { createVillageSimulation, syncVillageStatus, stepVillageSimulation } from "../src/renderer/scene3d-simulation.mjs";
+import {
+  createVillageSimulation,
+  syncVillageStatus,
+  setFocusedDepartment,
+  stepVillageSimulation
+} from "../src/renderer/scene3d-simulation.mjs";
 import { resolveHeldProp } from "../src/renderer/scene3d-animator.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -131,9 +138,9 @@ test("pure village assets exist (50x44m GLB/blend) and legacy 5F tower GLB is ar
   assert.equal(fs.existsSync(legacyTowerGlb), false, "Legacy 5F tower GLB should be archived out");
 });
 
-test("village-layout aligns all 9 computer chairs mathematically and routes idle team freely across leisure zones", () => {
+test("village-layout aligns all 11 head desks mathematically and routes idle team freely across leisure zones", () => {
   const villageMap = buildVillageMapFromLayout(LAYOUT);
-  assert.equal(Object.keys(villageMap.workSpots).length, 9);
+  assert.equal(Object.keys(villageMap.workSpots).length, 11);
   for (const memberId of TEAM_IDS) {
     const desk = LAYOUT.desks[memberId];
     const spot = villageMap.workSpots[memberId];
@@ -158,7 +165,7 @@ test("village-layout aligns all 9 computer chairs mathematically and routes idle
   for (const actor of sim.actors) {
     zoneCounts[actor.zone] = (zoneCounts[actor.zone] || 0) + 1;
   }
-  assert.equal(zoneCounts.plaza, 3);
+  assert.equal(zoneCounts.plaza, 5);
   assert.equal(zoneCounts.lounge, 3);
   assert.equal(zoneCounts.garden, 3);
 
@@ -232,4 +239,82 @@ test("4-phase time-of-day resolver maps hours accurately to morning, day, sunset
   assert.equal(resolvePhaseForHour(19), "sunset");
   assert.equal(resolvePhaseForHour(20), "night");
   assert.equal(resolvePhaseForHour(3), "night");
+});
+
+test("Dynamic Squad hides idle crew, summons active or focused team crew, and syncs visualSlotId 100%", () => {
+  assert.equal(ROSTER.members.length, 11);
+  assert.equal(ROSTER.departments.length, 10);
+  const allCrewIds = new Set(ROSTER.departments.flatMap((dept) => dept.crew.map((member) => member.id)));
+  assert.equal(allCrewIds.size, 35);
+
+  const registryPath = path.resolve(PROJECT_ROOT, "..", "..", ".nongton-core", "agent-registry.json");
+  const registryDoc = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+  assert.equal(registryDoc.supervisors.length, 10);
+  for (const sup of registryDoc.supervisors) {
+    const dept = ROSTER.departments.find((entry) => entry.headId === sup.id);
+    assert.ok(dept, `Missing frontend department for ${sup.id}`);
+    const deptCrewIds = new Set(dept.crew.map((member) => member.id));
+    for (const spec of sup.specialists) {
+      assert.ok(deptCrewIds.has(spec.visualSlotId), `Unmapped visualSlotId ${spec.visualSlotId} on ${spec.id}`);
+    }
+  }
+
+  const sim = createVillageSimulation(ROSTER, LAYOUT, null);
+  assert.equal(sim.crewActors.length, 35);
+  assert.equal(sim.crewActors.filter((actor) => actor.visible).length, 0);
+
+  let statusDoc = createEmptyStatus(TEAM_IDS);
+  statusDoc = applyCrewUpdate(
+    statusDoc,
+    {
+      teamId: "media-lead",
+      slotId: "media-editor",
+      realAgent: "rough-cut-pacing-editor",
+      state: "working",
+      task: "Cutting Devlog A-Roll"
+    },
+    TEAM_IDS
+  );
+  assert.equal(statusDoc.teams["media-lead"].state, "working");
+  assert.equal(countActiveCrew(statusDoc), 1);
+
+  syncVillageStatus(sim, statusDoc);
+  const editorActor = sim.crewActors.find((actor) => actor.id === "media-editor");
+  const unrelatedCrew = sim.crewActors.find((actor) => actor.id === "game-roblox");
+  assert.equal(editorActor.visible, true);
+  assert.equal(editorActor.realAgent, "rough-cut-pacing-editor");
+  assert.equal(unrelatedCrew.visible, false);
+
+  setFocusedDepartment(sim, "marketing-lead");
+  const mktVisible = sim.crewActors.filter((actor) => actor.departmentId === "marketing-lead" && actor.visible);
+  assert.equal(mktVisible.length, 3);
+  setFocusedDepartment(sim, null);
+  const mktHidden = sim.crewActors.filter((actor) => actor.departmentId === "marketing-lead" && actor.visible);
+  assert.equal(mktHidden.length, 0);
+});
+
+test("set-status CLI supports --crew and --real-agent updates atomically", () => {
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), "nongton-crew-cli-"));
+  const tempStatusFile = path.join(scratchDir, "office-status.json");
+  const cliScript = path.join(PROJECT_ROOT, "scripts", "set-status.js");
+
+  const crewRun = spawnSync(
+    process.execPath,
+    [
+      cliScript,
+      "--team", "media-lead",
+      "--crew", "media-motion",
+      "--real-agent", "motion-subtitle-designer",
+      "--state", "working",
+      "--task", "Safe Area Thai subtitles",
+      "--file", tempStatusFile
+    ],
+    { encoding: "utf8" }
+  );
+  assert.equal(crewRun.status, 0, crewRun.stderr);
+  const savedDoc = JSON.parse(fs.readFileSync(tempStatusFile, "utf8"));
+  assert.equal(savedDoc.teams["media-lead"].state, "working");
+  assert.equal(savedDoc.teams["media-lead"].activeCrew.length, 1);
+  assert.equal(savedDoc.teams["media-lead"].activeCrew[0].realAgent, "motion-subtitle-designer");
+  fs.rmSync(scratchDir, { recursive: true, force: true });
 });

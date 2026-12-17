@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { buildVillageMapFromLayout } from "./village-map.mjs";
+import { ensureDynamicCharacterRigs } from "./scene3d-character-factory.mjs";
 import {
   TIME_PHASES,
   resolvePhaseForHour,
@@ -203,8 +204,13 @@ export async function createThreeVillageEngine(canvas, layout) {
     return current ? current.name.replace("Char_", "") : null;
   }
 
+  function ensureRosterRigs(roster) {
+    return ensureDynamicCharacterRigs(modelRoot, roster, outlineSegments, outlineEnabled);
+  }
+
   return {
     modelRoot,
+    ensureRosterRigs,
     resize,
     setFocusPreset,
     syncClockPhase,

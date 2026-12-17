@@ -5,8 +5,18 @@ export const TRANSLATIONS = Object.freeze({
     missionLabel: "ภารกิจ:",
     missionIdle: "พร้อมรับคำสั่งจาก /st-orchestrator",
     activeTeams: "กำลังทำงาน",
+    activeCrew: "ลูกทีม",
     widgetMode: "โหมดวิดเจ็ต",
     fullMode: "โหมดเต็มจอ",
+    orgPanelBtn: "ผังทีม (10)",
+    orgPanelTitle: "ผังองค์กร (Dynamic Squad)",
+    orgAllTeams: "ภาพรวมทุกทีม (เฉพาะทีมทำงาน)",
+    orgHeadLabel: "หัวหน้าทีม (Head)",
+    orgCrewLabel: "ลูกทีมหน้าบ้าน",
+    orgBackendPool: "คลัง AI หลังบ้าน (ไม่จำกัด)",
+    orgMappedTo: "แสดงผ่าน",
+    orgStandby: "รองาน",
+    orgNoRegistry: "ยังไม่พบ agent-registry.json",
     meetTeam: "ดูทีมทั้งหมด",
     demoToggle: "ทดลองทำงาน",
     resetIdle: "พักทั้งหมด",
@@ -14,6 +24,7 @@ export const TRANSLATIONS = Object.freeze({
     labelsHide: "ซ่อนชื่อ",
     close: "ปิด",
     mascotTag: "มาสคอตประจำหมู่บ้าน",
+    hqTitle: "ศูนย์บัญชาการหลัก (HQ)",
     timeAuto: "อัตโนมัติ",
     timePhases: {
       morning: "เช้า",
@@ -22,13 +33,13 @@ export const TRANSLATIONS = Object.freeze({
       night: "กลางคืน"
     },
     states: {
-      idle: "พักผ่อน",
+      idle: "รองาน / พักผ่อน",
       working: "กำลังทำงาน",
       reviewing: "ตรวจสอบงาน",
       done: "เสร็จแล้ว",
       blocked: "ติดขัด"
     },
-    clickHint: "คลิกตัวละครเพื่อดูรายละเอียด"
+    clickHint: "คลิกตัวละครหรือเปิด 'ผังทีม' เพื่อดู Head + ลูกทีม"
   },
   en: {
     appTitle: "Nongton Village",
@@ -36,8 +47,18 @@ export const TRANSLATIONS = Object.freeze({
     missionLabel: "Mission:",
     missionIdle: "Ready for /st-orchestrator commands",
     activeTeams: "Active",
+    activeCrew: "Crew",
     widgetMode: "Widget",
     fullMode: "Full View",
+    orgPanelBtn: "Org Teams (10)",
+    orgPanelTitle: "Organization (Dynamic Squad)",
+    orgAllTeams: "All Teams (Active Squads Only)",
+    orgHeadLabel: "Team Head",
+    orgCrewLabel: "Visible Crew",
+    orgBackendPool: "Backend AI Pool (Unlimited)",
+    orgMappedTo: "Slot",
+    orgStandby: "Standby",
+    orgNoRegistry: "agent-registry.json not found",
     meetTeam: "Meet the Team",
     demoToggle: "Run Demo",
     resetIdle: "All Idle",
@@ -45,6 +66,7 @@ export const TRANSLATIONS = Object.freeze({
     labelsHide: "Hide Names",
     close: "Close",
     mascotTag: "Village Mascot",
+    hqTitle: "Headquarters (HQ)",
     timeAuto: "Auto",
     timePhases: {
       morning: "Morning",
@@ -53,13 +75,13 @@ export const TRANSLATIONS = Object.freeze({
       night: "Night"
     },
     states: {
-      idle: "Idle",
+      idle: "Standby / Idle",
       working: "Working",
       reviewing: "Reviewing",
       done: "Done",
       blocked: "Blocked"
     },
-    clickHint: "Click any character to inspect"
+    clickHint: "Click any character or open 'Org Teams' to inspect squads"
   }
 });
 

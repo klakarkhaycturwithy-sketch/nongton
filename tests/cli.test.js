@@ -80,7 +80,7 @@ test("init (default portable core) installs all skills, /st-orchestrator, 81 age
   const doctorProcess = runCli(CORE_CLI, ["doctor"], workspaceDir);
   assert.equal(doctorProcess.status, 0);
   assert.match(doctorProcess.stdout, /Workspace mode: portable-core/);
-  assert.match(doctorProcess.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\)/);
+  assert.match(doctorProcess.stdout, /Agent registry valid \(10 supervisors, 80 specialist slots\)/);
 
   assert.equal(runCli(CORE_CLI, ["init", "--lite", "--full"], workspaceDir).status, 1);
 });
@@ -174,8 +174,8 @@ test("doctor passes on a freshly initialized full workspace and reports AGENTS.m
   assert.match(doctorProcess.stdout, /Workspace readiness:/);
   assert.match(doctorProcess.stdout, /AGENTS\.md is \d+ \/ 24000 bytes/);
   assert.match(doctorProcess.stdout, /Routing matrix valid \(\d+ model-agnostic routes\)/);
-  assert.match(doctorProcess.stdout, /Agent registry valid \(8 supervisors, 64 specialist slots\) — 64 active/);
-  assert.match(doctorProcess.stdout, /Eval benchmarks valid \(88 cases\)/);
+  assert.match(doctorProcess.stdout, /Agent registry valid \(10 supervisors, 80 specialist slots\) — 80 active/);
+  assert.match(doctorProcess.stdout, /Eval benchmarks valid \(106 cases\)/);
   assert.match(doctorProcess.stdout, /No legacy storage paths found in PROJECT_MEMORY\.md/);
 });
 
@@ -209,13 +209,13 @@ test("unknown subcommand fails fast without overwriting customized files", (test
   assert.equal(fs.readFileSync(agentsPath, "utf8"), "# Custom Sentinel AGENTS");
 });
 
-test("eval passes 76/76 on a freshly initialized full standalone workspace", (testContext) => {
+test("eval passes 106/106 on a freshly initialized full standalone workspace", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
   assert.equal(runCli(CORE_CLI, ["init", "--full"], workspaceDir).status, 0);
 
   const evalProcess = runCli(CORE_CLI, ["eval"], workspaceDir);
   assert.equal(evalProcess.status, 0);
-  assert.match(evalProcess.stdout, /Score: 88\/88 \(100%\)/);
+  assert.match(evalProcess.stdout, /Score: 106\/106 \(100%\)/);
 });
 
 test("default init installs ALL skills + LL-01..LL-07 + 81-agent core automatically", (testContext) => {
@@ -248,7 +248,7 @@ test("default init installs ALL skills + LL-01..LL-07 + 81-agent core automatica
   assert.ok(lessonIds.length >= 7, `Expected >= 7 transferred lessons, found ${lessonIds.length}`);
 });
 
-test("--bundle generates 9 lossless compiled packs preserving 100% of specialist content", (testContext) => {
+test("--bundle generates 11 lossless compiled packs preserving 100% of specialist content", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
   const bundleInit = runCli(CORE_CLI, ["init", "--bundle"], workspaceDir);
   assert.equal(bundleInit.status, 0);
@@ -257,7 +257,7 @@ test("--bundle generates 9 lossless compiled packs preserving 100% of specialist
   assert.ok(fs.existsSync(manifestPath));
   const manifestDoc = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   assert.equal(manifestDoc.lossless, true);
-  assert.equal(manifestDoc.bundleCount, 9);
+  assert.equal(manifestDoc.bundleCount, 11);
 
   for (const bundleEntry of manifestDoc.bundles) {
     const bundleContent = fs.readFileSync(path.join(workspaceDir, bundleEntry.bundleFile), "utf8");
@@ -269,7 +269,7 @@ test("--bundle generates 9 lossless compiled packs preserving 100% of specialist
 
   const doctorProcess = runCli(CORE_CLI, ["doctor"], workspaceDir);
   assert.equal(doctorProcess.status, 0);
-  assert.match(doctorProcess.stdout, /Lossless bundles valid \(9 bundles,/);
+  assert.match(doctorProcess.stdout, /Lossless bundles valid \(11 bundles,/);
 
   const badFlag = runCli(CORE_CLI, ["--bogus-flag"], workspaceDir);
   assert.equal(badFlag.status, 1);

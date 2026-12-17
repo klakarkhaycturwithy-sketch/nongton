@@ -356,6 +356,8 @@ function buildStatusChecks(targetDir) {
     ["Supervisor: product-lead", path.join(supDir, "product-lead.md")],
     ["Supervisor: qa-ops-lead", path.join(supDir, "qa-ops-lead.md")],
     ["Supervisor: game-hub-lead", path.join(supDir, "game-hub-lead.md")],
+    ["Supervisor: media-lead", path.join(supDir, "media-lead.md")],
+    ["Supervisor: marketing-lead", path.join(supDir, "marketing-lead.md")],
     ["Workflow: .nongton-core/workflows/README", path.join(workflowsDir, "README.md")],
     ["Workflow: .nongton-core/workflows/deep-research-verify", path.join(workflowsDir, "deep-research-verify.md")],
     ["Workflow: .nongton-core/workflows/feature-build-critic-qa", path.join(workflowsDir, "feature-build-critic-qa.md")],
@@ -369,6 +371,8 @@ function buildStatusChecks(targetDir) {
     ["Domain: .nongton-core/domains/design-and-ux", path.join(domDir, "design-and-ux.md")],
     ["Domain: .nongton-core/domains/planning-and-management", path.join(domDir, "planning-and-management.md")],
     ["Domain: .nongton-core/domains/game-design-and-dev (Hub)", path.join(domDir, "game-design-and-dev.md")],
+    ["Domain: .nongton-core/domains/media-and-video (Studio)", path.join(domDir, "media-and-video.md")],
+    ["Domain: .nongton-core/domains/marketing-and-social (Growth)", path.join(domDir, "marketing-and-social.md")],
     ["Storage: .storage/_archive/", path.join(storageDir, "_archive")],
     ["Storage: .storage/_to_delete/", path.join(storageDir, "_to_delete")],
     ["Storage: .storage/.backups/", path.join(storageDir, ".backups")],
@@ -531,8 +535,8 @@ function collectAllSpecialists(supervisors) {
 
 function findRegistryIssue(registryDoc, targetDir) {
   const supervisors = Array.isArray(registryDoc.supervisors) ? registryDoc.supervisors : [];
-  if (supervisors.length < 8) {
-    return `Expected 8 supervisors, found ${supervisors.length}`;
+  if (supervisors.length < 10) {
+    return `Expected >= 10 supervisors, found ${supervisors.length}`;
   }
   const missingSup = supervisors.find(
     (entry) => !fs.existsSync(path.join(targetDir, entry.profilePath || ""))
@@ -541,8 +545,8 @@ function findRegistryIssue(registryDoc, targetDir) {
     return `Missing supervisor profile: ${missingSup.profilePath}`;
   }
   const allSpecialists = collectAllSpecialists(supervisors);
-  if (allSpecialists.length < 64) {
-    return `Expected >= 64 specialist slots, found ${allSpecialists.length}`;
+  if (allSpecialists.length < 80) {
+    return `Expected >= 80 specialist slots, found ${allSpecialists.length}`;
   }
   const missingActive = allSpecialists.find(
     (specEntry) =>
