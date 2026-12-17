@@ -11,13 +11,13 @@ from .primitives import (
 
 def build_recreation_cottage(mats, anim_col):
     col = ensure_collection("Zone_Lounge")
-    lx, ly = 12.6, -1.6
+    lx, ly = 12.6, -12.6
     add_box(col, "Lng_DeckBase", (lx, ly - 0.5, 0.34), (10.6, 9.2, 0.56), mats["wood_deck"])
     add_box(col, "Lng_Steps", (lx - 2.0, ly - 5.45, 0.18), (2.8, 0.92, 0.34), mats["wood_mid"])
     add_fence_run(col, "Lng_DeckRailL", (lx - 5.15, ly - 4.95), (lx - 5.15, ly + 3.95), 0.62, mats, height=0.78)
     add_fence_run(col, "Lng_DeckRailF1", (lx - 5.15, ly - 4.95), (lx - 2.75, ly - 4.95), 0.62, mats, height=0.78)
     add_fence_run(col, "Lng_DeckRailF2", (lx - 1.25, ly - 4.95), (lx + 5.15, ly - 4.95), 0.62, mats, height=0.78)
-    add_hinged_door(col, "Door_lounge_Pivot", (10.6, -6.55, 0.62), 1.35, 1.05, mats, is_glass=False)
+    add_hinged_door(col, "Door_lounge_Pivot", (10.6, -17.55, 0.62), 1.35, 1.05, mats, is_glass=False)
     add_fence_run(col, "Lng_DeckRailR", (lx + 5.15, ly - 4.95), (lx + 5.15, ly + 3.95), 0.62, mats, height=0.78)
     add_box(col, "Lng_WallBack", (lx, ly + 3.88, 2.42), (10.2, 0.32, 3.6), mats["wood_dark"])
     add_box(col, "Lng_WallRightBack", (lx + 5.02, ly + 2.25, 2.42), (0.32, 3.3, 3.6), mats["wood_dark"])
@@ -56,7 +56,7 @@ def build_recreation_cottage(mats, anim_col):
 
 def build_sky_garden_zone(mats, anim_col):
     col = ensure_collection("Zone_SkyGarden")
-    gx, gy, gz = 15.6, 14.2, 2.4
+    gx, gy, gz = 21.4, 4.2, 2.4
     add_box(col, "Sky_CliffWall", (gx, gy, gz * 0.5), (12.8, 9.8, gz), mats["cliff"])
     add_box(col, "Sky_PatioFloor", (gx, gy, gz + 0.06), (12.4, 9.4, 0.12), mats["concrete"])
     add_fence_run(col, "Sky_RailS", (gx - 4.2, gy - 4.65), (gx + 6.1, gy - 4.65), gz + 0.12, mats, height=0.86)
@@ -86,12 +86,12 @@ def build_sky_garden_zone(mats, anim_col):
     add_box(col, "Sky_PavSolar2", (vx - 0.1, vy + 1.05, gz + 3.34), (3.2, 1.75, 0.10), mats["solar"], rot_euler=(0.0, 0.18, 0.0))
     add_picnic_table(col, "Sky_Picnic2", (vx, vy - 0.3, gz + 0.12), 0.0, mats, with_umbrella=False)
     add_bbq_station(col, mats)
-    add_beanbag(col, "Sky_Bean", (18.8, 2.8, 0.06), mats["bean_blue"])
+    add_beanbag(col, "Sky_Bean", (19.4, -6.2, 0.06), mats["bean_blue"])
     return col
 
 
 def add_bbq_station(col, mats):
-    bx, by = 19.6, 5.2
+    bx, by = 22.4, -4.2
     for tag, lx, ly in (("FL", -0.58, -0.32), ("FR", 0.58, -0.32), ("BL", -0.58, 0.32), ("BR", 0.58, 0.32)):
         add_box(col, f"BBQ_Leg{tag}", (bx + lx, by + ly, 0.42), (0.09, 0.09, 0.76), mats["iron"])
     add_box(col, "BBQ_Shelf", (bx, by, 0.32), (1.18, 0.64, 0.06), mats["wood_mid"])
@@ -103,7 +103,7 @@ def add_bbq_station(col, mats):
     add_box(col, "BBQ_Steak2", (bx + 0.22, by + 0.08, 1.15), (0.22, 0.15, 0.06), mats["sofa_terracotta"])
     add_box(col, "BBQ_Hood", (bx + 0.44, by, 1.38), (0.16, 0.78, 0.62), mats["iron"], rot_euler=(0.0, 0.42, 0.0))
     add_box(col, "BBQ_HoodHandle", (bx + 0.26, by, 1.66), (0.08, 0.38, 0.06), mats["metal_silver"])
-    px, py = 21.2, 4.0
+    px, py = 24.0, -5.4
     add_box(col, "BBQ_PrepTop", (px, py, 0.82), (1.02, 1.48, 0.08), mats["wood_light"])
     for tag, lx, ly in (("FL", -0.42, -0.62), ("FR", 0.42, -0.62), ("BL", -0.42, 0.62), ("BR", 0.42, 0.62)):
         add_box(col, f"BBQ_PrepLeg{tag}", (px + lx, py + ly, 0.42), (0.09, 0.09, 0.76), mats["wood_dark"])

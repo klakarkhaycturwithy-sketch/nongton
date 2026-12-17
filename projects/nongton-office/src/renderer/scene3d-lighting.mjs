@@ -82,10 +82,10 @@ export function createLightingRig(scene) {
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 4;
   sun.shadow.camera.far = 130;
-  sun.shadow.camera.left = -36;
-  sun.shadow.camera.right = 36;
-  sun.shadow.camera.top = 36;
-  sun.shadow.camera.bottom = -36;
+  sun.shadow.camera.left = -42;
+  sun.shadow.camera.right = 42;
+  sun.shadow.camera.top = 42;
+  sun.shadow.camera.bottom = -42;
   sun.shadow.bias = -0.001;
   scene.add(sun);
 
@@ -98,25 +98,25 @@ export function createLightingRig(scene) {
 
 export function attachVillagePointLights(rig, targetGroup) {
   const outdoorLamps = [
-    [1.8, 4.6, 6.4],
-    [-5.6, 3.6, 17.2],
-    [13.4, 5.4, -15.4],
-    [19.2, 3.6, -5.2],
-    [12.6, 3.8, 1.6]
+    [0.0, 4.6, 5.0],
+    [-6.6, 3.6, 21.2],
+    [19.4, 5.4, -4.2],
+    [22.4, 3.6, 4.2],
+    [12.6, 3.8, 12.6]
   ];
   for (const [lx, ly, lz] of outdoorLamps) {
-    const point = new THREE.PointLight(0xffd28c, 1.0, 22, 1.6);
+    const point = new THREE.PointLight(0xffd28c, 1.0, 24, 1.6);
     point.position.set(lx, ly, lz);
     targetGroup.add(point);
     rig.lampLights.push(point);
   }
   const indoorRooms = [
-    [-17.0, 2.7, 1.6],
-    [-17.0, 5.9, 1.6],
-    [-6.8, 3.0, -7.8],
-    [-6.0, 6.3, -7.8],
-    [-0.8, 2.8, -16.8],
-    [-1.6, 6.2, -16.8]
+    [-20.8, 2.7, 1.8],
+    [-20.8, 5.9, 1.8],
+    [-3.4, 3.0, -11.4],
+    [-2.8, 6.3, -11.4],
+    [10.2, 2.8, -16.8],
+    [9.8, 6.2, -16.8]
   ];
   for (const [ix, iy, iz] of indoorRooms) {
     const roomLight = new THREE.PointLight(0xffe2b3, 1.2, 16, 1.45);

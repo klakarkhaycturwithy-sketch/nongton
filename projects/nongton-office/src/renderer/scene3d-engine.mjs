@@ -15,7 +15,7 @@ import {
   stepVillageAnimations
 } from "./scene3d-lighting.mjs";
 
-const ORTHO_FRUSTUM = 52.0;
+const ORTHO_FRUSTUM = 58.0;
 const TIME_MODE_CYCLE = Object.freeze(["auto", ...TIME_PHASES]);
 
 function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
@@ -71,10 +71,10 @@ export async function createThreeVillageEngine(canvas, layout) {
     -120,
     260
   );
-  orthoCam.position.set(54, 46, 54);
+  orthoCam.position.set(60, 52, 60);
 
-  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 300);
-  perspCam.position.set(46, 34, 48);
+  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 320);
+  perspCam.position.set(52, 38, 54);
 
   let activeCam = orthoCam;
   let cameraMode = "ortho";
@@ -105,7 +105,7 @@ export async function createThreeVillageEngine(canvas, layout) {
   applyTimePhaseLighting(scene, lightingRig, activePhase);
 
   const villageAnim = collectVillageAnimNodes(modelRoot);
-  const smokePuffs = createSmokeStream(scene, { x: 19.65, y: 1.25, z: -5.2 });
+  const smokePuffs = createSmokeStream(scene, { x: 22.45, y: 1.25, z: 4.2 });
 
   function resize(width, height) {
     const safeW = Math.max(320, width);
@@ -225,6 +225,7 @@ export async function createThreeVillageEngine(canvas, layout) {
     getActivePhase: () => activePhase,
     getCameraMode: () => cameraMode,
     isOutlineEnabled: () => outlineEnabled,
-    getFocusPreset: () => currentFocusKey
+    getFocusPreset: () => currentFocusKey,
+    getOrthoZoom: () => orthoCam.zoom
   };
 }

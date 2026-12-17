@@ -7,6 +7,7 @@ import {
 } from "./scene3d-simulation.mjs";
 import { renderOrgPanel, renderGroupedTeamModal } from "./org-panel-view.mjs";
 import { VILLAGE_ZONE_LABELS } from "./village-map.mjs";
+import { shouldShowActorBubble, formatCompactBubble, declutterScreenLabels } from "./label-layout.mjs";
 import { getCopy } from "../i18n/translations.mjs";
 import { countActiveTeams, countActiveCrew, resolveAutoFocusZone } from "../domain/status-model.mjs";
 
@@ -82,17 +83,45 @@ function ensureTagElement(tagId, isCrew = false) {
   return entry;
 }
 
-function formatBubbleText(actor) {
-  if (actor.realAgent && actor.task) {
-    return `[${actor.realAgent}] ${actor.task}`;
+function computeLabelPriority(actor, selectedId) {
+  if (actor.id === selectedId) {
+    return 100;
   }
-  return actor.realAgent ? `[${actor.realAgent}]` : actor.task;
+  if (!actor.isCrew && actor.state !== "idle") {
+    return 80;
+  }
+  if (actor.isCrew && actor.state !== "idle") {
+    return 60;
+  }
+  return 20;
+}
+
+function updateMascotLabel() {
+  const mascot = state.sim.mascot;
+  const mTag = ensureTagElement("mascot", false);
+  const mPt = state.engine.projectToScreen(mascot.x, mascot.y + 0.85, mascot.z);
+  const mVisible = Boolean(mascot.node?.visible) && mPt.visible && state.showLabels;
+  mTag.wrap.style.display = mVisible ? "flex" : "none";
+  if (!mVisible) {
+    return;
+  }
+  mTag.wrap.style.left = `${Math.round(mPt.x)}px`;
+  mTag.wrap.style.top = `${Math.round(mPt.y)}px`;
+  mTag.bubble.style.display = "none";
+  mTag.dot.style.backgroundColor = "#E39B4B";
+  mTag.nameSpan.textContent = state.lang === "en" ? mascot.nameEn : mascot.nameTh;
 }
 
 function updateProjectedLabels() {
   if (!state.sim || !state.engine) {
     return;
   }
+  const viewCtx = {
+    selectedId: state.selectedId,
+    focusPreset: state.engine.getFocusPreset(),
+    orthoZoom: state.engine.getOrthoZoom ? state.engine.getOrthoZoom() : 1
+  };
+  const visibleEntries = [];
   for (const actor of state.sim.allActors) {
     const tag = ensureTagElement(actor.id, actor.isCrew);
     const isVisible = Boolean(actor.visible && actor.limbs.root?.visible);
@@ -102,32 +131,31 @@ function updateProjectedLabels() {
     if (!shouldShow) {
       continue;
     }
-    tag.wrap.style.left = `${Math.round(pt.x)}px`;
-    tag.wrap.style.top = `${Math.round(pt.y)}px`;
-    tag.dot.style.backgroundColor = STATE_COLORS[actor.state] || STATE_COLORS.idle;
-    tag.nameSpan.textContent = state.lang === "en" ? actor.member.nameEn : actor.member.nameTh;
-    tag.pill.style.display = state.showLabels || actor.id === state.selectedId ? "inline-flex" : "none";
-    const bubbleText = formatBubbleText(actor);
-    const showBubble = actor.state !== "idle" && Boolean(bubbleText);
-    tag.bubble.style.display = showBubble ? "block" : "none";
-    if (showBubble) {
-      tag.bubble.textContent = bubbleText;
-      tag.bubble.style.borderColor = STATE_COLORS[actor.state] || "#1D4ED8";
+    visibleEntries.push({
+      id: actor.id,
+      x: pt.x,
+      y: pt.y,
+      hasBubble: shouldShowActorBubble(actor, viewCtx),
+      priority: computeLabelPriority(actor, state.selectedId),
+      actor,
+      tag
+    });
+  }
+  const layoutMap = declutterScreenLabels(visibleEntries, dom.stageWrap.clientWidth || 1000, dom.stageWrap.clientHeight || 680);
+  for (const entry of visibleEntries) {
+    const placed = layoutMap.get(entry.id) || entry;
+    entry.tag.wrap.style.left = `${placed.x}px`;
+    entry.tag.wrap.style.top = `${placed.y}px`;
+    entry.tag.dot.style.backgroundColor = STATE_COLORS[entry.actor.state] || STATE_COLORS.idle;
+    entry.tag.nameSpan.textContent = state.lang === "en" ? entry.actor.member.nameEn : entry.actor.member.nameTh;
+    entry.tag.pill.style.display = state.showLabels || entry.actor.id === state.selectedId ? "inline-flex" : "none";
+    entry.tag.bubble.style.display = entry.hasBubble ? "block" : "none";
+    if (entry.hasBubble) {
+      entry.tag.bubble.textContent = formatCompactBubble(entry.actor);
+      entry.tag.bubble.style.borderColor = STATE_COLORS[entry.actor.state] || "#1D4ED8";
     }
   }
-
-  const mascot = state.sim.mascot;
-  const mTag = ensureTagElement("mascot", false);
-  const mPt = state.engine.projectToScreen(mascot.x, mascot.y + 0.85, mascot.z);
-  const mVisible = Boolean(mascot.node?.visible) && mPt.visible && state.showLabels;
-  mTag.wrap.style.display = mVisible ? "flex" : "none";
-  if (mVisible) {
-    mTag.wrap.style.left = `${Math.round(mPt.x)}px`;
-    mTag.wrap.style.top = `${Math.round(mPt.y)}px`;
-    mTag.bubble.style.display = "none";
-    mTag.dot.style.backgroundColor = "#E39B4B";
-    mTag.nameSpan.textContent = state.lang === "en" ? mascot.nameEn : mascot.nameTh;
-  }
+  updateMascotLabel();
 }
 
 function renderFocusButtons() {

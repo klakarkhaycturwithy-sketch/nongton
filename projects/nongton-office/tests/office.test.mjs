@@ -27,6 +27,7 @@ import {
 } from "../src/renderer/scene3d-simulation.mjs";
 import { resolveHeldProp } from "../src/renderer/scene3d-animator.mjs";
 import { TEMPLATE_CHAR_ID, isAccessoryNodeName } from "../src/renderer/scene3d-character-factory.mjs";
+import { shouldShowActorBubble, declutterScreenLabels } from "../src/renderer/label-layout.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -325,9 +326,9 @@ test("set-status CLI supports --crew and --real-agent updates atomically", () =>
 test("all 35 Dynamic Crew pod spots stay strictly inside room bounds without clipping walls or stairs", () => {
   const villageMap = buildVillageMapFromLayout(LAYOUT);
   const roomBounds = {
-    dev: { minX: -20.1, maxX: -12.4, minBy: -5.5, maxBy: 0.8 },
-    creative: { minX: -10.6, maxX: -4.15, minBy: 4.4, maxBy: 10.2 },
-    townhall: { minX: -5.7, maxX: 2.3, minBy: 13.2, maxBy: 19.6 }
+    dev: { minX: -24.1, maxX: -16.4, minBy: -5.5, maxBy: 0.8 },
+    creative: { minX: -6.4, maxX: 0.05, minBy: 8.4, maxBy: 14.2 },
+    townhall: { minX: 6.3, maxX: 14.3, minBy: 13.2, maxBy: 19.6 }
   };
 
   for (const dept of ROSTER.departments) {
@@ -348,7 +349,7 @@ test("all 35 Dynamic Crew pod spots stay strictly inside room bounds without cli
         `${crewMember.id} by=${podBy.toFixed(2)} out of ${headSpot.zone} [${bounds.minBy}, ${bounds.maxBy}]`
       );
       if (headSpot.zone === "townhall" && headSpot.floor === 1) {
-        assert.ok(pod.x <= 1.25, `${crewMember.id} x=${pod.x.toFixed(2)} too close to Town Hall 2F stair`);
+        assert.ok(pod.x <= 13.25, `${crewMember.id} x=${pod.x.toFixed(2)} too close to Town Hall 2F stair`);
       }
     });
   }
@@ -407,9 +408,9 @@ test("summoned crew clone clean template, walk through hinged doors/stairs, and 
 test("all 35 crew members have dedicated role workstations inside building bounds", () => {
   const villageMap = buildVillageMapFromLayout(LAYOUT);
   const roomBounds = {
-    dev: { minX: -20.1, maxX: -12.4, minBy: -5.5, maxBy: 0.8 },
-    creative: { minX: -10.6, maxX: -4.15, minBy: 4.4, maxBy: 10.2 },
-    townhall: { minX: -5.7, maxX: 2.3, minBy: 13.2, maxBy: 19.6 }
+    dev: { minX: -24.1, maxX: -16.4, minBy: -5.5, maxBy: 0.8 },
+    creative: { minX: -6.4, maxX: 0.05, minBy: 8.4, maxBy: 14.2 },
+    townhall: { minX: 6.3, maxX: 14.3, minBy: 13.2, maxBy: 19.6 }
   };
   const allCrew = ROSTER.departments.flatMap((dept) => dept.crew);
   assert.equal(allCrew.length, 35);
@@ -504,4 +505,64 @@ test("set-status CLI supports --prompt auto-dispatch and --phase lifecycle trans
   assert.equal(doneDoc.teams["media-lead"].state, "done");
 
   fs.rmSync(scratchDir, { recursive: true, force: true });
+});
+
+test("58x52m village buildings maintain >= 2.5m clearance from each other and zero overlap with creek", () => {
+  assert.equal(LAYOUT.island.widthX, 58);
+  assert.equal(LAYOUT.island.depthY, 52);
+  const buildingBoxes = [
+    { name: "DevCottage", minX: -25.9, maxX: -15.7, minY: -6.4, maxY: 1.4 },
+    { name: "CreativeHub", minX: -10.35, maxX: 1.0, minY: 7.4, maxY: 15.0 },
+    { name: "TownHall", minX: 3.9, maxX: 15.1, minY: 12.6, maxY: 20.2 },
+    { name: "SkyGarden", minX: 15.0, maxX: 27.8, minY: -0.7, maxY: 9.1 },
+    { name: "Lounge", minX: 7.3, maxX: 17.9, minY: -17.7, maxY: -8.5 }
+  ];
+  for (let i = 0; i < buildingBoxes.length; i += 1) {
+    for (let j = i + 1; j < buildingBoxes.length; j += 1) {
+      const boxA = buildingBoxes[i];
+      const boxB = buildingBoxes[j];
+      const gapX = Math.max(0, boxA.minX - boxB.maxX, boxB.minX - boxA.maxX);
+      const gapY = Math.max(0, boxA.minY - boxB.maxY, boxB.minY - boxA.maxY);
+      const dist = Math.hypot(gapX, gapY);
+      assert.ok(dist >= 2.5, `${boxA.name} and ${boxB.name} too close (gap=${dist.toFixed(2)}m)`);
+    }
+  }
+  const creekCenter = [
+    [-20.5, 25.6], [-18.0, 20.4], [-15.5, 15.2], [-13.6, 10.2],
+    [-12.6, 5.2], [-12.4, 0.0], [-12.6, -5.2], [-13.2, -10.4],
+    [-14.2, -15.6], [-15.6, -20.8], [-17.2, -25.6]
+  ];
+  for (const [cx, cy] of creekCenter) {
+    for (const box of buildingBoxes) {
+      const inside = cx >= box.minX - 1.4 && cx <= box.maxX + 1.4 && cy >= box.minY - 1.4 && cy <= box.maxY + 1.4;
+      assert.equal(inside, false, `Creek point (${cx},${cy}) encroaches on ${box.name}`);
+    }
+  }
+});
+
+test("zoom-aware label layout hides crew bubbles in overview and declutters colliding screen labels", () => {
+  const head = { id: "media-lead", isCrew: false, state: "working", task: "คุมตัดต่อ" };
+  const crew = { id: "media-editor", isCrew: true, state: "working", task: "ตัดจังหวะ A-Roll" };
+  assert.equal(shouldShowActorBubble(head, { selectedId: null, focusPreset: "all", orthoZoom: 0.94 }), true);
+  assert.equal(shouldShowActorBubble(crew, { selectedId: null, focusPreset: "all", orthoZoom: 0.94 }), false);
+  assert.equal(shouldShowActorBubble(crew, { selectedId: null, focusPreset: "creative", orthoZoom: 2.25 }), true);
+  assert.equal(shouldShowActorBubble(crew, { selectedId: "media-editor", focusPreset: "all", orthoZoom: 0.94 }), true);
+
+  const stacked = [
+    { id: "a", x: 400, y: 300, hasBubble: true, priority: 80 },
+    { id: "b", x: 405, y: 302, hasBubble: true, priority: 60 },
+    { id: "c", x: 398, y: 298, hasBubble: true, priority: 60 },
+    { id: "d", x: 402, y: 301, hasBubble: false, priority: 40 }
+  ];
+  const resolved = declutterScreenLabels(stacked, 1100, 720);
+  const placedList = Array.from(resolved.values());
+  for (let i = 0; i < placedList.length; i += 1) {
+    for (let j = i + 1; j < placedList.length; j += 1) {
+      const boxA = placedList[i];
+      const boxB = placedList[j];
+      const overlapX = Math.abs(boxA.x - boxB.x) < (boxA.width + boxB.width) * 0.5;
+      const overlapY = boxA.y - boxA.height < boxB.y && boxA.y > boxB.y - boxB.height;
+      assert.equal(overlapX && overlapY, false, `Labels ${boxA.id} and ${boxB.id} still overlap`);
+    }
+  }
 });
