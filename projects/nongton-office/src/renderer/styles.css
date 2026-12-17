@@ -904,3 +904,143 @@ body.widget-mode #btn-log {
   font-size: 10px;
   color: var(--text-muted);
 }
+
+.log-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.log-tab {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.log-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.log-list.hidden,
+.stats-panel.hidden {
+  display: none;
+}
+
+.stats-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  max-height: 290px;
+}
+
+.stats-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.stats-kpi-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+}
+
+.stats-kpi-label {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.stats-kpi-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.stats-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 8px 6px 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.stats-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stats-bar-track {
+  width: 100%;
+  height: 54px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.stats-bar-fill {
+  width: 14px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--accent);
+  transition: height 0.2s ease;
+}
+
+.stats-bar-day {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stats-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.stats-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stats-rank-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stats-rank-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-main);
+}
+
+.stats-rank-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #DBEAFE;
+  overflow: hidden;
+}
+
+.stats-rank-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}

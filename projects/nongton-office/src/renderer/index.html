@@ -24,13 +24,19 @@
           <h2 id="log-title">ประวัติภารกิจจาก Antigravity</h2>
           <button id="btn-close-log" class="hud-btn hud-btn-ghost" type="button">ปิด</button>
         </div>
+        <div class="log-tabs" role="tablist">
+          <button id="tab-log" class="log-tab active" type="button" role="tab">ประวัติงาน</button>
+          <button id="tab-stats" class="log-tab" type="button" role="tab">สถิติ 7 วัน</button>
+        </div>
         <div id="log-list" class="log-list"></div>
+        <div id="stats-panel" class="stats-panel hidden"></div>
       </aside>
       <canvas id="office-canvas"></canvas>
       <div id="label-overlay" class="label-overlay" aria-hidden="true"></div>
       <div id="inspector-card" class="inspector-card" aria-live="polite"></div>
       <nav class="floor-bar" aria-label="3D Village & Time Controls">
         <button id="btn-time" class="floor-btn cam-btn active" type="button">Auto</button>
+        <button id="btn-weather" class="floor-btn cam-btn active" type="button">Weather</button>
         <button id="btn-cam" class="floor-btn cam-btn" type="button">Iso 3D</button>
         <button id="btn-outline" class="floor-btn cam-btn active" type="button">Outline</button>
         <button id="btn-sound" class="floor-btn cam-btn active" type="button">Sound On</button>

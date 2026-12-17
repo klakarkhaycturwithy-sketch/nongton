@@ -9,6 +9,7 @@ import { renderOrgPanel, renderGroupedTeamModal } from "./org-panel-view.mjs";
 import { VILLAGE_ZONE_LABELS } from "./village-map.mjs";
 import { shouldShowActorBubble, formatCompactBubble, declutterScreenLabels } from "./label-layout.mjs";
 import { createVillageSoundEngine } from "./sound-engine.mjs";
+import { renderWeeklyStatsPanel } from "./weekly-stats.mjs";
 import { getCopy } from "../i18n/translations.mjs";
 import {
   countActiveTeams,
@@ -33,6 +34,7 @@ const state = {
   showLabels: true,
   orgPanelOpen: false,
   logDrawerOpen: false,
+  logActiveTab: "history",
   focusedDeptId: null,
   selectedId: null,
   roster: null,
@@ -60,6 +62,7 @@ const dom = {
   missionText: document.getElementById("mission-text"),
   activeBadge: document.getElementById("active-badge"),
   timeBtn: document.getElementById("btn-time"),
+  weatherBtn: document.getElementById("btn-weather"),
   camBtn: document.getElementById("btn-cam"),
   outlineBtn: document.getElementById("btn-outline"),
   soundBtn: document.getElementById("btn-sound"),
@@ -67,7 +70,10 @@ const dom = {
   logBtn: document.getElementById("btn-log"),
   logDrawer: document.getElementById("log-drawer"),
   logTitle: document.getElementById("log-title"),
+  logTabBtn: document.getElementById("tab-log"),
+  statsTabBtn: document.getElementById("tab-stats"),
   logList: document.getElementById("log-list"),
+  statsPanel: document.getElementById("stats-panel"),
   closeLogBtn: document.getElementById("btn-close-log"),
   doneOverlay: document.getElementById("done-alert-overlay"),
   doneTitle: document.getElementById("done-alert-title"),
@@ -209,6 +215,22 @@ function formatTimeButtonLabel(copy) {
   return phaseLabel;
 }
 
+function formatWeatherButtonLabel(copy) {
+  const activeWeather = state.engine.getEffectiveWeather();
+  const weatherLabel = copy.weatherModes[activeWeather] || activeWeather;
+  if (state.engine.getWeatherMode() === "auto") {
+    return `${copy.weatherAuto} (${weatherLabel})`;
+  }
+  return weatherLabel;
+}
+
+function syncWeatherAudio() {
+  if (!state.engine) {
+    return;
+  }
+  state.sound.setRainAmbient(state.engine.getEffectiveWeather() === "rain");
+}
+
 function handleSelectDepartment(dept) {
   state.focusedDeptId = dept ? dept.id : null;
   if (state.sim) {
@@ -272,8 +294,19 @@ function renderMissionLogDrawer() {
     return;
   }
   const copy = getCopy(state.lang);
+  const showStats = state.logActiveTab === "stats";
   dom.logTitle.textContent = copy.logTitle;
   dom.closeLogBtn.textContent = copy.close;
+  dom.logTabBtn.textContent = copy.logTabHistory;
+  dom.statsTabBtn.textContent = copy.logTabStats;
+  dom.logTabBtn.classList.toggle("active", !showStats);
+  dom.statsTabBtn.classList.toggle("active", showStats);
+  dom.logList.classList.toggle("hidden", showStats);
+  dom.statsPanel.classList.toggle("hidden", !showStats);
+  if (showStats) {
+    renderWeeklyStatsPanel(dom.statsPanel, state.missionLog, state.roster, copy, state.lang);
+    return;
+  }
   dom.logList.replaceChildren();
   if (state.missionLog.length === 0) {
     const empty = document.createElement("p");
@@ -349,6 +382,8 @@ function renderHudText() {
   if (state.engine) {
     dom.timeBtn.textContent = formatTimeButtonLabel(copy);
     dom.timeBtn.classList.toggle("active", state.engine.getTimeMode() === "auto");
+    dom.weatherBtn.textContent = formatWeatherButtonLabel(copy);
+    dom.weatherBtn.classList.toggle("active", state.engine.getWeatherMode() !== "clear");
     dom.camBtn.textContent = state.engine.getCameraMode() === "ortho" ? "Iso 3D" : "Free 3D";
     dom.outlineBtn.classList.toggle("active", state.engine.isOutlineEnabled());
     dom.outlineBtn.textContent = state.engine.isOutlineEnabled() ? "Outline" : "No Line";
@@ -413,7 +448,7 @@ function tickFrame(now) {
 
   if (state.sim && state.engine) {
     stepVillageSimulation(state.sim, dt);
-    state.engine.updateAmbient3D(state.elapsedSec);
+    state.engine.updateAmbient3D(state.elapsedSec, dt);
     state.engine.renderFrame();
     updateProjectedLabels();
   }
@@ -457,12 +492,26 @@ function wireControls() {
     state.logDrawerOpen = false;
     renderMissionLogDrawer();
   });
+  dom.logTabBtn.addEventListener("click", () => {
+    state.logActiveTab = "history";
+    renderMissionLogDrawer();
+  });
+  dom.statsTabBtn.addEventListener("click", () => {
+    state.logActiveTab = "stats";
+    renderMissionLogDrawer();
+  });
   dom.orgBtn.addEventListener("click", () => {
     state.orgPanelOpen = !state.orgPanelOpen;
     refreshOrgPanelView();
   });
   dom.timeBtn.addEventListener("click", () => {
     state.engine.cycleTimeMode();
+    syncWeatherAudio();
+    renderHudText();
+  });
+  dom.weatherBtn.addEventListener("click", () => {
+    state.engine.cycleWeatherMode();
+    syncWeatherAudio();
     renderHudText();
   });
   dom.camBtn.addEventListener("click", () => {
@@ -522,6 +571,7 @@ async function bootstrapVillage() {
 
   setInterval(() => {
     state.engine.syncClockPhase();
+    syncWeatherAudio();
     renderHudText();
   }, 30000);
 

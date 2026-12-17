@@ -619,3 +619,45 @@ test("v0.15.0 rooftop sign textures exist and sound engine toggles cleanly witho
   assert.equal(sound.playDoneChime(), false);
   assert.equal(sound.toggle(), true);
 });
+
+test("v0.16.0 weather resolver maps auto/manual modes and rain ambient audio degrades safely", async () => {
+  const { WEATHER_MODES, resolveEffectiveWeather } = await import("../src/renderer/weather-system.mjs");
+  assert.deepEqual(WEATHER_MODES, ["auto", "clear", "rain", "fireflies"]);
+  assert.equal(resolveEffectiveWeather("auto", "morning"), "clear");
+  assert.equal(resolveEffectiveWeather("auto", "day"), "clear");
+  assert.equal(resolveEffectiveWeather("auto", "sunset"), "clear");
+  assert.equal(resolveEffectiveWeather("auto", "night"), "fireflies");
+  assert.equal(resolveEffectiveWeather("rain", "day"), "rain");
+  assert.equal(resolveEffectiveWeather("clear", "night"), "clear");
+  assert.equal(resolveEffectiveWeather("fireflies", "morning"), "fireflies");
+
+  const { createVillageSoundEngine } = await import("../src/renderer/sound-engine.mjs");
+  const sound = createVillageSoundEngine();
+  assert.equal(sound.setRainAmbient(true), false);
+  assert.equal(sound.isRainPlaying(), false);
+  assert.equal(sound.setRainAmbient(false), false);
+});
+
+test("v0.16.0 weekly stats aggregates 7-day mission counts, completion rate, and team rankings", async () => {
+  const { buildWeeklyTeamStats } = await import("../src/renderer/weekly-stats.mjs");
+  const anchorNow = new Date(2026, 11, 18, 12, 0, 0);
+  const sampleLog = [
+    { timestamp: new Date(2026, 11, 18, 9, 0, 0).toISOString(), phase: "working", teams: ["web-lead", "office-lead"] },
+    { timestamp: new Date(2026, 11, 18, 10, 0, 0).toISOString(), phase: "done", teams: ["web-lead", "qa-ops-lead"] },
+    { timestamp: new Date(2026, 11, 15, 14, 0, 0).toISOString(), phase: "done", teams: ["web-lead", "backend-lead"] },
+    { timestamp: new Date(2026, 11, 12, 18, 0, 0).toISOString(), phase: "done", teams: ["backend-lead"] },
+    { timestamp: new Date(2026, 11, 5, 10, 0, 0).toISOString(), phase: "done", teams: ["game-hub-lead"] }
+  ];
+
+  const weekly = buildWeeklyTeamStats(sampleLog, anchorNow);
+  assert.equal(weekly.dailyBuckets.length, 7);
+  assert.equal(weekly.totalMissions, 4);
+  assert.equal(weekly.completedMissions, 3);
+  assert.equal(weekly.completionRatePct, 75);
+  assert.equal(weekly.dailyBuckets[6].count, 2);
+  assert.equal(weekly.dailyBuckets[0].count, 1);
+  assert.equal(weekly.teamRankings[0].teamId, "web-lead");
+  assert.equal(weekly.teamRankings[0].count, 3);
+  assert.equal(weekly.teamRankings[0].pct, 100);
+  assert.equal(weekly.teamRankings.some((entry) => entry.teamId === "game-hub-lead"), false);
+});

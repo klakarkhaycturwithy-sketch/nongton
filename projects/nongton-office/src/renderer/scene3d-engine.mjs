@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { buildVillageMapFromLayout } from "./village-map.mjs";
 import { ensureDynamicCharacterRigs } from "./scene3d-character-factory.mjs";
+import { WEATHER_MODES, createVillageWeatherSystem } from "./weather-system.mjs";
 import {
   TIME_PHASES,
   resolvePhaseForHour,
@@ -81,6 +82,8 @@ export async function createThreeVillageEngine(canvas, layout) {
   let outlineEnabled = true;
   let timeMode = "auto";
   let activePhase = resolvePhaseForHour(new Date().getHours());
+  let weatherMode = "auto";
+  let effectiveWeather = "clear";
   let currentFocusKey = "all";
   const targetVec = new THREE.Vector3(0, 2.6, 0);
   let targetZoom = villageMap.cameraPresets.all?.orthoZoom || 0.94;
@@ -108,6 +111,8 @@ export async function createThreeVillageEngine(canvas, layout) {
   attachVillagePointLights(lightingRig, scene);
   createFireflies(lightingRig, scene, 24);
   applyTimePhaseLighting(scene, lightingRig, activePhase);
+  const weatherSystem = createVillageWeatherSystem(THREE, scene, lightingRig.fireflies);
+  effectiveWeather = weatherSystem.applyWeatherState(weatherMode, activePhase);
 
   const villageAnim = collectVillageAnimNodes(modelRoot);
   const smokePuffs = createSmokeStream(scene, { x: 22.45, y: 1.25, z: 4.2 });
@@ -149,6 +154,7 @@ export async function createThreeVillageEngine(canvas, layout) {
     if (nextPhase !== activePhase) {
       activePhase = nextPhase;
       applyTimePhaseLighting(scene, lightingRig, activePhase);
+      effectiveWeather = weatherSystem.applyWeatherState(weatherMode, activePhase);
     }
     return activePhase;
   }
@@ -158,7 +164,15 @@ export async function createThreeVillageEngine(canvas, layout) {
     timeMode = TIME_MODE_CYCLE[nextIdx];
     activePhase = timeMode === "auto" ? resolvePhaseForHour(new Date().getHours()) : timeMode;
     applyTimePhaseLighting(scene, lightingRig, activePhase);
-    return { timeMode, activePhase };
+    effectiveWeather = weatherSystem.applyWeatherState(weatherMode, activePhase);
+    return { timeMode, activePhase, effectiveWeather };
+  }
+
+  function cycleWeatherMode() {
+    const nextIdx = (WEATHER_MODES.indexOf(weatherMode) + 1) % WEATHER_MODES.length;
+    weatherMode = WEATHER_MODES[nextIdx];
+    effectiveWeather = weatherSystem.applyWeatherState(weatherMode, activePhase);
+    return { weatherMode, effectiveWeather };
   }
 
   function toggleCameraMode() {
@@ -181,7 +195,7 @@ export async function createThreeVillageEngine(canvas, layout) {
     return outlineEnabled;
   }
 
-  function updateAmbient3D(timeSec) {
+  function updateAmbient3D(timeSec, dt = 0.016) {
     controls.target.lerp(targetVec, 0.11);
     if (zoomTransitionActive && cameraMode === "ortho") {
       const diff = targetZoom - orthoCam.zoom;
@@ -195,6 +209,7 @@ export async function createThreeVillageEngine(canvas, layout) {
     }
     controls.update();
     stepVillageAnimations(villageAnim, smokePuffs, lightingRig.fireflies, timeSec);
+    weatherSystem.stepWeather(dt, timeSec);
   }
 
   function projectToScreen(x, y, z) {
@@ -238,6 +253,7 @@ export async function createThreeVillageEngine(canvas, layout) {
     focusWorldPoint,
     syncClockPhase,
     cycleTimeMode,
+    cycleWeatherMode,
     toggleCameraMode,
     toggleOutline,
     updateAmbient3D,
@@ -246,6 +262,8 @@ export async function createThreeVillageEngine(canvas, layout) {
     renderFrame: () => renderer.render(scene, activeCam),
     getTimeMode: () => timeMode,
     getActivePhase: () => activePhase,
+    getWeatherMode: () => weatherMode,
+    getEffectiveWeather: () => effectiveWeather,
     getCameraMode: () => cameraMode,
     isOutlineEnabled: () => outlineEnabled,
     getFocusPreset: () => currentFocusKey,
