@@ -2,11 +2,20 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { FLOOR_NAMES, FLOOR_CUTAWAY_MAX, FLOOR_CAMERA_TARGETS } from "./scene3d-map.mjs";
+import { VILLAGE_CAMERA_PRESETS } from "./village-map.mjs";
+import {
+  createLightingRig,
+  attachVillagePointLights,
+  applyLightingTheme,
+  collectVillageAnimNodes,
+  createSmokeStream,
+  stepVillageAnimations
+} from "./scene3d-lighting.mjs";
 
-const ORTHO_BASE_FRUSTUM = 28.5;
+const FRUSTUM_BY_MAP = Object.freeze({ village: 36.0, tower: 28.5 });
 
 function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b1d16, transparent: true, opacity: 0.42 });
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b1d16, transparent: true, opacity: 0.36 });
   const meshes = [];
   rootObj.traverse((node) => {
     if (node.isMesh && node.material) {
@@ -27,7 +36,7 @@ function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
     }
     const isGlass = materials.some((mat) => mat.transparent || mat.opacity < 0.9);
     if (!isGlass && mesh.geometry) {
-      const edges = new THREE.EdgesGeometry(mesh.geometry, 40);
+      const edges = new THREE.EdgesGeometry(mesh.geometry, 42);
       const line = new THREE.LineSegments(edges, edgeMat);
       mesh.add(line);
       outlineSegments.push(line);
@@ -35,7 +44,7 @@ function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
   }
 }
 
-function attachWarmInteriorLights(floorGroups) {
+function attachTowerInteriorLights(floorGroups) {
   const heights = [3.6, 8.6, 13.6, 18.6];
   for (let idx = 0; idx < 4; idx += 1) {
     const group = floorGroups[idx];
@@ -46,49 +55,19 @@ function attachWarmInteriorLights(floorGroups) {
     warmLight.position.set(-1.0, heights[idx], 0.0);
     group.add(warmLight);
   }
-  if (floorGroups[0]) {
-    const lampLight = new THREE.PointLight(0xffdd99, 2.8, 12, 1.5);
-    lampLight.position.set(7.4, 4.4, 5.4);
-    floorGroups[0].add(lampLight);
-  }
 }
 
-function createSmokePuffs(scene) {
-  const puffGeo = new THREE.BoxGeometry(0.32, 0.32, 0.32);
-  const puffs = [];
-  for (let idx = 0; idx < 6; idx += 1) {
-    const puffMat = new THREE.MeshBasicMaterial({ color: 0xf8f5ee, transparent: true, opacity: 0.46 });
-    const mesh = new THREE.Mesh(puffGeo, puffMat);
-    mesh.position.set(4.0, 21.45, -1.4);
-    scene.add(mesh);
-    puffs.push({ mesh, phase: idx / 6 });
-  }
-  return puffs;
+function collectTowerBulbs(modelRoot) {
+  const bulbs = [];
+  modelRoot.traverse((node) => {
+    if (node.name && node.name.startsWith("F5_StringBulb")) {
+      bulbs.push(node);
+    }
+  });
+  return bulbs;
 }
 
-function setupWarmLights(scene) {
-  const hemi = new THREE.HemisphereLight(0xfff7e8, 0x8f7a66, 1.15);
-  scene.add(hemi);
-
-  const sun = new THREE.DirectionalLight(0xfff2da, 1.9);
-  sun.position.set(18, 32, 22);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.near = 4;
-  sun.shadow.camera.far = 75;
-  sun.shadow.camera.left = -18;
-  sun.shadow.camera.right = 18;
-  sun.shadow.camera.top = 24;
-  sun.shadow.camera.bottom = -16;
-  sun.shadow.bias = -0.001;
-  scene.add(sun);
-
-  const fill = new THREE.DirectionalLight(0xd2e6ff, 0.48);
-  fill.position.set(-18, 14, -12);
-  scene.add(fill);
-}
-
-export async function createThreeOfficeEngine(canvas) {
+export async function createThreeOfficeEngine(canvas, initialMap = "village") {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -96,83 +75,131 @@ export async function createThreeOfficeEngine(canvas) {
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xdfd8cb);
-  setupWarmLights(scene);
+  const lightingRig = createLightingRig(scene);
+  const loader = new GLTFLoader();
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
 
   const aspect = Math.max(0.5, canvas.clientWidth / Math.max(1, canvas.clientHeight));
-  const orthoCam = new THREE.OrthographicCamera(
-    (-ORTHO_BASE_FRUSTUM * aspect) / 2,
-    (ORTHO_BASE_FRUSTUM * aspect) / 2,
-    ORTHO_BASE_FRUSTUM / 2,
-    -ORTHO_BASE_FRUSTUM / 2,
-    -60,
-    160
-  );
-  orthoCam.position.set(26, 27.5, 28);
-
-  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 200);
-  perspCam.position.set(24, 22.5, 31);
+  const orthoCam = new THREE.OrthographicCamera(-18, 18, 18, -18, -80, 200);
+  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 240);
 
   let activeCam = orthoCam;
   let cameraMode = "ortho";
   let outlineEnabled = true;
+  let lightTheme = "day";
+  let mapMode = initialMap;
+  let currentFocusKey = "all";
+  let frustumSize = FRUSTUM_BY_MAP[initialMap] || 36.0;
+  const targetVec = new THREE.Vector3(0, 2.2, 0);
 
   const controls = new OrbitControls(activeCam, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.target.set(0, 12.2, 0);
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
   controls.minDistance = 8;
-  controls.maxDistance = 68;
-  controls.update();
+  controls.maxDistance = 85;
 
-  const loader = new GLTFLoader();
-  const glbBytes = await window.officeApi.loadModelBytes();
-  const gltf = await loader.parseAsync(glbBytes, "");
-  const modelRoot = gltf.scene;
-  const outlineSegments = [];
-  applyPixelTexturesAndOutlines(modelRoot, outlineSegments);
-  scene.add(modelRoot);
+  const worldCache = new Map();
+  let activeWorld = null;
 
-  const floorGroups = FLOOR_NAMES.map((fname) => modelRoot.getObjectByName(fname));
-  attachWarmInteriorLights(floorGroups);
-
-  const stringBulbs = [];
-  modelRoot.traverse((node) => {
-    if (node.name && node.name.startsWith("F5_StringBulb")) {
-      stringBulbs.push(node);
-    }
-  });
-  const smokePuffs = createSmokePuffs(scene);
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
-
-  let currentFloorKey = "all";
-  let targetY = 12.2;
-
-  function resize(width, height) {
+  function updateFrustum(width, height) {
     const safeW = Math.max(320, width);
     const safeH = Math.max(200, height);
     const nextAspect = safeW / safeH;
     renderer.setSize(safeW, safeH, false);
-    orthoCam.left = (-ORTHO_BASE_FRUSTUM * nextAspect) / 2;
-    orthoCam.right = (ORTHO_BASE_FRUSTUM * nextAspect) / 2;
-    orthoCam.top = ORTHO_BASE_FRUSTUM / 2;
-    orthoCam.bottom = -ORTHO_BASE_FRUSTUM / 2;
+    orthoCam.left = (-frustumSize * nextAspect) / 2;
+    orthoCam.right = (frustumSize * nextAspect) / 2;
+    orthoCam.top = frustumSize / 2;
+    orthoCam.bottom = -frustumSize / 2;
     orthoCam.updateProjectionMatrix();
     perspCam.aspect = nextAspect;
     perspCam.updateProjectionMatrix();
   }
 
-  function setFloorFilter(floorKey, actors) {
-    currentFloorKey = floorKey;
-    const maxVisible = FLOOR_CUTAWAY_MAX[floorKey] ?? 4;
-    floorGroups.forEach((group, idx) => {
+  async function ensureWorldLoaded(nextMap) {
+    if (worldCache.has(nextMap)) {
+      return worldCache.get(nextMap);
+    }
+    const glbBytes = await window.officeApi.loadModelBytes(nextMap);
+    const gltf = await loader.parseAsync(glbBytes, "");
+    const rootGroup = new THREE.Group();
+    rootGroup.add(gltf.scene);
+    const outlineSegments = [];
+    applyPixelTexturesAndOutlines(gltf.scene, outlineSegments);
+    for (const line of outlineSegments) {
+      line.visible = outlineEnabled;
+    }
+
+    const entry = {
+      mapMode: nextMap,
+      rootGroup,
+      modelRoot: gltf.scene,
+      outlineSegments,
+      floorGroups: nextMap === "tower" ? FLOOR_NAMES.map((fname) => gltf.scene.getObjectByName(fname)) : [],
+      towerBulbs: nextMap === "tower" ? collectTowerBulbs(gltf.scene) : [],
+      villageAnim: nextMap === "village" ? collectVillageAnimNodes(gltf.scene) : null,
+      smokePuffs: nextMap === "village"
+        ? createSmokeStream(rootGroup, { x: 13.4, y: 1.35, z: -3.4 })
+        : createSmokeStream(rootGroup, { x: 4.0, y: 21.45, z: -1.4 })
+    };
+    if (nextMap === "tower") {
+      attachTowerInteriorLights(entry.floorGroups);
+    } else {
+      attachVillagePointLights(lightingRig, rootGroup);
+    }
+    rootGroup.visible = false;
+    scene.add(rootGroup);
+    worldCache.set(nextMap, entry);
+    return entry;
+  }
+
+  function resetCameraForMap(nextMap) {
+    frustumSize = FRUSTUM_BY_MAP[nextMap] || 36.0;
+    if (nextMap === "village") {
+      orthoCam.position.set(36, 31, 36);
+      perspCam.position.set(32, 24, 34);
+      targetVec.set(0, 2.2, 0);
+    } else {
+      orthoCam.position.set(26, 27.5, 28);
+      perspCam.position.set(24, 22.5, 31);
+      targetVec.set(0, 12.2, 0);
+    }
+    orthoCam.zoom = 1.0;
+    controls.target.copy(targetVec);
+    updateFrustum(canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
+    controls.update();
+  }
+
+  async function switchMap(nextMap) {
+    const targetWorld = await ensureWorldLoaded(nextMap);
+    for (const cached of worldCache.values()) {
+      cached.rootGroup.visible = cached.mapMode === nextMap;
+    }
+    activeWorld = targetWorld;
+    mapMode = nextMap;
+    currentFocusKey = "all";
+    resetCameraForMap(nextMap);
+    applyLightingTheme(scene, lightingRig, lightTheme);
+    return targetWorld.modelRoot;
+  }
+
+  function setFocusPreset(presetKey, actors) {
+    currentFocusKey = presetKey;
+    if (mapMode === "village") {
+      const preset = VILLAGE_CAMERA_PRESETS[presetKey] || VILLAGE_CAMERA_PRESETS.all;
+      targetVec.set(preset.targetX, preset.targetY, preset.targetZ);
+      orthoCam.zoom = preset.orthoZoom;
+      orthoCam.updateProjectionMatrix();
+      return;
+    }
+    const maxVisible = FLOOR_CUTAWAY_MAX[presetKey] ?? 4;
+    activeWorld.floorGroups.forEach((group, idx) => {
       if (group) {
         group.visible = idx <= maxVisible;
       }
     });
-    for (const puff of smokePuffs) {
+    for (const puff of activeWorld.smokePuffs) {
       puff.mesh.visible = maxVisible >= 4;
     }
     if (actors) {
@@ -182,8 +209,8 @@ export async function createThreeOfficeEngine(canvas) {
         }
       }
     }
-    const preset = FLOOR_CAMERA_TARGETS[floorKey] || FLOOR_CAMERA_TARGETS.all;
-    targetY = preset.targetY;
+    const preset = FLOOR_CAMERA_TARGETS[presetKey] || FLOOR_CAMERA_TARGETS.all;
+    targetVec.set(0, preset.targetY, 0);
     orthoCam.zoom = preset.orthoZoom;
     orthoCam.updateProjectionMatrix();
   }
@@ -202,22 +229,35 @@ export async function createThreeOfficeEngine(canvas) {
 
   function toggleOutline() {
     outlineEnabled = !outlineEnabled;
-    for (const line of outlineSegments) {
-      line.visible = outlineEnabled;
+    for (const cached of worldCache.values()) {
+      for (const line of cached.outlineSegments) {
+        line.visible = outlineEnabled;
+      }
     }
     return outlineEnabled;
   }
 
-  function updateAmbient3D(timeSec, actors) {
-    const maxVisible = FLOOR_CUTAWAY_MAX[currentFloorKey] ?? 4;
-    controls.target.y += (targetY - controls.target.y) * 0.08;
-    controls.update();
+  function toggleLightingTheme() {
+    lightTheme = lightTheme === "day" ? "sunset" : "day";
+    applyLightingTheme(scene, lightingRig, lightTheme);
+    return lightTheme;
+  }
 
-    for (let idx = 0; idx < stringBulbs.length; idx += 1) {
-      const scale = 0.88 + 0.24 * Math.sin(timeSec * 3.0 + idx);
-      stringBulbs[idx].scale.setScalar(scale);
+  function updateAmbient3D(timeSec, actors) {
+    controls.target.lerp(targetVec, 0.09);
+    controls.update();
+    if (!activeWorld) {
+      return;
     }
-    for (const puff of smokePuffs) {
+    if (mapMode === "village") {
+      stepVillageAnimations(activeWorld.villageAnim, activeWorld.smokePuffs, timeSec);
+      return;
+    }
+    const maxVisible = FLOOR_CUTAWAY_MAX[currentFocusKey] ?? 4;
+    for (let idx = 0; idx < activeWorld.towerBulbs.length; idx += 1) {
+      activeWorld.towerBulbs[idx].scale.setScalar(0.88 + 0.24 * Math.sin(timeSec * 3.0 + idx));
+    }
+    for (const puff of activeWorld.smokePuffs) {
       const progress = (puff.phase + timeSec * 0.24) % 1;
       puff.mesh.position.set(4.0 + Math.sin(progress * 6) * 0.26, 21.45 + progress * 2.6, -1.4);
       puff.mesh.scale.setScalar(0.6 + progress * 1.15);
@@ -249,7 +289,7 @@ export async function createThreeOfficeEngine(canvas) {
     pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, activeCam);
-    const targets = actors.map((actor) => actor.limbs.root).filter((obj) => obj && obj.visible);
+    const targets = actors.map((actor) => actor.limbs.root).filter((node) => node && node.visible);
     const hits = raycaster.intersectObjects(targets, true);
     if (hits.length === 0) {
       return null;
@@ -261,22 +301,24 @@ export async function createThreeOfficeEngine(canvas) {
     return current ? current.name.replace("Char_", "") : null;
   }
 
-  function renderFrame() {
-    renderer.render(scene, activeCam);
-  }
+  await switchMap(initialMap);
 
   return {
-    modelRoot,
-    resize,
-    setFloorFilter,
+    getModelRoot: () => activeWorld?.modelRoot || null,
+    resize: updateFrustum,
+    switchMap,
+    setFocusPreset,
     toggleCameraMode,
     toggleOutline,
+    toggleLightingTheme,
     updateAmbient3D,
     projectToScreen,
     pickActorAtPointer,
-    renderFrame,
+    renderFrame: () => renderer.render(scene, activeCam),
+    getMapMode: () => mapMode,
     getCameraMode: () => cameraMode,
     isOutlineEnabled: () => outlineEnabled,
-    getFloorFilter: () => currentFloorKey
+    getLightingTheme: () => lightTheme,
+    getFocusPreset: () => currentFocusKey
   };
 }

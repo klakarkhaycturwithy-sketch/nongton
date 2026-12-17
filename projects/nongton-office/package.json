@@ -1,8 +1,8 @@
 {
   "name": "nongton-office",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
-  "description": "Nongton Office 3D - True Low-Poly Pixel-Art 5-floor office built in Blender and rendered live at 60 FPS with Three.js.",
+  "description": "Nongton Office Village 3D - High-Detail Low-Poly Pixel-Art Village Campus & 5-Floor Tower built in Blender 5.3 and rendered live at 60 FPS with Three.js.",
   "main": "main.js",
   "scripts": {
     "postinstall": "node scripts/sync-vendor-three.js",
@@ -10,11 +10,11 @@
     "start": "electron .",
     "icon": "node scripts/build-icon.js",
     "sprites": "node scripts/build-sprites.js",
-    "textures": "node scripts/build-3d-textures.js",
+    "textures": "node scripts/build-3d-textures.js && node scripts/build-village-textures.js",
     "vendor": "node scripts/sync-vendor-three.js",
     "status": "node scripts/set-status.js",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-desktop-shortcut.ps1",
-    "build:win": "node scripts/build-icon.js && node scripts/build-sprites.js && node scripts/sync-vendor-three.js && electron-builder --win nsis portable",
+    "build:win": "node scripts/build-icon.js && node scripts/build-sprites.js && node scripts/build-village-textures.js && node scripts/sync-vendor-three.js && electron-builder --win nsis portable",
     "pretest": "node scripts/sync-vendor-three.js",
     "test": "node --test tests/"
   },

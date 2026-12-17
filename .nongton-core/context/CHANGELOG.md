@@ -1,5 +1,10 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-17] ปรับปรุง Nongton Office 3D เป็นหมู่บ้าน 3D (Office Village Campus v0.7.0)
+- ปั้นโมเดลหมู่บ้าน 3D แนว Low-Poly Pixel Art ใน Blender 5.3 (`projects/nongton-office/assets/models/nongton-village.blend` + `nongton-village.glb`, `1,173` ชิ้นส่วน, พื้นผิว Pixel Art ใหม่ 12 ลายรวม 25 ลาย): ลำธารพร้อมน้ำตก, สะพานไม้โค้ง 3 แห่ง, ซุ้มประตู+คอร์กี้, Dev Cottage 2 ชั้น+แผงโซลาร์, Creative Hub เรือนกระจกริมลำธาร, Town Hall หอนาฬิกา+หอดูดาว, Recreation Cottage (พูล/อาเขต/โต๊ะบอล/ปิงปอง/เปล/บาร์กาแฟ), Sky Garden ดาดฟ้า+BBQ, ลานน้ำพุกลาง+รถเข็นกาแฟ+แปลงผัก
+- เพิ่มระบบนำทางข้ามสะพานและบันได (`village-map.mjs`), สลับโหมด **Village (ค่าเริ่มต้น) / Tower 5F** สดได้จากปุ่มมุมขวาบน, ปุ่มโฟกัส 6 โซนอัตโนมัติ, โหมดแสง **Day / Sunset** (`scene3d-lighting.mjs`), และแอนิเมชันมีชีวิต (น้ำพุ/น้ำตก/ต้นไม้ไหว/เข็มนาฬิกา/ควัน BBQ/ไฟราว)
+- ผ่าน Unit Tests `10/10` + Root Tests `28/28` + Evals `88/88` + `gk_claim_done` (`0 violations`) + Smoke Test ไฟล์ `.exe` (`v0.7.0`) และอัปเดตชอร์ตคัต Desktop เรียบร้อย
+
 ## [2026-12-16] เพิ่มกฎเหล็กวางแผนละเอียดและถาม/เสนองานแบบเลือกได้หลายข้อ (`B-26`)
 - สำรองไฟล์ก่อนแก้ไขไว้ที่ `.storage/.backups/20261216-1104/`
 - อัปเดต `AGENTS.md` (ข้อ 6 & ข้อ 7.11), `.nongton-core/lib/lite-installer.js` (`buildPortableAgentsMd`), `.nongton-core/agents/supervisors/product-lead.md`, และ `.nongton-core/agents/specialists/planning/spec-card-framer.md`:

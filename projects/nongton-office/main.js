@@ -251,8 +251,9 @@ function registerIpcHandlers() {
     status: runtime.currentStatus,
     widgetMode: runtime.widgetMode
   }));
-  ipcMain.handle("office:load-glb", () => {
-    const glbPath = path.join(PROJECT_ROOT, "assets", "models", "nongton-office-5f.glb");
+  ipcMain.handle("office:load-glb", (_event, mapId = "village") => {
+    const modelFile = mapId === "tower" ? "nongton-office-5f.glb" : "nongton-village.glb";
+    const glbPath = path.join(PROJECT_ROOT, "assets", "models", modelFile);
     const fileBuf = fs.readFileSync(glbPath);
     return fileBuf.buffer.slice(fileBuf.byteOffset, fileBuf.byteOffset + fileBuf.byteLength);
   });

@@ -5,10 +5,44 @@ import {
   CORGI_SPOTS_3D,
   build3DFloorPath
 } from "./scene3d-map.mjs";
+import {
+  VILLAGE_WORK_SPOTS,
+  VILLAGE_RELAX_SPOTS,
+  VILLAGE_CELEBRATE_SPOTS,
+  VILLAGE_CORGI_SPOTS,
+  buildVillagePath
+} from "./village-map.mjs";
 
-const WALK_SPEED_3D = 3.8;
-const CORGI_SPEED_3D = 1.25;
-const INITIAL_RELAX_ORDER = [0, 6, 14, 2, 11, 15, 4, 9, 17];
+const WALK_SPEED_TOWER = 3.8;
+const WALK_SPEED_VILLAGE = 4.6;
+const CORGI_SPEED_3D = 1.35;
+const INITIAL_TOWER_RELAX = [0, 6, 14, 2, 11, 15, 4, 9, 17];
+const INITIAL_VILLAGE_RELAX = [0, 9, 14, 2, 11, 16, 6, 13, 17];
+
+function getMapProfile(mapMode) {
+  if (mapMode === "village") {
+    return {
+      mode: "village",
+      walkSpeed: WALK_SPEED_VILLAGE,
+      workSpots: VILLAGE_WORK_SPOTS,
+      relaxSpots: VILLAGE_RELAX_SPOTS,
+      celebrateSpots: VILLAGE_CELEBRATE_SPOTS,
+      corgiSpots: VILLAGE_CORGI_SPOTS,
+      initialOrder: INITIAL_VILLAGE_RELAX,
+      buildPath: buildVillagePath
+    };
+  }
+  return {
+    mode: "tower",
+    walkSpeed: WALK_SPEED_TOWER,
+    workSpots: WORK_SPOTS_3D,
+    relaxSpots: RELAX_SPOTS_3D,
+    celebrateSpots: ROOF_SPOTS_3D,
+    corgiSpots: CORGI_SPOTS_3D,
+    initialOrder: INITIAL_TOWER_RELAX,
+    buildPath: build3DFloorPath
+  };
+}
 
 function findLimbs(rootObj, prefix) {
   return {
@@ -22,14 +56,15 @@ function findLimbs(rootObj, prefix) {
 }
 
 function nextRoamDelay(seedOffset = 0) {
-  return 15 + ((Math.random() * 15 + seedOffset) % 15);
+  return 14 + ((Math.random() * 14 + seedOffset) % 14);
 }
 
-export function create3DSimulation(roster, sceneRoot) {
+export function create3DSimulation(roster, sceneRoot, mapMode = "tower") {
+  const profile = getMapProfile(mapMode);
   const actors = roster.members.map((member, idx) => {
-    const spotIdx = INITIAL_RELAX_ORDER[idx % INITIAL_RELAX_ORDER.length];
-    const relaxSpot = RELAX_SPOTS_3D[spotIdx];
-    const roofSpot = ROOF_SPOTS_3D[idx % ROOF_SPOTS_3D.length];
+    const spotIdx = profile.initialOrder[idx % profile.initialOrder.length];
+    const relaxSpot = profile.relaxSpots[spotIdx];
+    const roofSpot = profile.celebrateSpots[idx % profile.celebrateSpots.length];
     const node = sceneRoot ? sceneRoot.getObjectByName(`Char_${member.id}`) : null;
     if (node) {
       node.position.set(relaxSpot.x, relaxSpot.y, relaxSpot.z);
@@ -38,7 +73,8 @@ export function create3DSimulation(roster, sceneRoot) {
     return {
       id: member.id,
       member,
-      floor: relaxSpot.floor,
+      floor: relaxSpot.floor || 0,
+      zone: relaxSpot.zone || "plaza",
       x: relaxSpot.x,
       y: relaxSpot.y,
       z: relaxSpot.z,
@@ -50,24 +86,25 @@ export function create3DSimulation(roster, sceneRoot) {
       relaxSpotIdx: spotIdx,
       relaxSpot,
       roofSpot,
-      roamTimer: 12 + idx * 2.5,
+      roamTimer: 11 + idx * 2.4,
       clock: idx * 0.6,
       limbs: findLimbs(node, member.id)
     };
   });
 
+  const mascotHome = profile.corgiSpots[0];
   const mascotNode = sceneRoot ? sceneRoot.getObjectByName("Char_mascot") : null;
   if (mascotNode) {
-    mascotNode.position.set(CORGI_SPOTS_3D[0].x, CORGI_SPOTS_3D[0].y, CORGI_SPOTS_3D[0].z);
+    mascotNode.position.set(mascotHome.x, mascotHome.y, mascotHome.z);
   }
   const mascot = {
     id: roster.mascot.id,
     nameTh: roster.mascot.nameTh,
     nameEn: roster.mascot.nameEn,
     floor: 0,
-    x: CORGI_SPOTS_3D[0].x,
-    y: CORGI_SPOTS_3D[0].y,
-    z: CORGI_SPOTS_3D[0].z,
+    x: mascotHome.x,
+    y: mascotHome.y,
+    z: mascotHome.z,
     yaw: 0,
     spotIdx: 0,
     pauseTimer: 2.2,
@@ -77,38 +114,42 @@ export function create3DSimulation(roster, sceneRoot) {
     head: mascotNode?.getObjectByName("mascot_Head") || null
   };
 
-  return { actors, mascot, mission: "" };
+  return { actors, mascot, mission: "", profile };
 }
 
-function resolveSpotForState(actor, stateName) {
+function resolveSpotForState(sim, actor, stateName) {
   if (stateName === "done") {
     return actor.roofSpot;
   }
   if (stateName !== "idle") {
-    return WORK_SPOTS_3D[actor.id] || WORK_SPOTS_3D["web-lead"];
+    return sim.profile.workSpots[actor.id] || sim.profile.workSpots["web-lead"];
   }
   return actor.relaxSpot;
 }
 
 function pickFreeRelaxSpotIndex(sim, actor) {
+  const spots = sim.profile.relaxSpots;
   const occupied = new Set(
     sim.actors
       .filter((other) => other.id !== actor.id && other.state === "idle")
       .map((other) => other.relaxSpotIdx)
   );
-  const diffFloorCandidates = [];
-  const sameFloorCandidates = [];
-  for (let idx = 0; idx < RELAX_SPOTS_3D.length; idx += 1) {
+  const diffCandidates = [];
+  const sameCandidates = [];
+  for (let idx = 0; idx < spots.length; idx += 1) {
     if (occupied.has(idx) || idx === actor.relaxSpotIdx) {
       continue;
     }
-    if (RELAX_SPOTS_3D[idx].floor !== actor.floor) {
-      diffFloorCandidates.push(idx);
+    const isDiffArea = sim.profile.mode === "village"
+      ? spots[idx].zone !== actor.zone
+      : spots[idx].floor !== actor.floor;
+    if (isDiffArea) {
+      diffCandidates.push(idx);
     } else {
-      sameFloorCandidates.push(idx);
+      sameCandidates.push(idx);
     }
   }
-  const pool = diffFloorCandidates.length > 0 ? diffFloorCandidates : sameFloorCandidates;
+  const pool = diffCandidates.length > 0 ? diffCandidates : sameCandidates;
   if (pool.length === 0) {
     return actor.relaxSpotIdx;
   }
@@ -128,11 +169,14 @@ export function sync3DStatus(sim, officeStatus) {
     if (actor.state === "idle") {
       const freeIdx = pickFreeRelaxSpotIndex(sim, actor);
       actor.relaxSpotIdx = freeIdx;
-      actor.relaxSpot = RELAX_SPOTS_3D[freeIdx];
+      actor.relaxSpot = sim.profile.relaxSpots[freeIdx];
       actor.roamTimer = nextRoamDelay();
     }
-    const dest = resolveSpotForState(actor, actor.state);
-    actor.waypoints = build3DFloorPath({ floor: actor.floor, x: actor.x, y: actor.y, z: actor.z }, dest);
+    const dest = resolveSpotForState(sim, actor, actor.state);
+    actor.waypoints = sim.profile.buildPath(
+      { floor: actor.floor, zone: actor.zone, x: actor.x, y: actor.y, z: actor.z },
+      dest
+    );
     actor.motion = "walking";
   }
 }
@@ -185,9 +229,12 @@ function triggerIdleRoam(sim, actor, dt) {
   }
   const nextIdx = pickFreeRelaxSpotIndex(sim, actor);
   actor.relaxSpotIdx = nextIdx;
-  actor.relaxSpot = RELAX_SPOTS_3D[nextIdx];
+  actor.relaxSpot = sim.profile.relaxSpots[nextIdx];
   actor.roamTimer = nextRoamDelay();
-  actor.waypoints = build3DFloorPath({ floor: actor.floor, x: actor.x, y: actor.y, z: actor.z }, actor.relaxSpot);
+  actor.waypoints = sim.profile.buildPath(
+    { floor: actor.floor, zone: actor.zone, x: actor.x, y: actor.y, z: actor.z },
+    actor.relaxSpot
+  );
   actor.motion = "walking";
 }
 
@@ -203,7 +250,7 @@ function advanceActor3D(sim, actor, dt) {
   const dy = target.y - actor.y;
   const dz = target.z - actor.z;
   const dist = Math.hypot(dx, dy, dz);
-  const maxStep = WALK_SPEED_3D * dt;
+  const maxStep = sim.profile.walkSpeed * dt;
 
   if (dist > maxStep) {
     actor.x += (dx / dist) * maxStep;
@@ -218,21 +265,18 @@ function advanceActor3D(sim, actor, dt) {
   actor.x = target.x;
   actor.y = target.y;
   actor.z = target.z;
-  actor.floor = target.floor;
+  actor.floor = target.floor ?? actor.floor;
+  actor.zone = target.zone || actor.zone;
   actor.waypoints.shift();
   if (actor.waypoints.length === 0) {
-    const finalSpot = resolveSpotForState(actor, actor.state);
+    const finalSpot = resolveSpotForState(sim, actor, actor.state);
     actor.yaw = finalSpot.yaw;
-    if (actor.state === "idle") {
-      actor.motion = finalSpot.posture === "sit" ? "seated" : "idle";
-    } else {
-      actor.motion = "seated";
-    }
+    actor.motion = actor.state === "idle" && finalSpot.posture !== "sit" ? "idle" : "seated";
   }
   animateHumanLimbs(actor);
 }
 
-function advanceMascot3D(mascot, dt) {
+function advanceMascot3D(sim, mascot, dt) {
   mascot.clock += dt;
   if (mascot.tail) {
     mascot.tail.rotation.y = Math.sin(mascot.clock * 11) * 0.45;
@@ -244,7 +288,8 @@ function advanceMascot3D(mascot, dt) {
     }
     return;
   }
-  const dest = CORGI_SPOTS_3D[mascot.spotIdx];
+  const spots = sim.profile.corgiSpots;
+  const dest = spots[mascot.spotIdx % spots.length];
   const dx = dest.x - mascot.x;
   const dz = dest.z - mascot.z;
   const dist = Math.hypot(dx, dz);
@@ -262,7 +307,7 @@ function advanceMascot3D(mascot, dt) {
   }
   mascot.x = dest.x;
   mascot.z = dest.z;
-  mascot.spotIdx = (mascot.spotIdx + 1) % CORGI_SPOTS_3D.length;
+  mascot.spotIdx = (mascot.spotIdx + 1) % spots.length;
   mascot.pauseTimer = 3.0;
 }
 
@@ -271,5 +316,5 @@ export function step3DSimulation(sim, dt) {
   for (const actor of sim.actors) {
     advanceActor3D(sim, actor, safeDt);
   }
-  advanceMascot3D(sim.mascot, safeDt);
+  advanceMascot3D(sim, sim.mascot, safeDt);
 }

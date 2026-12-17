@@ -358,3 +358,9 @@ body.widget-mode .floor-bar {
   background: var(--border-subtle);
   margin: 2px 0;
 }
+
+.focus-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}

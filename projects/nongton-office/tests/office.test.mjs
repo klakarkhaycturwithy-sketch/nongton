@@ -249,3 +249,41 @@ test("Three.js ESM core and ASAR-safe addons exist inside node_modules/three", (
     );
   }
 });
+
+test("3D Office Village GLB/blend exports exist and bridge pathfinding routes team to Dev, Creative, and Town Hall", async () => {
+  const { buildVillagePath } = await import("../src/renderer/village-map.mjs");
+  const { create3DSimulation, sync3DStatus, step3DSimulation } = await import("../src/renderer/scene3d-simulation.mjs");
+
+  const villageGlb = path.join(PROJECT_ROOT, "assets", "models", "nongton-village.glb");
+  const villageBlend = path.join(PROJECT_ROOT, "assets", "models", "nongton-village.blend");
+  assert.ok(fs.existsSync(villageGlb), "Missing exported village GLB model");
+  assert.ok(fs.existsSync(villageBlend), "Missing exported village Blender source");
+  assert.ok(fs.statSync(villageGlb).size > 500000, "Village GLB unexpectedly small");
+
+  const bridgeRoute = buildVillagePath(
+    { zone: "plaza", floor: 0, x: 1.2, y: 0.11, z: 2.7 },
+    { zone: "dev", floor: 0, x: -12.8, y: 0.44, z: 1.5 }
+  );
+  assert.ok(bridgeRoute.length >= 4, "Expected multi-waypoint bridge path between plaza and dev cottage");
+
+  const villageSim = create3DSimulation(ROSTER, null, "village");
+  const idleZones = new Set(villageSim.actors.map((actor) => actor.zone));
+  assert.ok(idleZones.has("plaza") && idleZones.has("lounge") && idleZones.has("garden"));
+
+  let statusDoc = createEmptyStatus(TEAM_IDS);
+  statusDoc = applyTeamUpdate(statusDoc, { teamId: "backend-lead", state: "working", task: "API work" }, TEAM_IDS);
+  statusDoc = applyTeamUpdate(statusDoc, { teamId: "web-lead", state: "working", task: "UI design" }, TEAM_IDS);
+  statusDoc = applyTeamUpdate(statusDoc, { teamId: "office-lead", state: "working", task: "Strategy" }, TEAM_IDS);
+  sync3DStatus(villageSim, statusDoc);
+
+  for (let tick = 0; tick < 600; tick += 1) {
+    step3DSimulation(villageSim, 0.05);
+  }
+  const backendActor = villageSim.actors.find((actor) => actor.id === "backend-lead");
+  const webActor = villageSim.actors.find((actor) => actor.id === "web-lead");
+  const leadActor = villageSim.actors.find((actor) => actor.id === "office-lead");
+  assert.equal(backendActor.zone, "dev");
+  assert.equal(webActor.zone, "creative");
+  assert.equal(leadActor.zone, "townhall");
+  assert.equal(backendActor.motion, "seated");
+});
