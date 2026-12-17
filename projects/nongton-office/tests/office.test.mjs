@@ -16,7 +16,7 @@ import {
   countActiveCrew,
   OfficeStatusError
 } from "../src/domain/status-model.mjs";
-import { buildVillageMapFromLayout, buildVillagePath } from "../src/renderer/village-map.mjs";
+import { buildVillageMapFromLayout, buildVillagePath, resolveCrewPodSpot } from "../src/renderer/village-map.mjs";
 import {
   createVillageSimulation,
   syncVillageStatus,
@@ -24,6 +24,7 @@ import {
   stepVillageSimulation
 } from "../src/renderer/scene3d-simulation.mjs";
 import { resolveHeldProp } from "../src/renderer/scene3d-animator.mjs";
+import { TEMPLATE_CHAR_ID, isAccessoryNodeName } from "../src/renderer/scene3d-character-factory.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -317,4 +318,77 @@ test("set-status CLI supports --crew and --real-agent updates atomically", () =>
   assert.equal(savedDoc.teams["media-lead"].activeCrew.length, 1);
   assert.equal(savedDoc.teams["media-lead"].activeCrew[0].realAgent, "motion-subtitle-designer");
   fs.rmSync(scratchDir, { recursive: true, force: true });
+});
+
+test("all 35 Dynamic Crew pod spots stay strictly inside room bounds without clipping walls or stairs", () => {
+  const villageMap = buildVillageMapFromLayout(LAYOUT);
+  const roomBounds = {
+    dev: { minX: -20.1, maxX: -12.4, minBy: -5.5, maxBy: 0.8 },
+    creative: { minX: -10.6, maxX: -4.15, minBy: 4.4, maxBy: 10.2 },
+    townhall: { minX: -5.7, maxX: 2.3, minBy: 13.2, maxBy: 19.6 }
+  };
+
+  for (const dept of ROSTER.departments) {
+    const headSpot = villageMap.workSpots[dept.headId];
+    assert.ok(headSpot, `Missing workSpot for head ${dept.headId}`);
+    const bounds = roomBounds[headSpot.zone];
+    assert.ok(bounds, `Missing roomBounds for zone ${headSpot.zone}`);
+
+    dept.crew.forEach((crewMember, idx) => {
+      const pod = resolveCrewPodSpot(headSpot, idx);
+      const podBy = -pod.z;
+      assert.ok(
+        pod.x >= bounds.minX && pod.x <= bounds.maxX,
+        `${crewMember.id} x=${pod.x.toFixed(2)} out of ${headSpot.zone} [${bounds.minX}, ${bounds.maxX}]`
+      );
+      assert.ok(
+        podBy >= bounds.minBy && podBy <= bounds.maxBy,
+        `${crewMember.id} by=${podBy.toFixed(2)} out of ${headSpot.zone} [${bounds.minBy}, ${bounds.maxBy}]`
+      );
+      if (headSpot.zone === "townhall" && headSpot.floor === 1) {
+        assert.ok(pod.x <= 1.25, `${crewMember.id} x=${pod.x.toFixed(2)} too close to Town Hall 2F stair`);
+      }
+    });
+  }
+});
+
+test("summoned crew clone clean template, walk through hinged doors/stairs, and stand holding clipboard", () => {
+  assert.equal(TEMPLATE_CHAR_ID, "academic-lead");
+  assert.equal(isAccessoryNodeName("web-lead_HpBand"), true);
+  assert.equal(isAccessoryNodeName("office-lead_GlassL"), true);
+  assert.equal(isAccessoryNodeName("academic-lead_Skull"), false);
+
+  const sim = createVillageSimulation(ROSTER, LAYOUT, null);
+  let statusDoc = createEmptyStatus(TEAM_IDS);
+  statusDoc = applyCrewUpdate(
+    statusDoc,
+    { teamId: "media-lead", slotId: "media-editor", realAgent: "rough-cut-pacing-editor", state: "working", task: "Edit A-Roll" },
+    TEAM_IDS
+  );
+  statusDoc = applyCrewUpdate(
+    statusDoc,
+    { teamId: "qa-ops-lead", slotId: "qa-test", realAgent: "e2e-automation-engineer", state: "working", task: "Run E2E suite" },
+    TEAM_IDS
+  );
+  syncVillageStatus(sim, statusDoc);
+
+  const mediaCrew = sim.crewActors.find((actor) => actor.id === "media-editor");
+  const dev2fCrew = sim.crewActors.find((actor) => actor.id === "qa-test");
+  assert.equal(mediaCrew.motion, "walking");
+  assert.ok(mediaCrew.waypoints.some((pt) => pt.doorId === "creative"), "Media crew must enter via Creative Hub door");
+  assert.ok(dev2fCrew.waypoints.some((pt) => pt.doorId === "dev"), "QA crew must enter via Dev Cottage door");
+  assert.ok(dev2fCrew.waypoints.some((pt) => pt.climb === true), "QA 2F crew must climb Dev staircase");
+
+  const creativeDoor = sim.doors.find((door) => door.id === "creative");
+  let creativeDoorOpened = false;
+  for (let tick = 0; tick < 600; tick += 1) {
+    stepVillageSimulation(sim, 0.05);
+    if (creativeDoor.openFrac > 0.2) {
+      creativeDoorOpened = true;
+    }
+  }
+  assert.equal(creativeDoorOpened, true, "Summoned crew should open building hinged door on entry");
+  assert.equal(mediaCrew.motion, "idle", "Crew at standing pod should stand upright (not seated)");
+  assert.equal(dev2fCrew.floor, 1, "QA crew should arrive on Dev 2F");
+  assert.equal(resolveHeldProp(mediaCrew), "clipboard");
 });

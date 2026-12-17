@@ -1,5 +1,5 @@
 {
-  "version": "0.10.0",
+  "version": "0.10.1",
   "island": { "widthX": 50.0, "depthY": 44.0 },
   "chairOffsetY": -0.56,
   "doorTiming": {
@@ -73,11 +73,11 @@
     "security-lead": { "zone": "dev", "floor": 0, "bx": -15.2, "by": -0.6, "bz": 0.44, "dual": true },
     "qa-ops-lead": { "zone": "dev", "floor": 1, "bx": -19.0, "by": -0.6, "bz": 3.64, "dual": true },
     "game-hub-lead": { "zone": "dev", "floor": 1, "bx": -15.2, "by": -0.6, "bz": 3.64, "dual": true },
-    "web-lead": { "zone": "creative", "floor": 0, "bx": -6.8, "by": 8.4, "bz": 0.74, "dual": true },
-    "media-lead": { "zone": "creative", "floor": 0, "bx": -4.6, "by": 8.4, "bz": 0.74, "dual": true },
+    "web-lead": { "zone": "creative", "floor": 0, "bx": -7.6, "by": 8.4, "bz": 0.74, "dual": true },
+    "media-lead": { "zone": "creative", "floor": 0, "bx": -5.1, "by": 8.4, "bz": 0.74, "dual": true },
     "academic-lead": { "zone": "creative", "floor": 1, "bx": -5.6, "by": 8.4, "bz": 4.04, "dual": true },
     "office-lead": { "zone": "townhall", "floor": 1, "bx": -3.8, "by": 17.8, "bz": 3.86, "dual": true },
-    "product-lead": { "zone": "townhall", "floor": 1, "bx": 0.4, "by": 17.8, "bz": 3.86, "dual": true },
+    "product-lead": { "zone": "townhall", "floor": 1, "bx": 0.2, "by": 17.8, "bz": 3.86, "dual": true },
     "research-lead": { "zone": "townhall", "floor": 0, "bx": -0.2, "by": 17.8, "bz": 0.52, "dual": true },
     "marketing-lead": { "zone": "townhall", "floor": 0, "bx": -3.2, "by": 17.8, "bz": 0.52, "dual": true }
   },

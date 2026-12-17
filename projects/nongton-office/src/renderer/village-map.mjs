@@ -29,7 +29,9 @@ function buildDoorsFromLayout(layout) {
     doors[doorId] = {
       id: doorId,
       pivotName: spec.pivotName,
-      ...blenderToThree(spec.bx, spec.by, spec.bz)
+      ...blenderToThree(spec.bx, spec.by, spec.bz),
+      outside: spec.outside ? mapWaypoint({ ...spec.outside, doorId }) : null,
+      inside: spec.inside ? mapWaypoint({ ...spec.inside, doorId }) : null
     };
   }
   return doors;
@@ -43,11 +45,11 @@ function buildStairsFromLayout(layout) {
   return stairs;
 }
 
-const CREW_POD_OFFSETS = Object.freeze([
-  { dx: -1.05, dz: 1.15, yaw: 2.65 },
-  { dx: 0.0, dz: 1.45, yaw: Math.PI },
-  { dx: 1.05, dz: 1.15, yaw: -2.65 },
-  { dx: -1.25, dz: 0.2, yaw: 1.85 }
+export const CREW_POD_OFFSETS = Object.freeze([
+  { dx: -0.82, dz: 1.0, yaw: 2.65 },
+  { dx: 0.0, dz: 1.25, yaw: Math.PI },
+  { dx: 0.82, dz: 1.0, yaw: -2.65 },
+  { dx: -0.88, dz: 0.28, yaw: 1.85 }
 ]);
 
 export function resolveCrewPodSpot(headSpot, crewIndex) {

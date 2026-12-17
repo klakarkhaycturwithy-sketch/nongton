@@ -227,37 +227,9 @@ function pickFreeRelaxSpotIndex(sim, actor) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-function syncSingleCrewVisibility(sim, crewActor, teamEntry) {
-  const activeCrewList = Array.isArray(teamEntry.activeCrew) ? teamEntry.activeCrew : [];
-  const matchedSlot = activeCrewList.find((slot) => slot.slotId === crewActor.id) || null;
-  const isTeamActive = teamEntry.state !== "idle";
-  const isFocusedDept = sim.focusedDepartmentId === crewActor.departmentId;
-  const fallbackVisible = isTeamActive && activeCrewList.length === 0 && crewActor.crewIndex < 3;
-  const shouldShow = Boolean(matchedSlot || fallbackVisible || isFocusedDept);
-
-  const wasVisible = crewActor.visible;
-  crewActor.visible = shouldShow;
-  if (crewActor.limbs.root) {
-    crewActor.limbs.root.visible = shouldShow;
-  }
-  if (!shouldShow) {
-    crewActor.state = "idle";
-    crewActor.task = "";
-    crewActor.realAgent = "";
-    crewActor.waypoints = [];
-    return;
-  }
-
-  const nextState = matchedSlot ? matchedSlot.state : isTeamActive ? teamEntry.state : "idle";
-  const nextTask = matchedSlot ? matchedSlot.task : isTeamActive ? teamEntry.task : "";
-  const nextRealAgent = matchedSlot ? matchedSlot.realAgent || "" : "";
-  const stateChanged = crewActor.state !== nextState || !wasVisible;
-  crewActor.state = nextState;
-  crewActor.task = nextTask;
-  crewActor.realAgent = nextRealAgent;
-
-  const destSpot = resolveSpotForState(sim, crewActor, nextState);
-  if (!wasVisible) {
+function spawnCrewAtBuildingDoor(sim, crewActor, destSpot) {
+  const doorSpec = sim.villageMap.doors[destSpot.zone];
+  if (!doorSpec?.outside || !doorSpec?.inside) {
     crewActor.zone = destSpot.zone;
     crewActor.floor = destSpot.floor || 0;
     crewActor.x = destSpot.x;
@@ -266,8 +238,69 @@ function syncSingleCrewVisibility(sim, crewActor, teamEntry) {
     crewActor.yaw = destSpot.yaw;
     crewActor.targetYaw = destSpot.yaw;
     crewActor.waypoints = [];
-    crewActor.activity = nextState === "idle" ? "stand" : destSpot.activity || "type";
-    crewActor.motion = nextState === "idle" ? "idle" : "seated";
+    crewActor.activity = "stand";
+    crewActor.motion = "idle";
+    return;
+  }
+  const staggerX = (crewActor.crewIndex - 1.5) * 0.42;
+  const staggerZ = 0.25 + crewActor.crewIndex * 0.35;
+  crewActor.zone = doorSpec.outside.zone;
+  crewActor.floor = 0;
+  crewActor.x = doorSpec.outside.x + staggerX;
+  crewActor.y = doorSpec.outside.y;
+  crewActor.z = doorSpec.outside.z + staggerZ;
+  crewActor.yaw = Math.PI;
+  crewActor.targetYaw = Math.PI;
+  crewActor.activity = "stand";
+  crewActor.waypoints = [
+    { ...doorSpec.outside },
+    { ...doorSpec.inside },
+    ...buildVillagePath(doorSpec.inside, destSpot, sim.villageMap)
+  ];
+  crewActor.motion = "walking";
+}
+
+function resolveCrewAssignment(sim, crewActor, teamEntry) {
+  const activeCrewList = Array.isArray(teamEntry.activeCrew) ? teamEntry.activeCrew : [];
+  const matchedSlot = activeCrewList.find((slot) => slot.slotId === crewActor.id) || null;
+  const isTeamActive = teamEntry.state !== "idle";
+  const isFocusedDept = sim.focusedDepartmentId === crewActor.departmentId;
+  const fallbackVisible = isTeamActive && activeCrewList.length === 0 && crewActor.crewIndex < 3;
+  const shouldShow = Boolean(matchedSlot || fallbackVisible || isFocusedDept);
+  if (matchedSlot) {
+    return { shouldShow, state: matchedSlot.state, task: matchedSlot.task, realAgent: matchedSlot.realAgent || "" };
+  }
+  return {
+    shouldShow,
+    state: isTeamActive ? teamEntry.state : "idle",
+    task: isTeamActive ? teamEntry.task : "",
+    realAgent: ""
+  };
+}
+
+function syncSingleCrewVisibility(sim, crewActor, teamEntry) {
+  const assignment = resolveCrewAssignment(sim, crewActor, teamEntry);
+  const wasVisible = crewActor.visible;
+  crewActor.visible = assignment.shouldShow;
+  if (crewActor.limbs.root) {
+    crewActor.limbs.root.visible = assignment.shouldShow;
+  }
+  if (!assignment.shouldShow) {
+    crewActor.state = "idle";
+    crewActor.task = "";
+    crewActor.realAgent = "";
+    crewActor.waypoints = [];
+    return;
+  }
+
+  const stateChanged = crewActor.state !== assignment.state;
+  crewActor.state = assignment.state;
+  crewActor.task = assignment.task;
+  crewActor.realAgent = assignment.realAgent;
+
+  const destSpot = resolveSpotForState(sim, crewActor, assignment.state);
+  if (!wasVisible) {
+    spawnCrewAtBuildingDoor(sim, crewActor, destSpot);
     animateArticulatedActor(crewActor);
     return;
   }
@@ -394,7 +427,7 @@ function advanceActor(sim, actor, dt) {
     if (actor.activity === "coffee") {
       actor.coffeeCarryTimer = 18.0;
     }
-    actor.motion = actor.state === "idle" && finalSpot.posture !== "sit" ? "idle" : "seated";
+    actor.motion = finalSpot.posture === "sit" ? "seated" : "idle";
   }
   animateArticulatedActor(actor);
 }

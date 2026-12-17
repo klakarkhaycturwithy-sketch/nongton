@@ -102,6 +102,18 @@
       "nameTh": "บอส",
       "nameEn": "Boss"
     },
+    "media-lead": {
+      "file": "media-lead.png",
+      "type": "human",
+      "nameTh": "อาร์ต",
+      "nameEn": "Art"
+    },
+    "marketing-lead": {
+      "file": "marketing-lead.png",
+      "type": "human",
+      "nameTh": "พีช",
+      "nameEn": "Peach"
+    },
     "mascot": {
       "file": "mascot.png",
       "type": "mascot",

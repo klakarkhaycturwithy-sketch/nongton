@@ -1,4 +1,20 @@
-const TEMPLATE_CHAR_ID = "web-lead";
+export const TEMPLATE_CHAR_ID = "academic-lead";
+
+const ACCESSORY_SUFFIXES = Object.freeze([
+  "_HpBand",
+  "_HpEarL",
+  "_HpEarR",
+  "_GlassL",
+  "_GlassR",
+  "_GlassBr"
+]);
+
+export function isAccessoryNodeName(nodeName) {
+  if (typeof nodeName !== "string") {
+    return false;
+  }
+  return ACCESSORY_SUFFIXES.some((suffix) => nodeName.endsWith(suffix));
+}
 
 const MATERIAL_LOOK_KEYS = Object.freeze([
   ["CharSkin_", "skin"],
@@ -40,9 +56,14 @@ function recolorClonedMesh(meshNode, memberId, look) {
 function cloneSingleRig(templateNode, entry, isCrew, outlineSegments, outlineEnabled) {
   const clonedRoot = templateNode.clone(true);
   clonedRoot.name = `Char_${entry.id}`;
+  const removableAccessories = [];
   clonedRoot.traverse((childNode) => {
     if (childNode !== clonedRoot && typeof childNode.name === "string" && childNode.name.includes(TEMPLATE_CHAR_ID)) {
       childNode.name = childNode.name.replace(TEMPLATE_CHAR_ID, entry.id);
+    }
+    if (isCrew && isAccessoryNodeName(childNode.name)) {
+      removableAccessories.push(childNode);
+      return;
     }
     if (childNode.isMesh && childNode.material) {
       recolorClonedMesh(childNode, entry.id, entry.look);
@@ -52,6 +73,9 @@ function cloneSingleRig(templateNode, entry, isCrew, outlineSegments, outlineEna
       outlineSegments.push(childNode);
     }
   });
+  for (const accessoryNode of removableAccessories) {
+    accessoryNode.parent?.remove(accessoryNode);
+  }
   if (isCrew) {
     clonedRoot.scale.set(0.94, 0.94, 0.94);
     clonedRoot.visible = false;
