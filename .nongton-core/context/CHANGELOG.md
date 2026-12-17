@@ -1,5 +1,15 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-17] ปั้นสถานีทำงานลูกทีม 35 คนใน Blender + ระบบรับบรีฟแล้วแยกย้ายไปทำงานจริงตามสายงาน (Office v0.11.0)
+- สำรองไฟล์เป้าหมายไว้ที่ `.storage/.backups/20261217-2342/`
+- **สถานีทำงาน 3D เฉพาะสายงาน (Blender 5.3 + `village-layout.json` Single Source of Truth):**
+  - เพิ่ม `crewFurniture` 16 ชิ้น (โต๊ะคอมลูกทีมพร้อมเก้าอี้ 12 ตัว, คอนโซลมิกเซอร์เสียงพร้อมลำโพงมอนิเตอร์ 1 ชุด, เก้าอี้โต๊ะประชุม Town Hall 2F 3 ตัว) รวมถึงตู้เซิร์ฟเวอร์ `Dev_ServerConsole1F`, ไวท์บอร์ดชั้น 2 `Dev_Whiteboard2F`, บอร์ดกลยุทธ์ `TH_StrategyBoard1F`, และจัดระยะ `Cre_DraftingTbl`/`Cre_Easel`/`TH_MeetTable` ให้ตรงพิกัดเป๊ะ (`primitives.py`, `zones_work.py`, `build-village-blender.py`)
+  - กำหนดพิกัดสถานีทำงาน `crewStations` ครบทั้ง **35 ลูกทีม** ครอบคลุม 10 แผนก โดยไม่มีการทับบันไดหรือทะลุผนัง
+- **ลำดับรับบรีฟแล้วแยกย้าย (`scene3d-simulation.mjs`) & แอนิเมชันเฉพาะสายงาน (`scene3d-animator.mjs`):**
+  - เมื่อเรียกทีมทำงาน ลูกทีมจะเดินผลักประตูเข้าอาคาร (และขึ้นบันไดหากอยู่ชั้น 2) -> **แวะรับบรีฟหน้าโต๊ะหัวหน้า ~2 วินาที (ถือคลิปบอร์ดพยักหน้า)** -> **แยกย้ายเดินไปยังสถานีทำงานของตัวเอง (`crewPhase: to_briefing -> briefing -> to_station -> at_station`)**
+  - เพิ่มท่าทางทำงานเฉพาะสายงานครบ 6 แบบ: นั่งพิมพ์หน้าจอคอม (`type`), นั่งประชุมถือคลิปบอร์ด (`meeting`), ยืนตรวจตู้เซิร์ฟเวอร์ (`server`), ยกมือเขียนไวท์บอร์ด/Easel (`whiteboard`), ก้มสเก็ตช์ที่โต๊ะดราฟต์ (`draft`), และคุมเฟดเดอร์มิกเซอร์เสียง (`mixer`)
+- **การตรวจรับ:** เพิ่ม Regression Test ตรวจพิกัด 35 สถานีและลำดับรับบรีฟ-แยกย้าย (`15/15` Office Tests + `31/31` Root Tests + `106/106` Evals + `gk_claim_done 0 violations`)
+
 ## [2026-12-17] ระบบเชื่อมต่อ `/st-orchestrator` -> หมู่บ้าน 3D แบบอัตโนมัติเรียลไทม์ (Core v4.1 / Office v0.10.2)
 - สำรองไฟล์เป้าหมายไว้ที่ `.storage/.backups/20261217-2333/`
 - **Auto-Dispatch & Auto-Launch Bridge (`.nongton-core/lib/office-bridge.js` + `cli.js` + `set-status.js`):**

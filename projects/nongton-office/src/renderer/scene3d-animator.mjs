@@ -16,14 +16,22 @@ export function lerpAngle(currentAngle, targetAngle, alpha) {
   return currentAngle + diff * alpha;
 }
 
+const HANDS_FREE_ACTIVITIES = new Set(["type", "server", "whiteboard", "draft", "mixer"]);
+
 export function resolveHeldProp(actor) {
-  if (actor.state === "reviewing") {
-    return "clipboard";
-  }
   if (actor.motion === "walking") {
+    if (actor.state === "reviewing") {
+      return "clipboard";
+    }
     return actor.coffeeCarryTimer > 0 ? "coffee" : null;
   }
-  if (actor.isCrew && actor.state === "working") {
+  if (actor.isCrew && actor.state !== "idle") {
+    if (actor.activity === "briefing" || actor.activity === "meeting") {
+      return "clipboard";
+    }
+    return HANDS_FREE_ACTIVITIES.has(actor.activity) ? null : "clipboard";
+  }
+  if (actor.state === "reviewing") {
     return "clipboard";
   }
   if (actor.state !== "idle") {
@@ -101,21 +109,56 @@ function applyTypingPose(limbs, clk, isReviewing) {
   setRot(limbs.head, 0.06 + nod, glance);
 }
 
-function applyCrewStandWorkPose(limbs, clk) {
+function applyStandingCrewActivity(limbs, clk, activity) {
   if (limbs.bodyPivot) {
     limbs.bodyPivot.position.y = Math.sin(clk * 2.6) * 0.014;
-    limbs.bodyPivot.rotation.set(0.04, 0, 0);
+    limbs.bodyPivot.rotation.set(activity === "draft" ? 0.22 : 0.04, 0, 0);
   }
   setRot(limbs.legL, 0);
   setRot(limbs.legR, 0);
   setRot(limbs.shinL, 0);
   setRot(limbs.shinR, 0);
+
+  if (activity === "whiteboard") {
+    setRot(limbs.armL, -0.32);
+    setRot(limbs.forearmL, -0.45);
+    setRot(limbs.armR, -2.05 + Math.sin(clk * 4.5) * 0.18, Math.cos(clk * 2.4) * 0.22);
+    setRot(limbs.forearmR, -0.32 + Math.sin(clk * 6.0) * 0.14);
+    setRot(limbs.head, -0.14, Math.sin(clk * 1.5) * 0.18);
+    return;
+  }
+  if (activity === "server") {
+    const check = Math.sin(clk * 6.5) * 0.22;
+    setRot(limbs.armL, -0.96 + check);
+    setRot(limbs.forearmL, -0.42);
+    setRot(limbs.armR, -0.96 - check);
+    setRot(limbs.forearmR, -0.42);
+    setRot(limbs.head, -0.06, Math.sin(clk * 2.2) * 0.26);
+    return;
+  }
+  if (activity === "draft" || activity === "mixer") {
+    const sweep = Math.sin(clk * 5.2) * 0.24;
+    setRot(limbs.armL, -0.82, sweep * 0.5);
+    setRot(limbs.forearmL, -0.48 + sweep * 0.4);
+    setRot(limbs.armR, -0.82, -sweep * 0.5);
+    setRot(limbs.forearmR, -0.48 - sweep * 0.4);
+    setRot(limbs.head, 0.22, Math.sin(clk * 1.8) * 0.2);
+    return;
+  }
   const gesture = Math.sin(clk * 4.4) * 0.16;
   setRot(limbs.armL, -0.58 + gesture, 0.14);
   setRot(limbs.forearmL, -0.52 + gesture * 0.6);
   setRot(limbs.armR, -0.78);
   setRot(limbs.forearmR, -0.64);
   setRot(limbs.head, 0.08 + Math.sin(clk * 2.2) * 0.06, Math.sin(clk * 1.4) * 0.24);
+}
+
+function applyCrewStationPose(limbs, clk, actor) {
+  if (actor.motion === "seated" || actor.activity === "type" || actor.activity === "meeting") {
+    applyTypingPose(limbs, clk, actor.activity === "meeting" || actor.state === "reviewing");
+    return;
+  }
+  applyStandingCrewActivity(limbs, clk, actor.activity || "briefing");
 }
 
 function applyLeisurePose(limbs, clk, activity, isSeated) {
@@ -212,7 +255,7 @@ export function animateArticulatedActor(actor) {
   }
   if (actor.state === "working" || actor.state === "reviewing") {
     if (actor.isCrew) {
-      applyCrewStandWorkPose(limbs, actor.clock);
+      applyCrewStationPose(limbs, actor.clock, actor);
       return;
     }
     applyTypingPose(limbs, actor.clock, actor.state === "reviewing");

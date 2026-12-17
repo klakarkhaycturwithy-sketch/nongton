@@ -45,6 +45,21 @@ function buildStairsFromLayout(layout) {
   return stairs;
 }
 
+function buildCrewStationsFromLayout(layout) {
+  const stations = {};
+  for (const [crewId, spec] of Object.entries(layout.crewStations || {})) {
+    stations[crewId] = {
+      zone: spec.zone,
+      floor: spec.floor || 0,
+      ...blenderToThree(spec.bx, spec.by, spec.bz),
+      yaw: spec.yaw ?? Math.PI,
+      posture: spec.posture || "stand",
+      activity: spec.activity || "type"
+    };
+  }
+  return stations;
+}
+
 export const CREW_POD_OFFSETS = Object.freeze([
   { dx: -0.82, dz: 1.0, yaw: 2.65 },
   { dx: 0.0, dz: 1.25, yaw: Math.PI },
@@ -117,6 +132,7 @@ export function buildVillageMapFromLayout(layout) {
 
   return {
     workSpots,
+    crewStations: buildCrewStationsFromLayout(layout),
     relaxSpots,
     celebrateSpots,
     corgiSpots,

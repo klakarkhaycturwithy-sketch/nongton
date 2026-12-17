@@ -91,6 +91,7 @@ function buildCrewActors(roster, villageMap, sceneRoot) {
     const headDesk = villageMap.workSpots[dept.headId] || villageMap.workSpots["web-lead"];
     (dept.crew || []).forEach((crewEntry, crewIdx) => {
       const podSpot = resolveCrewPodSpot(headDesk, crewIdx);
+      const stationSpot = villageMap.crewStations?.[crewEntry.id] || podSpot;
       const celebrateSpot = villageMap.celebrateSpots[(crewActors.length + crewIdx) % villageMap.celebrateSpots.length];
       const node = sceneRoot ? sceneRoot.getObjectByName(`Char_${crewEntry.id}`) : null;
       if (node) {
@@ -127,7 +128,10 @@ function buildCrewActors(roster, villageMap, sceneRoot) {
         waypoints: [],
         relaxSpotIdx: -1,
         relaxSpot: podSpot,
-        workSpot: podSpot,
+        briefingSpot: podSpot,
+        workSpot: stationSpot,
+        crewPhase: "idle",
+        briefingTimer: 0,
         celebrateSpot,
         roamTimer: 999,
         clock: crewIdx * 0.5,
@@ -189,6 +193,9 @@ function resolveSpotForState(sim, actor, stateName) {
   if (actor.isCrew) {
     if (stateName === "done") {
       return actor.celebrateSpot;
+    }
+    if (actor.crewPhase === "to_briefing" || actor.crewPhase === "briefing") {
+      return actor.briefingSpot;
     }
     return actor.workSpot;
   }
@@ -300,14 +307,24 @@ function syncSingleCrewVisibility(sim, crewActor, teamEntry) {
 
   const destSpot = resolveSpotForState(sim, crewActor, assignment.state);
   if (!wasVisible) {
-    spawnCrewAtBuildingDoor(sim, crewActor, destSpot);
+    const startWithBriefing = assignment.state !== "done";
+    crewActor.crewPhase = startWithBriefing ? "to_briefing" : "celebrating";
+    crewActor.briefingTimer = 0;
+    const entryTarget = startWithBriefing ? crewActor.briefingSpot : destSpot;
+    spawnCrewAtBuildingDoor(sim, crewActor, entryTarget);
     animateArticulatedActor(crewActor);
     return;
   }
   if (stateChanged) {
+    if (assignment.state === "done") {
+      crewActor.crewPhase = "celebrating";
+    } else if (crewActor.crewPhase === "celebrating" || crewActor.crewPhase === "idle") {
+      crewActor.crewPhase = "to_station";
+    }
+    const targetSpot = resolveSpotForState(sim, crewActor, assignment.state);
     crewActor.waypoints = buildVillagePath(
       { zone: crewActor.zone, floor: crewActor.floor, x: crewActor.x, y: crewActor.y, z: crewActor.z },
-      destSpot,
+      targetSpot,
       sim.villageMap
     );
     crewActor.motion = "walking";
@@ -378,6 +395,45 @@ function triggerIdleRoam(sim, actor, dt) {
   actor.motion = "walking";
 }
 
+function advanceCrewBriefing(sim, actor, dt) {
+  if (!actor.isCrew || actor.crewPhase !== "briefing") {
+    return;
+  }
+  actor.briefingTimer -= dt;
+  if (actor.briefingTimer > 0) {
+    return;
+  }
+  actor.crewPhase = "to_station";
+  actor.waypoints = buildVillagePath(
+    { zone: actor.zone, floor: actor.floor, x: actor.x, y: actor.y, z: actor.z },
+    actor.workSpot,
+    sim.villageMap
+  );
+  actor.motion = "walking";
+}
+
+function handleActorArrival(sim, actor) {
+  actor.isClimbing = false;
+  if (actor.isCrew && actor.crewPhase === "to_briefing") {
+    actor.crewPhase = "briefing";
+    actor.briefingTimer = 2.0;
+    actor.targetYaw = actor.briefingSpot.yaw;
+    actor.activity = "briefing";
+    actor.motion = "idle";
+    return;
+  }
+  if (actor.isCrew && actor.crewPhase === "to_station") {
+    actor.crewPhase = "at_station";
+  }
+  const finalSpot = resolveSpotForState(sim, actor, actor.state);
+  actor.targetYaw = finalSpot.yaw;
+  actor.activity = finalSpot.activity || "stand";
+  if (actor.activity === "coffee") {
+    actor.coffeeCarryTimer = 18.0;
+  }
+  actor.motion = finalSpot.posture === "sit" ? "seated" : "idle";
+}
+
 function advanceActor(sim, actor, dt) {
   if (!actor.visible) {
     return;
@@ -390,6 +446,7 @@ function advanceActor(sim, actor, dt) {
   if (actor.waypoints.length === 0) {
     actor.isClimbing = false;
     actor.yaw = lerpAngle(actor.yaw, actor.targetYaw, Math.min(1, dt * 8));
+    advanceCrewBriefing(sim, actor, dt);
     triggerIdleRoam(sim, actor, dt);
     animateArticulatedActor(actor);
     return;
@@ -420,14 +477,7 @@ function advanceActor(sim, actor, dt) {
   actor.zone = target.zone || actor.zone;
   actor.waypoints.shift();
   if (actor.waypoints.length === 0) {
-    const finalSpot = resolveSpotForState(sim, actor, actor.state);
-    actor.targetYaw = finalSpot.yaw;
-    actor.activity = finalSpot.activity || "stand";
-    actor.isClimbing = false;
-    if (actor.activity === "coffee") {
-      actor.coffeeCarryTimer = 18.0;
-    }
-    actor.motion = finalSpot.posture === "sit" ? "seated" : "idle";
+    handleActorArrival(sim, actor);
   }
   animateArticulatedActor(actor);
 }

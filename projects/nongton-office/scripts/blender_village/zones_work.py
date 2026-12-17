@@ -9,6 +9,8 @@ from .primitives import (
     add_fence_run,
     add_bicycle,
     add_desk_pc,
+    add_audio_console,
+    add_meeting_chair,
     add_picnic_table,
     add_window_frame,
     add_hinged_door,
@@ -28,6 +30,20 @@ def place_zone_desks(col, desks_cfg, target_zone, mats):
             mats,
             dual_monitor=spec.get("dual", True)
         )
+
+
+def place_crew_furniture(col, crew_furniture, target_zone, mats):
+    for item_spec in crew_furniture or []:
+        if item_spec["zone"] != target_zone:
+            continue
+        pos = (item_spec["bx"], item_spec["by"], item_spec["bz"])
+        kind = item_spec.get("kind", "desk")
+        if kind == "desk":
+            add_desk_pc(col, item_spec["id"], pos, 0.0, mats, dual_monitor=item_spec.get("dual", False))
+        elif kind == "audio":
+            add_audio_console(col, item_spec["id"], pos, mats)
+        elif kind == "chair":
+            add_meeting_chair(col, item_spec["id"], pos, mats)
 
 
 def build_entrance_zone(mats):
@@ -84,12 +100,16 @@ def build_dev_cottage_shell(col, mats):
         add_box(col, f"Dev_Ivy{idx}", (cx - 5.05, cy + iy, iz), (0.18, 1.05, 1.15), mats["leaf_mid"])
 
 
-def build_dev_cottage_interior(col, desks_cfg, mats):
+def build_dev_cottage_interior(col, desks_cfg, crew_furniture, mats):
     cx, cy = -16.8, -2.5
     place_zone_desks(col, desks_cfg, "dev", mats)
+    place_crew_furniture(col, crew_furniture, "dev", mats)
     add_box(col, "Dev_Whiteboard1F", (cx + 3.05, cy + 3.42, 2.05), (2.8, 0.11, 1.48), mats["whiteboard"], fit_unit=True)
+    add_box(col, "Dev_Whiteboard2F", (cx + 3.4, cy + 3.42, 5.25), (2.4, 0.11, 1.38), mats["whiteboard"], fit_unit=True)
     add_box(col, "Dev_ServerRack", (cx - 4.15, cy + 2.9, 1.56), (0.88, 0.82, 2.2), mats["iron"])
     add_box(col, "Dev_ServerLeds", (cx - 4.15, cy + 2.48, 1.75), (0.64, 0.04, 1.35), mats["code_screen"], fit_unit=True)
+    add_box(col, "Dev_ServerConsole1F", (-12.5, -1.9, 1.56), (0.68, 1.45, 2.18), mats["iron"])
+    add_box(col, "Dev_ServerConsoleLeds", (-12.86, -1.9, 1.74), (0.04, 1.15, 1.30), mats["code_screen"], fit_unit=True)
     for idx, mx in enumerate((0.65, 2.55, 4.45)):
         add_box(col, f"Dev_GlassMull{idx}", (cx + mx, cy - 3.52, 2.0), (0.10, 0.16, 3.05), mats["glass_frame"])
     add_stair_flight(col, "Dev_Stair1F2F", -20.85, -4.1, -0.7, 0.44, 3.64, 1.05, 8, mats)
@@ -105,14 +125,14 @@ def build_dev_cottage_interior(col, desks_cfg, mats):
     add_box(col, "Dev_Box2", (cx - 6.1, cy - 1.1, 0.34), (0.62, 0.58, 0.58), mats["wood_mid"])
 
 
-def build_dev_cottage(desks_cfg, mats):
+def build_dev_cottage(desks_cfg, mats, crew_furniture=None):
     col = ensure_collection("Zone_DevCottage")
     build_dev_cottage_shell(col, mats)
-    build_dev_cottage_interior(col, desks_cfg, mats)
+    build_dev_cottage_interior(col, desks_cfg, crew_furniture, mats)
     return col
 
 
-def build_creative_hub(desks_cfg, mats, anim_col):
+def build_creative_hub(desks_cfg, mats, anim_col, crew_furniture=None):
     col = ensure_collection("Zone_CreativeHub")
     cx, cy = -8.0, 7.2
     add_box(col, "Cre_Deck", (cx, cy, 0.64), (9.6, 7.6, 0.22), mats["wood_deck"])
@@ -143,10 +163,14 @@ def build_creative_hub(desks_cfg, mats, anim_col):
     add_box(col, "Cre_TerraceRailF", (cx + 2.25, cy - 2.75, 4.56), (4.1, 0.09, 1.02), mats["glass"])
     add_box(col, "Cre_TerraceRailCap", (cx + 2.25, cy - 2.75, 5.08), (4.15, 0.14, 0.09), mats["wood_dark"])
     place_zone_desks(col, desks_cfg, "creative", mats)
-    add_box(col, "Cre_DraftingTbl", (cx - 2.2, cy - 0.4, 1.24), (1.6, 0.96, 0.11), mats["wood_light"], rot_euler=(0.24, 0.0, 0.0))
+    place_crew_furniture(col, crew_furniture, "creative", mats)
+    add_box(col, "Cre_DraftingTbl", (-9.6, 6.8, 1.38), (1.45, 0.86, 0.10), mats["wood_light"], rot_euler=(0.24, 0.0, 0.0))
+    add_box(col, "Cre_DraftingLegL", (-10.2, 6.8, 1.04), (0.09, 0.72, 0.62), mats["wood_dark"])
+    add_box(col, "Cre_DraftingLegR", (-9.0, 6.8, 1.04), (0.09, 0.72, 0.62), mats["wood_dark"])
     add_box(col, "Cre_Bookcase", (cx - 2.6, cy + 2.92, 1.88), (2.45, 0.52, 2.25), mats["wood_mid"])
     add_box(col, "Cre_CorkArt", (cx + 1.6, cy + 3.06, 2.38), (2.4, 0.09, 1.35), mats["corkboard"], fit_unit=True)
-    add_box(col, "Cre_Easel", (cx + 3.4, cy + 2.0, 4.95), (0.92, 0.14, 1.32), mats["whiteboard"], rot_euler=(-0.18, 0.0, -0.4), fit_unit=True)
+    add_box(col, "Cre_Easel", (-4.35, 6.3, 4.95), (0.14, 1.12, 1.32), mats["whiteboard"], rot_euler=(0.0, -0.14, 0.0), fit_unit=True)
+    add_box(col, "Cre_StudyShelf2F", (-7.15, 8.2, 4.95), (0.48, 1.55, 1.75), mats["wood_mid"])
     for idx in range(6):
         frac = idx / 5.0
         fx = (cx + 4.0) * (1 - frac) + (-6.6) * frac
@@ -156,7 +180,7 @@ def build_creative_hub(desks_cfg, mats, anim_col):
     return col
 
 
-def build_town_hall(desks_cfg, mats, anim_col):
+def build_town_hall(desks_cfg, mats, anim_col, crew_furniture=None):
     col = ensure_collection("Zone_TownHall")
     hx, hy = -2.5, 16.4
     add_box(col, "TH_BaseSlab", (hx, hy, 0.25), (11.2, 7.6, 0.46), mats["stone_trim"])
@@ -197,8 +221,12 @@ def build_town_hall(desks_cfg, mats, anim_col):
     add_fence_run(col, "TH_RoofRailF", (hx + 0.1, hy - 3.65), (hx + 5.3, hy - 3.65), 7.36, mats, height=0.80)
     add_fence_run(col, "TH_RoofRailR", (hx + 5.3, hy - 3.65), (hx + 5.3, hy + 3.65), 7.36, mats, height=0.80)
     place_zone_desks(col, desks_cfg, "townhall", mats)
-    add_box(col, "TH_MeetTable", (hx + 2.9, hy - 1.6, 4.54), (3.1, 1.42, 0.12), mats["wood_mid"])
-    add_box(col, "TH_MeetTableLeg", (hx + 2.9, hy - 1.6, 4.16), (2.1, 0.82, 0.66), mats["wood_dark"])
+    place_crew_furniture(col, crew_furniture, "townhall", mats)
+    add_box(col, "TH_StrategyBoard1F", (2.15, 17.4, 1.92), (0.11, 2.1, 1.38), mats["whiteboard"], fit_unit=True)
+    add_box(col, "TH_MeetTable", (-1.2, 14.6, 4.54), (2.8, 1.26, 0.12), mats["wood_mid"])
+    add_box(col, "TH_MeetTableLeg", (-1.2, 14.6, 4.16), (1.9, 0.72, 0.66), mats["wood_dark"])
+    add_box(col, "TH_MeetLaptop1", (-1.2, 14.42, 4.64), (0.42, 0.28, 0.03), mats["iron"])
+    add_box(col, "TH_MeetScreen1", (-1.2, 14.56, 4.78), (0.40, 0.03, 0.26), mats["code_screen"], rot_euler=(0.2, 0.0, 0.0), fit_unit=True)
     add_box(col, "TH_Whiteboard2F", (hx + 2.6, hy + 3.28, 5.45), (3.1, 0.11, 1.62), mats["whiteboard"], fit_unit=True)
     add_box(col, "TH_Cork2F", (hx - 2.3, hy + 3.28, 5.45), (2.1, 0.11, 1.28), mats["corkboard"], fit_unit=True)
     add_window_frame(col, "TH_FrontWin1", (hx - 4.0, hy - 3.76, 5.3), (1.28, 1.48), 0.0, mats)

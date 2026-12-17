@@ -275,6 +275,25 @@ def add_desk_pc(col, desk_name, base_pos, rot_z, mats, dual_monitor=True):
     add_cyl(col, f"{desk_name}_ChPed", (cx, cy, dz + 0.22), 0.05, 0.44, mats["iron"], segments=6)
 
 
+def add_audio_console(col, console_name, base_pos, mats):
+    cx, cy, cz = base_pos
+    add_box(col, f"{console_name}_Base", (cx, cy, cz + 0.46), (1.36, 0.68, 0.92), mats["wood_dark"])
+    add_box(col, f"{console_name}_Deck", (cx, cy - 0.04, cz + 0.94), (1.28, 0.56, 0.08), mats["iron"], rot_euler=(0.14, 0.0, 0.0))
+    for idx, fx in enumerate((-0.42, -0.22, -0.02, 0.18, 0.38)):
+        add_box(col, f"{console_name}_Fader{idx}", (cx + fx, cy - 0.12, cz + 1.00), (0.05, 0.22, 0.05), mats["metal_silver"])
+    add_box(col, f"{console_name}_Meter", (cx, cy + 0.14, cz + 1.16), (0.64, 0.05, 0.26), mats["code_screen"], fit_unit=True)
+    for tag, sx in (("L", -0.54), ("R", 0.54)):
+        add_box(col, f"{console_name}_Spk{tag}", (cx + sx, cy + 0.16, cz + 1.18), (0.24, 0.22, 0.34), mats["iron"])
+        add_cyl(col, f"{console_name}_Woofer{tag}", (cx + sx, cy + 0.04, cz + 1.14), 0.07, 0.03, mats["brass"], segments=8, rot_euler=(math.pi * 0.5, 0.0, 0.0))
+
+
+def add_meeting_chair(col, chair_name, base_pos, mats):
+    cx, cy, cz = base_pos
+    add_box(col, f"{chair_name}_Seat", (cx, cy, cz + 0.45), (0.46, 0.44, 0.08), mats["chair_dark"])
+    add_box(col, f"{chair_name}_Back", (cx, cy - 0.20, cz + 0.76), (0.44, 0.07, 0.56), mats["chair_dark"])
+    add_cyl(col, f"{chair_name}_Ped", (cx, cy, cz + 0.22), 0.05, 0.44, mats["iron"], segments=6)
+
+
 def add_picnic_table(col, tbl_name, base_pos, rot_z, mats, with_umbrella=False):
     tx, ty, tz = base_pos
     c_val = math.cos(rot_z)

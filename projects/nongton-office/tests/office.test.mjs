@@ -383,16 +383,53 @@ test("summoned crew clone clean template, walk through hinged doors/stairs, and 
 
   const creativeDoor = sim.doors.find((door) => door.id === "creative");
   let creativeDoorOpened = false;
-  for (let tick = 0; tick < 600; tick += 1) {
+  let sawBriefingClipboard = false;
+  for (let tick = 0; tick < 800; tick += 1) {
     stepVillageSimulation(sim, 0.05);
     if (creativeDoor.openFrac > 0.2) {
       creativeDoorOpened = true;
     }
+    if (mediaCrew.crewPhase === "briefing" && resolveHeldProp(mediaCrew) === "clipboard") {
+      sawBriefingClipboard = true;
+    }
   }
   assert.equal(creativeDoorOpened, true, "Summoned crew should open building hinged door on entry");
-  assert.equal(mediaCrew.motion, "idle", "Crew at standing pod should stand upright (not seated)");
+  assert.equal(sawBriefingClipboard, true, "Crew should briefly hold clipboard while receiving Head briefing");
+  assert.equal(mediaCrew.crewPhase, "at_station", "Crew should move from briefing to their own workstation");
+  assert.equal(mediaCrew.motion, "seated", "Video editor crew should sit at editing PC desk");
+  assert.equal(mediaCrew.activity, "type");
+  assert.equal(resolveHeldProp(mediaCrew), null, "Hands should be free while typing at editing PC");
   assert.equal(dev2fCrew.floor, 1, "QA crew should arrive on Dev 2F");
-  assert.equal(resolveHeldProp(mediaCrew), "clipboard");
+  assert.equal(dev2fCrew.crewPhase, "at_station");
+  assert.equal(dev2fCrew.motion, "seated");
+});
+
+test("all 35 crew members have dedicated role workstations inside building bounds", () => {
+  const villageMap = buildVillageMapFromLayout(LAYOUT);
+  const roomBounds = {
+    dev: { minX: -20.1, maxX: -12.4, minBy: -5.5, maxBy: 0.8 },
+    creative: { minX: -10.6, maxX: -4.15, minBy: 4.4, maxBy: 10.2 },
+    townhall: { minX: -5.7, maxX: 2.3, minBy: 13.2, maxBy: 19.6 }
+  };
+  const allCrew = ROSTER.departments.flatMap((dept) => dept.crew);
+  assert.equal(allCrew.length, 35);
+  for (const crewMember of allCrew) {
+    const station = villageMap.crewStations[crewMember.id];
+    assert.ok(station, `Missing dedicated crewStation for ${crewMember.id}`);
+    const bounds = roomBounds[station.zone];
+    assert.ok(bounds, `Unknown zone ${station.zone} for ${crewMember.id}`);
+    const stationBy = -station.z;
+    assert.ok(
+      station.x >= bounds.minX && station.x <= bounds.maxX,
+      `${crewMember.id} station x=${station.x.toFixed(2)} out of ${station.zone}`
+    );
+    assert.ok(
+      stationBy >= bounds.minBy && stationBy <= bounds.maxBy,
+      `${crewMember.id} station by=${stationBy.toFixed(2)} out of ${station.zone}`
+    );
+  }
+  assert.equal(resolveHeldProp({ isCrew: true, state: "working", motion: "seated", activity: "meeting", coffeeCarryTimer: 0 }), "clipboard");
+  assert.equal(resolveHeldProp({ isCrew: true, state: "working", motion: "idle", activity: "mixer", coffeeCarryTimer: 0 }), null);
 });
 
 test("auto-idle detector and auto-focus camera resolver handle dispatch -> done -> idle transitions safely", () => {
