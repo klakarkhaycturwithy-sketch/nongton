@@ -81,7 +81,7 @@ function applyWalkPose(limbs, clk, isClimbing, pushingDoor, activeProp) {
 
 function applyTypingPose(limbs, clk, isReviewing) {
   if (limbs.bodyPivot) {
-    limbs.bodyPivot.position.y = -0.14;
+    limbs.bodyPivot.position.y = -0.16;
     limbs.bodyPivot.rotation.set(0.11, 0, 0);
   }
   setRot(limbs.legL, -1.32);
@@ -99,34 +99,34 @@ function applyTypingPose(limbs, clk, isReviewing) {
 }
 
 function applyLeisurePose(limbs, clk, activity, isSeated) {
-  const hipBend = isSeated ? -1.32 : 0;
-  const kneeBend = isSeated ? 1.24 + Math.sin(clk * 2.2) * 0.08 : 0;
+  const hipBend = isSeated ? -1.38 : 0;
+  const kneeBend = isSeated ? 1.30 + Math.sin(clk * 2.2) * 0.07 : 0;
   if (limbs.bodyPivot) {
-    limbs.bodyPivot.position.y = isSeated ? -0.14 : Math.sin(clk * 2.5) * 0.015;
-    limbs.bodyPivot.rotation.set(activity === "pool" ? 0.34 : activity === "arcade" ? 0.14 : 0, 0, 0);
+    limbs.bodyPivot.position.y = isSeated ? -0.17 : Math.sin(clk * 2.5) * 0.015;
+    limbs.bodyPivot.rotation.set(activity === "pool" ? 0.30 : activity === "arcade" ? 0.14 : 0, 0, 0);
   }
   setRot(limbs.legL, hipBend);
   setRot(limbs.legR, hipBend);
   setRot(limbs.shinL, kneeBend);
-  setRot(limbs.shinR, isSeated ? 1.24 - Math.sin(clk * 2.2) * 0.08 : 0);
+  setRot(limbs.shinR, isSeated ? 1.30 - Math.sin(clk * 2.2) * 0.07 : 0);
 
   if (activity === "pool") {
-    const thrust = Math.sin(clk * 4.2) * 0.28;
+    const thrust = Math.sin(clk * 4.2) * 0.22;
     setRot(limbs.armL, -0.95, 0.25);
     setRot(limbs.forearmL, -0.35);
-    setRot(limbs.armR, -0.65 + thrust, -0.15);
-    setRot(limbs.forearmR, -0.45 - thrust * 0.5);
+    setRot(limbs.armR, -0.78 + thrust, -0.10);
+    setRot(limbs.forearmR, -0.45 - thrust * 0.4);
   } else if (activity === "arcade") {
     setRot(limbs.armL, -0.92);
     setRot(limbs.forearmL, -0.52 + Math.sin(clk * 15) * 0.14);
     setRot(limbs.armR, -0.92);
     setRot(limbs.forearmR, -0.52 - Math.sin(clk * 18) * 0.14);
   } else if (activity === "pingpong") {
-    const swing = Math.sin(clk * 6.5) * 0.58;
+    const swing = Math.sin(clk * 6.5) * 0.55;
     setRot(limbs.armL, -0.35);
     setRot(limbs.forearmL, -0.4);
-    setRot(limbs.armR, -0.72, swing);
-    setRot(limbs.forearmR, -0.55 + swing * 0.4);
+    setRot(limbs.armR, -0.82, swing);
+    setRot(limbs.forearmR, -0.48 + swing * 0.3);
   } else if (activity === "foosball") {
     const twist = Math.sin(clk * 11) * 0.32;
     setRot(limbs.armL, -0.82);
@@ -134,17 +134,17 @@ function applyLeisurePose(limbs, clk, activity, isSeated) {
     setRot(limbs.armR, -0.82);
     setRot(limbs.forearmR, -0.48 - twist);
   } else if (activity === "bbq") {
-    const flip = Math.max(0, Math.sin(clk * 2.4)) * 0.48;
+    const flip = Math.max(0, Math.sin(clk * 2.4)) * 0.32;
     setRot(limbs.armL, -0.2);
     setRot(limbs.forearmL, -0.3);
-    setRot(limbs.armR, -0.82 - flip * 0.3);
-    setRot(limbs.forearmR, -0.42 - flip);
+    setRot(limbs.armR, -0.92 - flip * 0.25);
+    setRot(limbs.forearmR, -0.48 - flip * 0.5);
   } else if (activity === "coffee") {
-    const sip = Math.max(0, Math.sin(clk * 1.4 - 1.2)) * 0.65;
+    const sip = Math.max(0, Math.sin(clk * 1.4 - 1.2)) * 0.45;
     setRot(limbs.armL, isSeated ? -0.45 : 0.08);
     setRot(limbs.forearmL, -0.4);
-    setRot(limbs.armR, -0.78 - sip * 0.4);
-    setRot(limbs.forearmR, -0.68 - sip * 0.5);
+    setRot(limbs.armR, -0.72 - sip * 0.35);
+    setRot(limbs.forearmR, -0.78 - sip * 0.35);
   } else {
     setRot(limbs.armL, isSeated ? -0.4 : Math.sin(clk * 1.8) * 0.08);
     setRot(limbs.forearmL, -0.25);

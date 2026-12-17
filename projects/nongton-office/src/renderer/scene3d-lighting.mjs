@@ -33,26 +33,28 @@ const PHASE_PALETTES = Object.freeze({
     bg: 0x3b2a44,
     hemiSky: 0xa6749e,
     hemiGround: 0x452d3c,
-    hemiIntensity: 0.86,
+    hemiIntensity: 0.88,
     sunColor: 0xff8d45,
-    sunIntensity: 1.58,
+    sunIntensity: 1.55,
     sunPos: [-40, 15, 30],
     fillColor: 0x6f74b8,
-    fillIntensity: 0.48,
-    lampIntensity: 6.2,
+    fillIntensity: 0.50,
+    lampIntensity: 4.2,
+    interiorIntensity: 3.4,
     showFireflies: true
   },
   night: {
     bg: 0x12192c,
-    hemiSky: 0x364a78,
-    hemiGround: 0x151a2b,
-    hemiIntensity: 0.58,
-    sunColor: 0x8ea9e8,
-    sunIntensity: 0.82,
+    hemiSky: 0x3f568a,
+    hemiGround: 0x1a2136,
+    hemiIntensity: 0.68,
+    sunColor: 0x95b2f0,
+    sunIntensity: 0.90,
     sunPos: [-26, 36, -24],
-    fillColor: 0x2f4375,
-    fillIntensity: 0.36,
-    lampIntensity: 9.2,
+    fillColor: 0x374f8a,
+    fillIntensity: 0.42,
+    lampIntensity: 5.2,
+    interiorIntensity: 4.8,
     showFireflies: true
   }
 });
@@ -91,38 +93,48 @@ export function createLightingRig(scene) {
   fill.position.set(-28, 18, -20);
   scene.add(fill);
 
-  return { hemi, sun, fill, lampLights: [], fireflies: [] };
+  return { hemi, sun, fill, lampLights: [], interiorLights: [], fireflies: [] };
 }
 
 export function attachVillagePointLights(rig, targetGroup) {
-  const lampCoords = [
-    [-16.8, 3.2, 2.5],
-    [-16.8, 6.0, 2.5],
-    [-7.8, 3.4, -7.2],
-    [-2.0, 5.4, -16.4],
-    [12.6, 3.0, 1.6],
-    [13.4, 5.2, -15.4],
-    [1.8, 2.6, 6.4],
-    [-5.6, 2.6, 17.2],
-    [19.6, 2.4, -5.2]
+  const outdoorLamps = [
+    [1.8, 4.6, 6.4],
+    [-5.6, 3.6, 17.2],
+    [13.4, 5.4, -15.4],
+    [19.2, 3.6, -5.2],
+    [12.6, 3.8, 1.6]
   ];
-  for (const [lx, ly, lz] of lampCoords) {
-    const point = new THREE.PointLight(0xffcb78, 1.0, 22, 1.35);
+  for (const [lx, ly, lz] of outdoorLamps) {
+    const point = new THREE.PointLight(0xffd28c, 1.0, 22, 1.6);
     point.position.set(lx, ly, lz);
     targetGroup.add(point);
     rig.lampLights.push(point);
   }
+  const indoorRooms = [
+    [-17.0, 2.7, 1.6],
+    [-17.0, 5.9, 1.6],
+    [-6.8, 3.0, -7.8],
+    [-6.0, 6.3, -7.8],
+    [-0.8, 2.8, -16.8],
+    [-1.6, 6.2, -16.8]
+  ];
+  for (const [ix, iy, iz] of indoorRooms) {
+    const roomLight = new THREE.PointLight(0xffe2b3, 1.2, 16, 1.45);
+    roomLight.position.set(ix, iy, iz);
+    targetGroup.add(roomLight);
+    rig.interiorLights.push(roomLight);
+  }
 }
 
 export function createFireflies(rig, parentGroup, count = 22) {
-  const geo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
-  const mat = new THREE.MeshBasicMaterial({ color: 0xffe885 });
+  const geo = new THREE.BoxGeometry(0.055, 0.055, 0.055);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffe885, transparent: true, opacity: 0.78 });
   for (let idx = 0; idx < count; idx += 1) {
     const angle = (idx / count) * Math.PI * 2;
-    const radius = 5 + (idx % 5) * 3.6;
+    const radius = 7.5 + (idx % 5) * 3.4;
     const baseX = Math.cos(angle) * radius;
     const baseZ = Math.sin(angle) * radius;
-    const baseY = 1.2 + (idx % 4) * 0.7;
+    const baseY = 1.9 + (idx % 4) * 0.55;
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(baseX, baseY, baseZ);
     mesh.visible = false;
@@ -142,8 +154,12 @@ export function applyTimePhaseLighting(scene, rig, phaseName) {
   rig.sun.position.set(...palette.sunPos);
   rig.fill.color.setHex(palette.fillColor);
   rig.fill.intensity = palette.fillIntensity;
+  const indoorPower = palette.interiorIntensity ?? 1.0;
   for (const lamp of rig.lampLights) {
     lamp.intensity = palette.lampIntensity;
+  }
+  for (const roomLight of rig.interiorLights) {
+    roomLight.intensity = indoorPower;
   }
   for (const fly of rig.fireflies) {
     fly.mesh.visible = palette.showFireflies;
@@ -179,10 +195,10 @@ export function collectVillageAnimNodes(modelRoot) {
 }
 
 export function createSmokeStream(parentGroup, origin, count = 6) {
-  const puffGeo = new THREE.BoxGeometry(0.38, 0.38, 0.38);
+  const puffGeo = new THREE.IcosahedronGeometry(0.15, 1);
   const puffs = [];
   for (let idx = 0; idx < count; idx += 1) {
-    const puffMat = new THREE.MeshBasicMaterial({ color: 0xf8f5ee, transparent: true, opacity: 0.45 });
+    const puffMat = new THREE.MeshBasicMaterial({ color: 0xf8f5ee, transparent: true, opacity: 0.26, depthWrite: false });
     const mesh = new THREE.Mesh(puffGeo, puffMat);
     mesh.position.set(origin.x, origin.y, origin.z);
     parentGroup.add(mesh);
@@ -215,14 +231,14 @@ export function stepVillageAnimations(anim, smokePuffs, fireflies, timeSec) {
     anim.clockMin.rotation.z = -timeSec * 0.18;
   }
   for (const puff of smokePuffs) {
-    const progress = (puff.phase + timeSec * 0.26) % 1;
+    const progress = (puff.phase + timeSec * 0.24) % 1;
     puff.mesh.position.set(
-      puff.origin.x + Math.sin(progress * 6) * 0.34,
-      puff.origin.y + progress * 2.8,
-      puff.origin.z
+      puff.origin.x + 0.12 + progress * 0.38 + Math.sin(progress * 5) * 0.12,
+      puff.origin.y + progress * 2.1,
+      puff.origin.z + Math.cos(progress * 4) * 0.08
     );
-    puff.mesh.scale.setScalar(0.55 + progress * 1.3);
-    puff.mesh.material.opacity = (1 - progress) * 0.46;
+    puff.mesh.scale.setScalar(0.5 + progress * 1.15);
+    puff.mesh.material.opacity = (1 - progress) * 0.26;
   }
   for (const fly of fireflies) {
     if (!fly.mesh.visible) {

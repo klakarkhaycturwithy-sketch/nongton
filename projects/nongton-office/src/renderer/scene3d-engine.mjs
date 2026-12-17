@@ -104,7 +104,7 @@ export async function createThreeVillageEngine(canvas, layout) {
   applyTimePhaseLighting(scene, lightingRig, activePhase);
 
   const villageAnim = collectVillageAnimNodes(modelRoot);
-  const smokePuffs = createSmokeStream(scene, { x: 19.6, y: 1.45, z: -5.2 });
+  const smokePuffs = createSmokeStream(scene, { x: 19.65, y: 1.25, z: -5.2 });
 
   function resize(width, height) {
     const safeW = Math.max(320, width);

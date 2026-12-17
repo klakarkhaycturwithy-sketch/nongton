@@ -5,38 +5,50 @@ from .primitives import ensure_collection, make_material, add_box, add_cyl
 
 def attach_hand_props(col, member_id, forearm_r, mats):
     coffee_root = bpy.data.objects.new(f"{member_id}_Prop_Coffee", None)
-    coffee_root.location = (0.0, -0.06, -0.22)
+    coffee_root.location = (0.0, 0.0, -0.25)
+    coffee_root.rotation_euler = (math.pi * 0.5, 0.0, 0.0)
     col.objects.link(coffee_root)
     coffee_root.parent = forearm_r
-    add_cyl(col, f"{member_id}_CupBody", (0.0, 0.0, 0.0), 0.075, 0.16, mats["plaster"], segments=8, parent=coffee_root)
-    add_cyl(col, f"{member_id}_CupBrew", (0.0, 0.0, 0.07), 0.062, 0.03, mats["wood_dark"], segments=8, parent=coffee_root)
+    add_cyl(col, f"{member_id}_CupBody", (0.0, 0.0, 0.0), 0.072, 0.15, mats["plaster"], segments=8, parent=coffee_root)
+    add_cyl(col, f"{member_id}_CupBrew", (0.0, 0.0, 0.068), 0.058, 0.025, mats["wood_dark"], segments=8, parent=coffee_root)
 
     cue_root = bpy.data.objects.new(f"{member_id}_Prop_PoolCue", None)
-    cue_root.location = (0.0, -0.08, -0.22)
+    cue_root.location = (0.0, 0.0, -0.24)
     col.objects.link(cue_root)
     cue_root.parent = forearm_r
-    add_cyl(col, f"{member_id}_CueStick", (0.0, -0.45, 0.0), 0.025, 1.35, mats["wood_light"], segments=6, rot_euler=(math.pi * 0.5, 0.0, 0.0), parent=cue_root)
+    add_cyl(col, f"{member_id}_CueStick", (0.0, 0.0, -0.48), 0.024, 1.32, mats["wood_light"], segments=6, parent=cue_root)
 
     paddle_root = bpy.data.objects.new(f"{member_id}_Prop_Paddle", None)
-    paddle_root.location = (0.0, -0.06, -0.22)
+    paddle_root.location = (0.0, 0.0, -0.24)
     col.objects.link(paddle_root)
     paddle_root.parent = forearm_r
-    add_box(col, f"{member_id}_PadHandle", (0.0, -0.08, 0.0), (0.04, 0.14, 0.04), mats["wood_mid"], parent=paddle_root)
-    add_box(col, f"{member_id}_PadFace", (0.0, -0.22, 0.0), (0.18, 0.20, 0.03), mats["red_paint"], parent=paddle_root)
+    add_box(col, f"{member_id}_PadHandle", (0.0, 0.0, -0.07), (0.04, 0.04, 0.14), mats["wood_mid"], parent=paddle_root)
+    add_box(col, f"{member_id}_PadFace", (0.0, 0.0, -0.22), (0.18, 0.03, 0.20), mats["red_paint"], parent=paddle_root)
 
     clip_root = bpy.data.objects.new(f"{member_id}_Prop_Clipboard", None)
-    clip_root.location = (0.0, -0.10, -0.20)
+    clip_root.location = (0.0, 0.0, -0.24)
     col.objects.link(clip_root)
     clip_root.parent = forearm_r
-    add_box(col, f"{member_id}_ClipBoard", (0.0, -0.08, 0.02), (0.24, 0.30, 0.03), mats["wood_mid"], rot_euler=(0.35, 0.0, 0.0), parent=clip_root)
-    add_box(col, f"{member_id}_ClipPaper", (0.0, -0.08, 0.04), (0.20, 0.25, 0.02), mats["plaster"], rot_euler=(0.35, 0.0, 0.0), parent=clip_root)
+    add_box(col, f"{member_id}_ClipBoard", (0.0, 0.03, -0.10), (0.24, 0.03, 0.28), mats["wood_mid"], rot_euler=(-0.35, 0.0, 0.0), parent=clip_root)
+    add_box(col, f"{member_id}_ClipPaper", (0.0, 0.05, -0.10), (0.20, 0.02, 0.23), mats["plaster"], rot_euler=(-0.35, 0.0, 0.0), parent=clip_root)
 
     spat_root = bpy.data.objects.new(f"{member_id}_Prop_Spatula", None)
-    spat_root.location = (0.0, -0.08, -0.22)
+    spat_root.location = (0.0, 0.0, -0.24)
     col.objects.link(spat_root)
     spat_root.parent = forearm_r
-    add_box(col, f"{member_id}_SpatStem", (0.0, -0.22, 0.0), (0.04, 0.36, 0.03), mats["wood_dark"], parent=spat_root)
-    add_box(col, f"{member_id}_SpatBlade", (0.0, -0.44, 0.0), (0.14, 0.16, 0.02), mats["metal_silver"], parent=spat_root)
+    add_box(col, f"{member_id}_SpatStem", (0.0, 0.0, -0.20), (0.035, 0.03, 0.34), mats["wood_dark"], parent=spat_root)
+    add_box(col, f"{member_id}_SpatBlade", (0.0, 0.0, -0.42), (0.13, 0.02, 0.16), mats["metal_silver"], parent=spat_root)
+
+
+def attach_head_accessory(col, member_id, accessory, head, mats):
+    if accessory == "glasses":
+        add_box(col, f"{member_id}_GlassL", (-0.10, -0.22, 0.05), (0.13, 0.03, 0.11), mats["iron"], parent=head)
+        add_box(col, f"{member_id}_GlassR", (0.10, -0.22, 0.05), (0.13, 0.03, 0.11), mats["iron"], parent=head)
+        add_box(col, f"{member_id}_GlassBr", (0.0, -0.22, 0.06), (0.08, 0.03, 0.03), mats["iron"], parent=head)
+    elif accessory == "headphones":
+        add_box(col, f"{member_id}_HpBand", (0.0, 0.0, 0.34), (0.48, 0.08, 0.05), mats["iron"], parent=head)
+        add_box(col, f"{member_id}_HpEarL", (-0.24, 0.0, 0.08), (0.07, 0.16, 0.18), mats["blue_paint"], parent=head)
+        add_box(col, f"{member_id}_HpEarR", (0.24, 0.0, 0.08), (0.07, 0.16, 0.18), mats["blue_paint"], parent=head)
 
 
 def build_articulated_leg(col, member_id, side_tag, x_off, body_pivot, pants_m, shoes_m):
@@ -105,6 +117,7 @@ def build_human_character(col, member, spawn_pos, mats):
     add_box(col, f"{member_id}_HairBack", (0.0, 0.19, 0.02), (0.45, 0.14, 0.44), hair_m, parent=head)
     add_box(col, f"{member_id}_EyeL", (-0.10, -0.21, 0.05), (0.06, 0.03, 0.07), eye_m, parent=head)
     add_box(col, f"{member_id}_EyeR", (0.10, -0.21, 0.05), (0.06, 0.03, 0.07), eye_m, parent=head)
+    attach_head_accessory(col, member_id, look.get("accessory", "none"), head, mats)
     return root
 
 
