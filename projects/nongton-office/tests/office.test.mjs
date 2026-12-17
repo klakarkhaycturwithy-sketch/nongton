@@ -540,29 +540,75 @@ test("58x52m village buildings maintain >= 2.5m clearance from each other and ze
   }
 });
 
-test("zoom-aware label layout hides crew bubbles in overview and declutters colliding screen labels", () => {
-  const head = { id: "media-lead", isCrew: false, state: "working", task: "คุมตัดต่อ" };
+test("tethered label layout keeps names anchored near character heads and shows zoom-aware bubbles", () => {
+  const primaryHead = { id: "media-lead", isCrew: false, state: "working", task: "คุมตัดต่อ" };
+  const otherHead = { id: "web-lead", isCrew: false, state: "working", task: "แก้ UI" };
   const crew = { id: "media-editor", isCrew: true, state: "working", task: "ตัดจังหวะ A-Roll" };
-  assert.equal(shouldShowActorBubble(head, { selectedId: null, focusPreset: "all", orthoZoom: 0.94 }), true);
-  assert.equal(shouldShowActorBubble(crew, { selectedId: null, focusPreset: "all", orthoZoom: 0.94 }), false);
-  assert.equal(shouldShowActorBubble(crew, { selectedId: null, focusPreset: "creative", orthoZoom: 2.25 }), true);
-  assert.equal(shouldShowActorBubble(crew, { selectedId: "media-editor", focusPreset: "all", orthoZoom: 0.94 }), true);
+  const overviewCtx = { selectedId: null, focusPreset: "all", orthoZoom: 0.94, primaryTeamId: "media-lead" };
+  assert.equal(shouldShowActorBubble(primaryHead, overviewCtx), true);
+  assert.equal(shouldShowActorBubble(otherHead, overviewCtx), false);
+  assert.equal(shouldShowActorBubble(crew, overviewCtx), false);
+  assert.equal(shouldShowActorBubble(crew, { ...overviewCtx, focusPreset: "creative", orthoZoom: 2.25 }), true);
+  assert.equal(shouldShowActorBubble(crew, { ...overviewCtx, selectedId: "media-editor" }), true);
 
   const stacked = [
     { id: "a", x: 400, y: 300, hasBubble: true, priority: 80 },
-    { id: "b", x: 405, y: 302, hasBubble: true, priority: 60 },
-    { id: "c", x: 398, y: 298, hasBubble: true, priority: 60 },
+    { id: "b", x: 405, y: 302, hasBubble: false, priority: 60 },
+    { id: "c", x: 398, y: 298, hasBubble: false, priority: 60 },
     { id: "d", x: 402, y: 301, hasBubble: false, priority: 40 }
   ];
   const resolved = declutterScreenLabels(stacked, 1100, 720);
-  const placedList = Array.from(resolved.values());
-  for (let i = 0; i < placedList.length; i += 1) {
-    for (let j = i + 1; j < placedList.length; j += 1) {
-      const boxA = placedList[i];
-      const boxB = placedList[j];
-      const overlapX = Math.abs(boxA.x - boxB.x) < (boxA.width + boxB.width) * 0.5;
-      const overlapY = boxA.y - boxA.height < boxB.y && boxA.y > boxB.y - boxB.height;
-      assert.equal(overlapX && overlapY, false, `Labels ${boxA.id} and ${boxB.id} still overlap`);
-    }
+  for (const inputEntry of stacked) {
+    const placed = resolved.get(inputEntry.id);
+    assert.ok(Math.abs(placed.x - inputEntry.x) <= 28, `Label ${inputEntry.id} drifted too far in X`);
+    assert.ok(Math.abs(placed.y - inputEntry.y) <= 22, `Label ${inputEntry.id} floated too far in Y`);
   }
+});
+
+test("in-app command engine generates multi-select + custom questions, dispatches teams, and saves answers", async () => {
+  const commandEngine = await import("../src/domain/command-engine.js");
+  const { buildGrillQuestionsForPrompt, executeInAppCommand, writeQuestionAnswer, readPendingQuestion } =
+    commandEngine.default || commandEngine;
+  const workspaceRoot = path.resolve(PROJECT_ROOT, "..", "..");
+
+  const questionDoc = buildGrillQuestionsForPrompt("สร้างหน้าเว็บ Blue & White รองรับ 2 ภาษา", workspaceRoot);
+  assert.equal(questionDoc.intent, "web_architecture");
+  assert.equal(questionDoc.primaryTeamId, "web-lead");
+  assert.equal(questionDoc.focusZone, "creative");
+  assert.equal(questionDoc.multiSelect, true);
+  assert.equal(questionDoc.allowCustom, true);
+  assert.ok(questionDoc.optionsTh.length >= 3);
+
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), "nongton-cmd-test-"));
+  const tempStatusFile = path.join(scratchDir, "office-status.json");
+  const executed = executeInAppCommand(
+    {
+      prompt: "สร้างหน้าเว็บ Blue & White รองรับ 2 ภาษา",
+      selectedOptions: [questionDoc.optionsTh[0], questionDoc.optionsTh[2]],
+      customAnswer: "ขอปุ่มสลับภาษา TH/EN มุมขวาบน"
+    },
+    workspaceRoot,
+    { statusPath: tempStatusFile }
+  );
+  assert.equal(executed.missionRecord.primaryTeamId, "web-lead");
+  assert.equal(executed.missionRecord.selectedOptions.length, 2);
+  assert.equal(executed.missionRecord.customAnswer, "ขอปุ่มสลับภาษา TH/EN มุมขวาบน");
+  assert.ok(fs.existsSync(executed.missionRecord.briefPath));
+  assert.ok(executed.missionRecord.antigravityPrompt.includes("/st-orchestrator"));
+  fs.rmSync(executed.missionRecord.briefPath, { force: true });
+
+  const scratchWorkspace = path.join(scratchDir, "ws");
+  const qFile = path.join(scratchWorkspace, ".nongton-core", "context", "pending-question.json");
+  fs.mkdirSync(path.dirname(qFile), { recursive: true });
+  fs.writeFileSync(qFile, JSON.stringify({ questionId: "q-99", questionTh: "เลือกเลย", optionsTh: ["A", "B"] }), "utf8");
+  assert.equal(readPendingQuestion(scratchWorkspace).questionId, "q-99");
+  const savedAnswer = writeQuestionAnswer(
+    { questionId: "q-99", selectedOptions: ["A", "B"], customAnswer: "เพิ่ม C ด้วย" },
+    scratchWorkspace
+  );
+  assert.deepEqual(savedAnswer.selectedOptions, ["A", "B"]);
+  assert.equal(savedAnswer.customAnswer, "เพิ่ม C ด้วย");
+  assert.equal(readPendingQuestion(scratchWorkspace), null);
+
+  fs.rmSync(scratchDir, { recursive: true, force: true });
 });

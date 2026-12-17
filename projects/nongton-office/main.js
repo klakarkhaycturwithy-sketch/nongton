@@ -3,6 +3,13 @@ const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
 const { getStatusFilePath, loadSettings, saveSettings } = require("./src/domain/settings-store");
+const {
+  buildGrillQuestionsForPrompt,
+  executeInAppCommand,
+  readPendingQuestion,
+  writeQuestionAnswer,
+  loadRecentMissions
+} = require("./src/domain/command-engine");
 
 const PROJECT_ROOT = __dirname;
 const ROSTER_PATH = path.join(PROJECT_ROOT, "config", "team-roster.json");
@@ -25,7 +32,9 @@ const runtime = {
   isQuitting: false,
   watcher: null,
   debounceTimer: null,
-  autoIdleTimer: null
+  autoIdleTimer: null,
+  lastQuestionId: "",
+  lifecycleTimers: []
 };
 
 function loadRoster() {
@@ -150,6 +159,9 @@ function writeDemoStatus() {
   for (const entry of demoEntries) {
     demoDoc = runtime.statusModule.applyTeamUpdate(demoDoc, entry, runtime.teamIds);
   }
+  demoDoc.phase = "working";
+  demoDoc.primaryTeamId = "media-lead";
+  demoDoc.focusZone = "creative";
   writeJsonAtomic(activeStatusPath(), demoDoc);
   broadcastStatus(true);
 }
@@ -293,13 +305,39 @@ function toggleWindowVisibility() {
   }
 }
 
+function clearLifecycleTimers() {
+  for (const timerHandle of runtime.lifecycleTimers) {
+    clearTimeout(timerHandle);
+  }
+  runtime.lifecycleTimers = [];
+}
+
 function quitApp() {
   runtime.isQuitting = true;
   clearTimeout(runtime.autoIdleTimer);
+  clearLifecycleTimers();
   if (runtime.watcher) {
     runtime.watcher.close();
   }
   app.quit();
+}
+
+function checkExternalQuestion() {
+  const questionDoc = readPendingQuestion(runtime.settings.workspaceRoot);
+  if (!questionDoc || questionDoc.questionId === runtime.lastQuestionId) {
+    return;
+  }
+  runtime.lastQuestionId = questionDoc.questionId || `ext-${Date.now()}`;
+  if (runtime.mainWindow && !runtime.mainWindow.isDestroyed()) {
+    if (!runtime.mainWindow.isVisible()) {
+      runtime.mainWindow.show();
+    }
+    runtime.mainWindow.focus();
+    runtime.mainWindow.webContents.send("office:external-question", {
+      ...questionDoc,
+      source: "external-question"
+    });
+  }
 }
 
 function startStatusWatcher() {
@@ -309,6 +347,11 @@ function startStatusWatcher() {
   const contextDir = path.dirname(activeStatusPath());
   fs.mkdirSync(contextDir, { recursive: true });
   runtime.watcher = fs.watch(contextDir, (_eventType, filename) => {
+    if (filename === "pending-question.json") {
+      clearTimeout(runtime.debounceTimer);
+      runtime.debounceTimer = setTimeout(() => checkExternalQuestion(), 120);
+      return;
+    }
     if (filename && filename !== "office-status.json") {
       return;
     }
@@ -317,12 +360,36 @@ function startStatusWatcher() {
   });
 }
 
+function scheduleInAppLifecycle(workspaceRoot, missionSummary) {
+  clearLifecycleTimers();
+  const bridgePath = path.join(workspaceRoot, ".nongton-core", "lib", "office-bridge.js");
+  if (!fs.existsSync(bridgePath)) {
+    return;
+  }
+  const { transitionOfficePhase } = require(bridgePath);
+  const reviewTimer = setTimeout(() => {
+    transitionOfficePhase("reviewing", `ตรวจรับงาน: ${missionSummary}`, workspaceRoot, {
+      statusPath: activeStatusPath()
+    });
+    broadcastStatus(true);
+  }, 14000);
+  const doneTimer = setTimeout(() => {
+    transitionOfficePhase("done", `เสร็จสมบูรณ์: ${missionSummary}`, workspaceRoot, {
+      statusPath: activeStatusPath()
+    });
+    broadcastStatus(true);
+  }, 24000);
+  runtime.lifecycleTimers.push(reviewTimer, doneTimer);
+}
+
 function registerIpcHandlers() {
   ipcMain.handle("office:get-initial-state", () => ({
     roster: runtime.roster,
     layout: runtime.villageLayout,
     status: runtime.currentStatus,
     agentRegistry: readBackendRegistry(),
+    recentMissions: loadRecentMissions(runtime.settings.workspaceRoot),
+    pendingQuestion: readPendingQuestion(runtime.settings.workspaceRoot),
     widgetMode: runtime.widgetMode
   }));
   ipcMain.handle("office:load-glb", () => {
@@ -331,8 +398,28 @@ function registerIpcHandlers() {
     return fileBuf.buffer.slice(fileBuf.byteOffset, fileBuf.byteOffset + fileBuf.byteLength);
   });
   ipcMain.handle("office:toggle-widget-mode", () => applyWidgetGeometry(!runtime.widgetMode));
-  ipcMain.handle("office:trigger-demo", () => writeDemoStatus());
-  ipcMain.handle("office:reset-status", () => writeResetStatus());
+  ipcMain.handle("office:trigger-demo", () => {
+    clearLifecycleTimers();
+    writeDemoStatus();
+  });
+  ipcMain.handle("office:reset-status", () => {
+    clearLifecycleTimers();
+    writeResetStatus();
+  });
+  ipcMain.handle("office:prepare-command", (_event, promptText) =>
+    buildGrillQuestionsForPrompt(promptText, runtime.settings.workspaceRoot)
+  );
+  ipcMain.handle("office:execute-command", (_event, commandInput) => {
+    const outcome = executeInAppCommand(commandInput, runtime.settings.workspaceRoot, {
+      statusPath: activeStatusPath()
+    });
+    broadcastStatus(true);
+    scheduleInAppLifecycle(runtime.settings.workspaceRoot, outcome.missionRecord.prompt);
+    return outcome;
+  });
+  ipcMain.handle("office:submit-question-answer", (_event, answerInput) =>
+    writeQuestionAnswer(answerInput, runtime.settings.workspaceRoot)
+  );
 }
 
 const singleLock = app.requestSingleInstanceLock();

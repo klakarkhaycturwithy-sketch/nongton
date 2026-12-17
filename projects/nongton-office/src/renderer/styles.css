@@ -694,3 +694,251 @@ body.widget-mode .floor-bar {
     transition: none;
   }
 }
+
+.char-pill {
+  position: relative;
+}
+
+.char-pill::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid rgba(15, 23, 42, 0.86);
+}
+
+.char-pill-crew::after {
+  border-top-color: rgba(29, 78, 216, 0.9);
+}
+
+.inspector-focus-btn {
+  margin-top: 6px;
+  align-self: flex-start;
+  min-height: 24px;
+  padding: 2px 9px;
+  font-size: 11px;
+}
+
+.cmd-drawer {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100% - 76px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+  z-index: 15;
+  overflow: hidden;
+}
+
+.cmd-drawer.hidden {
+  display: none;
+}
+
+body.widget-mode .cmd-drawer,
+body.widget-mode #btn-cmd {
+  display: none;
+}
+
+.cmd-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cmd-drawer-head h2 {
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+.cmd-drawer-head p {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cmd-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cmd-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.cmd-chip:hover {
+  background: #DBEAFE;
+}
+
+.cmd-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.cmd-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 46px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cmd-textarea:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+}
+
+.cmd-send-btn {
+  flex-shrink: 0;
+  padding: 0 14px;
+}
+
+.cmd-status-note {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+  min-height: 15px;
+}
+
+.cmd-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  max-height: 210px;
+  padding-right: 2px;
+}
+
+.cmd-empty {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 10px 6px;
+}
+
+.cmd-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+}
+
+.cmd-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.cmd-zone-tag {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #DBEAFE;
+  color: var(--accent);
+}
+
+.cmd-history-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cmd-history-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.question-modal-panel {
+  width: min(560px, 94vw);
+  padding-bottom: 16px;
+}
+
+.question-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 18px;
+}
+
+.question-prompt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.question-options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.q-option-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: 12px;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.q-option-card:hover {
+  border-color: var(--accent);
+  background: #E8F1FD;
+}
+
+.q-option-card input[type="checkbox"] {
+  margin-top: 2px;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.q-custom-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.question-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}

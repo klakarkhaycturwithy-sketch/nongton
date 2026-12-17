@@ -6,6 +6,7 @@ import {
   stepVillageSimulation
 } from "./scene3d-simulation.mjs";
 import { renderOrgPanel, renderGroupedTeamModal } from "./org-panel-view.mjs";
+import { createCommandCenterController } from "./command-center.mjs";
 import { VILLAGE_ZONE_LABELS } from "./village-map.mjs";
 import { shouldShowActorBubble, formatCompactBubble, declutterScreenLabels } from "./label-layout.mjs";
 import { getCopy } from "../i18n/translations.mjs";
@@ -33,6 +34,7 @@ const state = {
   officeStatus: null,
   engine: null,
   sim: null,
+  commandCenter: null,
   tagMap: new Map(),
   lastTime: performance.now(),
   elapsedSec: 0
@@ -53,6 +55,7 @@ const dom = {
   camBtn: document.getElementById("btn-cam"),
   outlineBtn: document.getElementById("btn-outline"),
   orgBtn: document.getElementById("btn-org"),
+  cmdBtn: document.getElementById("btn-cmd"),
   widgetBtn: document.getElementById("btn-widget"),
   langBtn: document.getElementById("btn-lang"),
   teamBtn: document.getElementById("btn-team"),
@@ -119,7 +122,8 @@ function updateProjectedLabels() {
   const viewCtx = {
     selectedId: state.selectedId,
     focusPreset: state.engine.getFocusPreset(),
-    orthoZoom: state.engine.getOrthoZoom ? state.engine.getOrthoZoom() : 1
+    orthoZoom: state.engine.getOrthoZoom ? state.engine.getOrthoZoom() : 1,
+    primaryTeamId: state.officeStatus?.primaryTeamId || ""
   };
   const visibleEntries = [];
   for (const actor of state.sim.allActors) {
@@ -200,8 +204,21 @@ function handleSelectDepartment(dept) {
   renderHudText();
 }
 
+function focusActorById(actorId) {
+  if (!state.sim || !state.engine) {
+    return;
+  }
+  const actor = state.sim.allActors.find((entry) => entry.id === actorId);
+  if (!actor) {
+    return;
+  }
+  state.engine.focusWorldPoint(actor.x, actor.y, actor.z, 2.45, actor.zone || "custom");
+  renderHudText();
+}
+
 function handleSelectActor(actorId) {
   state.selectedId = actorId;
+  focusActorById(actorId);
   renderInspectorCard();
 }
 
@@ -230,6 +247,7 @@ function renderHudText() {
   dom.activeBadge.textContent = crewCount > 0
     ? `${copy.activeTeams}: ${activeCount}/${totalHeads} · ${copy.activeCrew}: ${crewCount}`
     : `${copy.activeTeams}: ${activeCount}/${totalHeads}`;
+  dom.cmdBtn.textContent = copy.commandBtn;
   dom.orgBtn.textContent = copy.orgPanelBtn;
   dom.widgetBtn.textContent = state.widgetMode ? copy.fullMode : copy.widgetMode;
   dom.langBtn.textContent = state.lang.toUpperCase();
@@ -278,7 +296,12 @@ function renderInspectorCard() {
   detail.textContent = actor.task
     ? `[${locLabel} · ${stateLabel}${proxyInfo}] ${actor.task}`
     : `[${locLabel} · ${stateLabel}${proxyInfo}]`;
-  dom.inspectorCard.append(title, detail);
+  const focusBtn = document.createElement("button");
+  focusBtn.type = "button";
+  focusBtn.className = "hud-btn hud-btn-primary inspector-focus-btn";
+  focusBtn.textContent = copy.focusActorBtn;
+  focusBtn.addEventListener("click", () => focusActorById(actor.id));
+  dom.inspectorCard.append(title, detail, focusBtn);
 }
 
 function syncResize() {
@@ -312,6 +335,20 @@ function wireControls() {
     state.selectedId = state.engine.pickActorAtPointer(clickEvent.clientX, clickEvent.clientY, state.sim.allActors);
     renderInspectorCard();
   });
+  dom.canvas.addEventListener("dblclick", (dblEvent) => {
+    if (!state.engine || !state.sim) {
+      return;
+    }
+    const pickedId = state.engine.pickActorAtPointer(dblEvent.clientX, dblEvent.clientY, state.sim.allActors);
+    if (pickedId) {
+      state.selectedId = pickedId;
+      focusActorById(pickedId);
+      renderInspectorCard();
+    }
+  });
+  dom.cmdBtn.addEventListener("click", () => {
+    state.commandCenter?.toggleDrawer();
+  });
   dom.orgBtn.addEventListener("click", () => {
     state.orgPanelOpen = !state.orgPanelOpen;
     refreshOrgPanelView();
@@ -330,6 +367,7 @@ function wireControls() {
   });
   dom.langBtn.addEventListener("click", () => {
     state.lang = state.lang === "th" ? "en" : "th";
+    state.commandCenter?.setLanguage(state.lang);
     renderHudText();
     renderGroupedTeamModal(dom.teamGrid, state.roster, state.agentRegistry, state.lang);
   });
@@ -352,6 +390,41 @@ function wireControls() {
   });
 }
 
+function mountCommandCenter(initialBundle) {
+  state.commandCenter = createCommandCenterController(
+    {
+      drawer: document.getElementById("cmd-drawer"),
+      closeDrawerBtn: document.getElementById("btn-close-cmd"),
+      promptInput: document.getElementById("cmd-prompt-input"),
+      sendBtn: document.getElementById("btn-send-cmd"),
+      statusNote: document.getElementById("cmd-status-note"),
+      historyList: document.getElementById("cmd-history-list"),
+      presetChips: Array.from(document.querySelectorAll(".cmd-chip")),
+      questionModal: document.getElementById("question-modal"),
+      questionBadge: document.getElementById("question-badge"),
+      questionTitle: document.getElementById("question-title"),
+      questionPrompt: document.getElementById("question-prompt"),
+      optionsList: document.getElementById("question-options"),
+      customInput: document.getElementById("question-custom-input"),
+      cancelQuestionBtn: document.getElementById("btn-cancel-question"),
+      confirmQuestionBtn: document.getElementById("btn-confirm-question")
+    },
+    {
+      onPrepareCommand: (promptText) => window.officeApi.prepareCommand(promptText),
+      onExecuteCommand: (commandInput) => window.officeApi.executeCommand(commandInput),
+      onSubmitExternalAnswer: (answerInput) => window.officeApi.submitQuestionAnswer(answerInput),
+      onFocusZone: (zoneKey) => {
+        state.engine.setFocusPreset(zoneKey || "all");
+        renderHudText();
+      }
+    }
+  );
+  state.commandCenter.setRecentMissions(initialBundle.recentMissions || []);
+  if (initialBundle.pendingQuestion) {
+    state.commandCenter.openQuestionModal({ ...initialBundle.pendingQuestion, source: "external-question" });
+  }
+}
+
 async function bootstrapVillage() {
   const initialBundle = await window.officeApi.getInitialState();
   state.roster = initialBundle.roster;
@@ -370,6 +443,7 @@ async function bootstrapVillage() {
 
   document.body.classList.toggle("widget-mode", state.widgetMode);
   syncResize();
+  mountCommandCenter(initialBundle);
   wireControls();
   renderHudText();
 
@@ -387,6 +461,9 @@ async function bootstrapVillage() {
       state.engine.setFocusPreset(autoZone);
     }
     renderHudText();
+  });
+  window.officeApi.onExternalQuestion((questionDoc) => {
+    state.commandCenter?.openQuestionModal(questionDoc);
   });
   window.officeApi.onWidgetModeChanged((nextWidgetMode) => {
     state.widgetMode = nextWidgetMode;

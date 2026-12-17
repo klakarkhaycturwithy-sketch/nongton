@@ -83,6 +83,8 @@ export async function createThreeVillageEngine(canvas, layout) {
   let activePhase = resolvePhaseForHour(new Date().getHours());
   let currentFocusKey = "all";
   const targetVec = new THREE.Vector3(0, 2.6, 0);
+  let targetZoom = villageMap.cameraPresets.all?.orthoZoom || 0.94;
+  let zoomTransitionActive = false;
 
   const controls = new OrbitControls(activeCam, canvas);
   controls.enableDamping = true;
@@ -91,6 +93,9 @@ export async function createThreeVillageEngine(canvas, layout) {
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
   controls.minDistance = 10;
   controls.maxDistance = 120;
+  controls.addEventListener("start", () => {
+    zoomTransitionActive = false;
+  });
   controls.update();
 
   const glbBytes = await window.officeApi.loadModelBytes();
@@ -125,8 +130,15 @@ export async function createThreeVillageEngine(canvas, layout) {
     currentFocusKey = presetKey;
     const preset = villageMap.cameraPresets[presetKey] || villageMap.cameraPresets.all;
     targetVec.set(preset.targetX, preset.targetY, preset.targetZ);
-    orthoCam.zoom = preset.orthoZoom;
-    orthoCam.updateProjectionMatrix();
+    targetZoom = preset.orthoZoom;
+    zoomTransitionActive = true;
+  }
+
+  function focusWorldPoint(worldX, worldY, worldZ, zoomLevel = 2.35, zoneKey = "custom") {
+    currentFocusKey = zoneKey;
+    targetVec.set(worldX, worldY + 0.8, worldZ);
+    targetZoom = zoomLevel;
+    zoomTransitionActive = true;
   }
 
   function syncClockPhase() {
@@ -170,7 +182,17 @@ export async function createThreeVillageEngine(canvas, layout) {
   }
 
   function updateAmbient3D(timeSec) {
-    controls.target.lerp(targetVec, 0.09);
+    controls.target.lerp(targetVec, 0.11);
+    if (zoomTransitionActive && cameraMode === "ortho") {
+      const diff = targetZoom - orthoCam.zoom;
+      if (Math.abs(diff) < 0.01) {
+        orthoCam.zoom = targetZoom;
+        zoomTransitionActive = false;
+      } else {
+        orthoCam.zoom += diff * 0.11;
+      }
+      orthoCam.updateProjectionMatrix();
+    }
     controls.update();
     stepVillageAnimations(villageAnim, smokePuffs, lightingRig.fireflies, timeSec);
   }
@@ -213,6 +235,7 @@ export async function createThreeVillageEngine(canvas, layout) {
     ensureRosterRigs,
     resize,
     setFocusPreset,
+    focusWorldPoint,
     syncClockPhase,
     cycleTimeMode,
     toggleCameraMode,
