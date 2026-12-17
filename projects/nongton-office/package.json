@@ -1,8 +1,8 @@
 {
   "name": "nongton-office",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
-  "description": "Nongton Office Village 3D - High-Detail Low-Poly Pixel-Art Village Campus & 5-Floor Tower built in Blender 5.3 and rendered live at 60 FPS with Three.js.",
+  "description": "Nongton Village 3D - Expanded 50x44m High-Detail Low-Poly Pixel-Art AI Team Village with 4-Phase Time Cycle, built in Blender 5.3 and rendered live at 60 FPS with Three.js.",
   "main": "main.js",
   "scripts": {
     "postinstall": "node scripts/sync-vendor-three.js",

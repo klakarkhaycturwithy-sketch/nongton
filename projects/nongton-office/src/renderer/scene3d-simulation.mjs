@@ -1,48 +1,7 @@
-import {
-  WORK_SPOTS_3D,
-  RELAX_SPOTS_3D,
-  ROOF_SPOTS_3D,
-  CORGI_SPOTS_3D,
-  build3DFloorPath
-} from "./scene3d-map.mjs";
-import {
-  VILLAGE_WORK_SPOTS,
-  VILLAGE_RELAX_SPOTS,
-  VILLAGE_CELEBRATE_SPOTS,
-  VILLAGE_CORGI_SPOTS,
-  buildVillagePath
-} from "./village-map.mjs";
+import { buildVillageMapFromLayout, buildVillagePath } from "./village-map.mjs";
 
-const WALK_SPEED_TOWER = 3.8;
-const WALK_SPEED_VILLAGE = 4.6;
-const CORGI_SPEED_3D = 1.35;
-const INITIAL_TOWER_RELAX = [0, 6, 14, 2, 11, 15, 4, 9, 17];
-const INITIAL_VILLAGE_RELAX = [0, 9, 14, 2, 11, 16, 6, 13, 17];
-
-function getMapProfile(mapMode) {
-  if (mapMode === "village") {
-    return {
-      mode: "village",
-      walkSpeed: WALK_SPEED_VILLAGE,
-      workSpots: VILLAGE_WORK_SPOTS,
-      relaxSpots: VILLAGE_RELAX_SPOTS,
-      celebrateSpots: VILLAGE_CELEBRATE_SPOTS,
-      corgiSpots: VILLAGE_CORGI_SPOTS,
-      initialOrder: INITIAL_VILLAGE_RELAX,
-      buildPath: buildVillagePath
-    };
-  }
-  return {
-    mode: "tower",
-    walkSpeed: WALK_SPEED_TOWER,
-    workSpots: WORK_SPOTS_3D,
-    relaxSpots: RELAX_SPOTS_3D,
-    celebrateSpots: ROOF_SPOTS_3D,
-    corgiSpots: CORGI_SPOTS_3D,
-    initialOrder: INITIAL_TOWER_RELAX,
-    buildPath: build3DFloorPath
-  };
-}
+const WALK_SPEED = 5.4;
+const CORGI_SPEED = 1.6;
 
 function findLimbs(rootObj, prefix) {
   return {
@@ -56,15 +15,15 @@ function findLimbs(rootObj, prefix) {
 }
 
 function nextRoamDelay(seedOffset = 0) {
-  return 14 + ((Math.random() * 14 + seedOffset) % 14);
+  return 13 + ((Math.random() * 14 + seedOffset) % 14);
 }
 
-export function create3DSimulation(roster, sceneRoot, mapMode = "tower") {
-  const profile = getMapProfile(mapMode);
+export function createVillageSimulation(roster, layout, sceneRoot) {
+  const villageMap = buildVillageMapFromLayout(layout);
   const actors = roster.members.map((member, idx) => {
-    const spotIdx = profile.initialOrder[idx % profile.initialOrder.length];
-    const relaxSpot = profile.relaxSpots[spotIdx];
-    const roofSpot = profile.celebrateSpots[idx % profile.celebrateSpots.length];
+    const spotIdx = villageMap.initialRelaxAssignment[member.id] ?? (idx % villageMap.relaxSpots.length);
+    const relaxSpot = villageMap.relaxSpots[spotIdx];
+    const celebrateSpot = villageMap.celebrateSpots[idx % villageMap.celebrateSpots.length];
     const node = sceneRoot ? sceneRoot.getObjectByName(`Char_${member.id}`) : null;
     if (node) {
       node.position.set(relaxSpot.x, relaxSpot.y, relaxSpot.z);
@@ -74,7 +33,7 @@ export function create3DSimulation(roster, sceneRoot, mapMode = "tower") {
       id: member.id,
       member,
       floor: relaxSpot.floor || 0,
-      zone: relaxSpot.zone || "plaza",
+      zone: relaxSpot.zone,
       x: relaxSpot.x,
       y: relaxSpot.y,
       z: relaxSpot.z,
@@ -85,14 +44,14 @@ export function create3DSimulation(roster, sceneRoot, mapMode = "tower") {
       waypoints: [],
       relaxSpotIdx: spotIdx,
       relaxSpot,
-      roofSpot,
-      roamTimer: 11 + idx * 2.4,
+      celebrateSpot,
+      roamTimer: 10 + idx * 2.3,
       clock: idx * 0.6,
       limbs: findLimbs(node, member.id)
     };
   });
 
-  const mascotHome = profile.corgiSpots[0];
+  const mascotHome = villageMap.corgiSpots[0];
   const mascotNode = sceneRoot ? sceneRoot.getObjectByName("Char_mascot") : null;
   if (mascotNode) {
     mascotNode.position.set(mascotHome.x, mascotHome.y, mascotHome.z);
@@ -101,7 +60,6 @@ export function create3DSimulation(roster, sceneRoot, mapMode = "tower") {
     id: roster.mascot.id,
     nameTh: roster.mascot.nameTh,
     nameEn: roster.mascot.nameEn,
-    floor: 0,
     x: mascotHome.x,
     y: mascotHome.y,
     z: mascotHome.z,
@@ -114,21 +72,21 @@ export function create3DSimulation(roster, sceneRoot, mapMode = "tower") {
     head: mascotNode?.getObjectByName("mascot_Head") || null
   };
 
-  return { actors, mascot, mission: "", profile };
+  return { actors, mascot, mission: "", villageMap };
 }
 
 function resolveSpotForState(sim, actor, stateName) {
   if (stateName === "done") {
-    return actor.roofSpot;
+    return actor.celebrateSpot;
   }
   if (stateName !== "idle") {
-    return sim.profile.workSpots[actor.id] || sim.profile.workSpots["web-lead"];
+    return sim.villageMap.workSpots[actor.id] || sim.villageMap.workSpots["web-lead"];
   }
   return actor.relaxSpot;
 }
 
 function pickFreeRelaxSpotIndex(sim, actor) {
-  const spots = sim.profile.relaxSpots;
+  const spots = sim.villageMap.relaxSpots;
   const occupied = new Set(
     sim.actors
       .filter((other) => other.id !== actor.id && other.state === "idle")
@@ -140,10 +98,7 @@ function pickFreeRelaxSpotIndex(sim, actor) {
     if (occupied.has(idx) || idx === actor.relaxSpotIdx) {
       continue;
     }
-    const isDiffArea = sim.profile.mode === "village"
-      ? spots[idx].zone !== actor.zone
-      : spots[idx].floor !== actor.floor;
-    if (isDiffArea) {
+    if (spots[idx].zone !== actor.zone) {
       diffCandidates.push(idx);
     } else {
       sameCandidates.push(idx);
@@ -156,7 +111,7 @@ function pickFreeRelaxSpotIndex(sim, actor) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-export function sync3DStatus(sim, officeStatus) {
+export function syncVillageStatus(sim, officeStatus) {
   sim.mission = officeStatus.mission || "";
   for (const actor of sim.actors) {
     const entry = officeStatus.teams[actor.id] || { state: "idle", task: "" };
@@ -169,13 +124,14 @@ export function sync3DStatus(sim, officeStatus) {
     if (actor.state === "idle") {
       const freeIdx = pickFreeRelaxSpotIndex(sim, actor);
       actor.relaxSpotIdx = freeIdx;
-      actor.relaxSpot = sim.profile.relaxSpots[freeIdx];
+      actor.relaxSpot = sim.villageMap.relaxSpots[freeIdx];
       actor.roamTimer = nextRoamDelay();
     }
     const dest = resolveSpotForState(sim, actor, actor.state);
-    actor.waypoints = sim.profile.buildPath(
-      { floor: actor.floor, zone: actor.zone, x: actor.x, y: actor.y, z: actor.z },
-      dest
+    actor.waypoints = buildVillagePath(
+      { zone: actor.zone, floor: actor.floor, x: actor.x, y: actor.y, z: actor.z },
+      dest,
+      sim.villageMap.portals
     );
     actor.motion = "walking";
   }
@@ -201,12 +157,12 @@ function animateHumanLimbs(actor) {
     if (armR) armR.rotation.x = swing * 0.8;
     return;
   }
-  if (legL) legL.rotation.x = actor.motion === "seated" ? -0.9 : 0;
-  if (legR) legR.rotation.x = actor.motion === "seated" ? -0.9 : 0;
+  if (legL) legL.rotation.x = actor.motion === "seated" ? -0.92 : 0;
+  if (legR) legR.rotation.x = actor.motion === "seated" ? -0.92 : 0;
   if (actor.state === "working" || actor.state === "reviewing") {
-    const typeBob = Math.sin(actor.clock * 16) * 0.16;
-    if (armL) armL.rotation.x = -1.1 + typeBob;
-    if (armR) armR.rotation.x = -1.1 - typeBob;
+    const typeBob = Math.sin(actor.clock * 16) * 0.14;
+    if (armL) armL.rotation.x = -1.16 + typeBob;
+    if (armR) armR.rotation.x = -1.16 - typeBob;
   } else if (actor.state === "done") {
     if (armL) armL.rotation.x = -2.4;
     if (armR) armR.rotation.x = -2.4;
@@ -229,16 +185,17 @@ function triggerIdleRoam(sim, actor, dt) {
   }
   const nextIdx = pickFreeRelaxSpotIndex(sim, actor);
   actor.relaxSpotIdx = nextIdx;
-  actor.relaxSpot = sim.profile.relaxSpots[nextIdx];
+  actor.relaxSpot = sim.villageMap.relaxSpots[nextIdx];
   actor.roamTimer = nextRoamDelay();
-  actor.waypoints = sim.profile.buildPath(
-    { floor: actor.floor, zone: actor.zone, x: actor.x, y: actor.y, z: actor.z },
-    actor.relaxSpot
+  actor.waypoints = buildVillagePath(
+    { zone: actor.zone, floor: actor.floor, x: actor.x, y: actor.y, z: actor.z },
+    actor.relaxSpot,
+    sim.villageMap.portals
   );
   actor.motion = "walking";
 }
 
-function advanceActor3D(sim, actor, dt) {
+function advanceActor(sim, actor, dt) {
   actor.clock += dt;
   if (actor.waypoints.length === 0) {
     triggerIdleRoam(sim, actor, dt);
@@ -250,7 +207,7 @@ function advanceActor3D(sim, actor, dt) {
   const dy = target.y - actor.y;
   const dz = target.z - actor.z;
   const dist = Math.hypot(dx, dy, dz);
-  const maxStep = sim.profile.walkSpeed * dt;
+  const maxStep = WALK_SPEED * dt;
 
   if (dist > maxStep) {
     actor.x += (dx / dist) * maxStep;
@@ -276,7 +233,7 @@ function advanceActor3D(sim, actor, dt) {
   animateHumanLimbs(actor);
 }
 
-function advanceMascot3D(sim, mascot, dt) {
+function advanceMascot(sim, mascot, dt) {
   mascot.clock += dt;
   if (mascot.tail) {
     mascot.tail.rotation.y = Math.sin(mascot.clock * 11) * 0.45;
@@ -288,12 +245,12 @@ function advanceMascot3D(sim, mascot, dt) {
     }
     return;
   }
-  const spots = sim.profile.corgiSpots;
+  const spots = sim.villageMap.corgiSpots;
   const dest = spots[mascot.spotIdx % spots.length];
   const dx = dest.x - mascot.x;
   const dz = dest.z - mascot.z;
   const dist = Math.hypot(dx, dz);
-  const step = CORGI_SPEED_3D * dt;
+  const step = CORGI_SPEED * dt;
   if (dist > step) {
     mascot.x += (dx / dist) * step;
     mascot.z += (dz / dist) * step;
@@ -311,10 +268,10 @@ function advanceMascot3D(sim, mascot, dt) {
   mascot.pauseTimer = 3.0;
 }
 
-export function step3DSimulation(sim, dt) {
+export function stepVillageSimulation(sim, dt) {
   const safeDt = Math.min(0.05, Math.max(0.001, dt));
   for (const actor of sim.actors) {
-    advanceActor3D(sim, actor, safeDt);
+    advanceActor(sim, actor, safeDt);
   }
-  advanceMascot3D(sim, sim.mascot, safeDt);
+  advanceMascot(sim, sim.mascot, safeDt);
 }

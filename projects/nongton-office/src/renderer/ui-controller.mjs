@@ -1,5 +1,5 @@
-import { createThreeOfficeEngine } from "./scene3d-engine.mjs";
-import { create3DSimulation, sync3DStatus, step3DSimulation } from "./scene3d-simulation.mjs";
+import { createThreeVillageEngine } from "./scene3d-engine.mjs";
+import { createVillageSimulation, syncVillageStatus, stepVillageSimulation } from "./scene3d-simulation.mjs";
 import { VILLAGE_ZONE_LABELS } from "./village-map.mjs";
 import { getCopy } from "../i18n/translations.mjs";
 import { countActiveTeams } from "../domain/status-model.mjs";
@@ -13,14 +13,6 @@ const STATE_COLORS = Object.freeze({
 });
 
 const VILLAGE_FOCUS_ITEMS = Object.freeze(["all", "entrance", "dev", "creative", "townhall", "lounge", "garden"]);
-const TOWER_FOCUS_ITEMS = Object.freeze([
-  { key: "all", label: "All 5F" },
-  { key: "roof", label: "Roof" },
-  { key: "4f", label: "4F" },
-  { key: "3f", label: "3F" },
-  { key: "2f", label: "2F" },
-  { key: "1f", label: "1F" }
-]);
 
 const state = {
   lang: "th",
@@ -46,8 +38,7 @@ const dom = {
   teamModal: document.getElementById("team-modal"),
   teamGrid: document.getElementById("team-grid"),
   focusList: document.getElementById("focus-list"),
-  mapBtn: document.getElementById("btn-map"),
-  lightBtn: document.getElementById("btn-light"),
+  timeBtn: document.getElementById("btn-time"),
   camBtn: document.getElementById("btn-cam"),
   outlineBtn: document.getElementById("btn-outline"),
   widgetBtn: document.getElementById("btn-widget"),
@@ -125,22 +116,27 @@ function renderFocusButtons() {
     return;
   }
   const activeKey = state.engine.getFocusPreset();
-  const isVillage = state.engine.getMapMode() === "village";
   dom.focusList.replaceChildren();
-  const entries = isVillage
-    ? VILLAGE_FOCUS_ITEMS.map((key) => ({ key, label: VILLAGE_ZONE_LABELS[key][state.lang] }))
-    : TOWER_FOCUS_ITEMS;
-  for (const entry of entries) {
+  for (const key of VILLAGE_FOCUS_ITEMS) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = entry.key === activeKey ? "floor-btn active" : "floor-btn";
-    btn.textContent = entry.label;
+    btn.className = key === activeKey ? "floor-btn active" : "floor-btn";
+    btn.textContent = VILLAGE_ZONE_LABELS[key][state.lang];
     btn.addEventListener("click", () => {
-      state.engine.setFocusPreset(entry.key, state.sim.actors);
+      state.engine.setFocusPreset(key);
       renderHudText();
     });
     dom.focusList.appendChild(btn);
   }
+}
+
+function formatTimeButtonLabel(copy) {
+  const phase = state.engine.getActivePhase();
+  const phaseLabel = copy.timePhases[phase] || phase;
+  if (state.engine.getTimeMode() === "auto") {
+    return `${copy.timeAuto} · ${phaseLabel}`;
+  }
+  return phaseLabel;
 }
 
 function renderHudText() {
@@ -156,26 +152,14 @@ function renderHudText() {
   dom.labelsBtn.textContent = state.showLabels ? copy.labelsHide : copy.labelsShow;
   dom.closeModalBtn.textContent = copy.close;
   if (state.engine) {
-    const isVillage = state.engine.getMapMode() === "village";
-    dom.mapBtn.textContent = isVillage ? copy.mapVillage : copy.mapTower;
-    dom.mapBtn.classList.toggle("active", isVillage);
-    const isSunset = state.engine.getLightingTheme() === "sunset";
-    dom.lightBtn.textContent = isSunset ? copy.lightSunset : copy.lightDay;
-    dom.lightBtn.classList.toggle("active", isSunset);
+    dom.timeBtn.textContent = formatTimeButtonLabel(copy);
+    dom.timeBtn.classList.toggle("active", state.engine.getTimeMode() === "auto");
     dom.camBtn.textContent = state.engine.getCameraMode() === "ortho" ? "Iso 3D" : "Free 3D";
     dom.outlineBtn.classList.toggle("active", state.engine.isOutlineEnabled());
     dom.outlineBtn.textContent = state.engine.isOutlineEnabled() ? "Outline" : "No Line";
     renderFocusButtons();
   }
   renderInspectorCard();
-}
-
-function formatActorLocation(actor) {
-  if (state.engine?.getMapMode() === "village") {
-    const zoneCopy = VILLAGE_ZONE_LABELS[actor.zone] || VILLAGE_ZONE_LABELS.plaza;
-    return zoneCopy[state.lang] || zoneCopy.en;
-  }
-  return actor.floor === 4 ? "Rooftop" : `${actor.floor + 1}F`;
 }
 
 function renderInspectorCard() {
@@ -197,7 +181,8 @@ function renderInspectorCard() {
   title.textContent = `${name} — ${actor.member.role}`;
   const detail = document.createElement("span");
   const stateLabel = copy.states[actor.state] || actor.state;
-  const locLabel = formatActorLocation(actor);
+  const zoneCopy = VILLAGE_ZONE_LABELS[actor.zone] || VILLAGE_ZONE_LABELS.plaza;
+  const locLabel = zoneCopy[state.lang] || zoneCopy.en;
   detail.textContent = actor.task ? `[${locLabel} · ${stateLabel}] ${actor.task}` : `[${locLabel} · ${stateLabel}]`;
   dom.inspectorCard.append(title, detail);
 }
@@ -247,25 +232,12 @@ function tickFrame(now) {
   state.elapsedSec += dt;
 
   if (state.sim && state.engine) {
-    step3DSimulation(state.sim, dt);
-    state.engine.updateAmbient3D(state.elapsedSec, state.sim.actors);
+    stepVillageSimulation(state.sim, dt);
+    state.engine.updateAmbient3D(state.elapsedSec);
     state.engine.renderFrame();
     updateProjectedLabels();
   }
   requestAnimationFrame(tickFrame);
-}
-
-async function handleSwitchMap() {
-  const nextMap = state.engine.getMapMode() === "village" ? "tower" : "village";
-  dom.mapBtn.disabled = true;
-  try {
-    const nextRoot = await state.engine.switchMap(nextMap);
-    state.sim = create3DSimulation(state.roster, nextRoot, nextMap);
-    sync3DStatus(state.sim, state.officeStatus);
-    renderHudText();
-  } finally {
-    dom.mapBtn.disabled = false;
-  }
 }
 
 function wireControls() {
@@ -277,13 +249,8 @@ function wireControls() {
     state.selectedId = state.engine.pickActorAtPointer(clickEvent.clientX, clickEvent.clientY, state.sim.actors);
     renderInspectorCard();
   });
-  dom.mapBtn.addEventListener("click", () => {
-    handleSwitchMap().catch((err) => {
-      dom.missionText.textContent = `Map Switch Error: ${err.message}`;
-    });
-  });
-  dom.lightBtn.addEventListener("click", () => {
-    state.engine.toggleLightingTheme();
+  dom.timeBtn.addEventListener("click", () => {
+    state.engine.cycleTimeMode();
     renderHudText();
   });
   dom.camBtn.addEventListener("click", () => {
@@ -318,24 +285,29 @@ function wireControls() {
   });
 }
 
-async function bootstrap3DOffice() {
+async function bootstrapVillage() {
   const initialBundle = await window.officeApi.getInitialState();
   state.roster = initialBundle.roster;
   state.officeStatus = initialBundle.status;
   state.widgetMode = Boolean(initialBundle.widgetMode);
 
-  state.engine = await createThreeOfficeEngine(dom.canvas, "village");
-  state.sim = create3DSimulation(state.roster, state.engine.getModelRoot(), "village");
-  sync3DStatus(state.sim, state.officeStatus);
+  state.engine = await createThreeVillageEngine(dom.canvas, initialBundle.layout);
+  state.sim = createVillageSimulation(state.roster, initialBundle.layout, state.engine.modelRoot);
+  syncVillageStatus(state.sim, state.officeStatus);
 
   document.body.classList.toggle("widget-mode", state.widgetMode);
   syncResize();
   wireControls();
   renderHudText();
 
+  setInterval(() => {
+    state.engine.syncClockPhase();
+    renderHudText();
+  }, 30000);
+
   window.officeApi.onStatusChanged((nextStatus) => {
     state.officeStatus = nextStatus;
-    sync3DStatus(state.sim, nextStatus);
+    syncVillageStatus(state.sim, nextStatus);
     renderHudText();
   });
   window.officeApi.onWidgetModeChanged((nextWidgetMode) => {
@@ -347,6 +319,6 @@ async function bootstrap3DOffice() {
   requestAnimationFrame(tickFrame);
 }
 
-bootstrap3DOffice().catch((bootError) => {
+bootstrapVillage().catch((bootError) => {
   dom.missionText.textContent = `3D Load Error: ${bootError.message}`;
 });

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' data: blob:;" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nongton Office 3D</title>
+  <title>Nongton Village 3D</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -21,9 +21,8 @@
       <canvas id="office-canvas"></canvas>
       <div id="label-overlay" class="label-overlay" aria-hidden="true"></div>
       <div id="inspector-card" class="inspector-card" aria-live="polite"></div>
-      <nav class="floor-bar" aria-label="3D Village & Camera Controls">
-        <button id="btn-map" class="floor-btn cam-btn active" type="button">Village</button>
-        <button id="btn-light" class="floor-btn cam-btn" type="button">Day</button>
+      <nav class="floor-bar" aria-label="3D Village & Time Controls">
+        <button id="btn-time" class="floor-btn cam-btn active" type="button">Auto</button>
         <button id="btn-cam" class="floor-btn cam-btn" type="button">Iso 3D</button>
         <button id="btn-outline" class="floor-btn cam-btn active" type="button">Outline</button>
         <div class="floor-divider"></div>
@@ -51,7 +50,7 @@
     <div class="modal-panel">
       <img class="modal-banner" src="../../assets/office-banner.jpg" alt="Nongton Office Banner" />
       <div class="modal-header">
-        <h2>Meet the Team — Nongton Office 3D</h2>
+        <h2>Meet the Team — Nongton Village 3D</h2>
         <button id="btn-close-modal" class="hud-btn hud-btn-primary" type="button">Close</button>
       </div>
       <div id="team-grid" class="team-grid"></div>

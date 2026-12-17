@@ -24,7 +24,6 @@ def reset_empty_scene():
 
 def setup_preview_camera_and_lights(scene):
     world = bpy.data.worlds.new("VillageWorld")
-    world.use_nodes = True
     bg_node = world.node_tree.nodes.get("Background")
     if bg_node:
         bg_node.inputs[0].default_value = (0.87, 0.83, 0.75, 1.0)
@@ -40,11 +39,11 @@ def setup_preview_camera_and_lights(scene):
 
     cam_data = bpy.data.cameras.new("IsoCam")
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = 43.0
+    cam_data.ortho_scale = 62.0
     cam_obj = bpy.data.objects.new("IsoCam", cam_data)
-    cam_obj.location = (35.0, -35.0, 31.0)
+    cam_obj.location = (52.0, -52.0, 44.0)
     direction = cam_obj.location * -1.0
-    direction.z += 3.2
+    direction.z += 3.5
     cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     scene.collection.objects.link(cam_obj)
     scene.camera = cam_obj
@@ -77,22 +76,24 @@ def main():
     scene = reset_empty_scene()
     tex_dir = os.path.join(PROJECT_ROOT, "assets", "models", "textures")
     roster_path = os.path.join(PROJECT_ROOT, "config", "team-roster.json")
+    layout_path = os.path.join(PROJECT_ROOT, "config", "village-layout.json")
     with open(roster_path, "r", encoding="utf-8") as roster_file:
         roster = json.load(roster_file)
+    with open(layout_path, "r", encoding="utf-8") as layout_file:
+        layout = json.load(layout_file)
 
     mats = build_material_palette(tex_dir)
     build_terrain_and_commons(mats)
     build_entrance_zone(mats)
-    build_dev_cottage(mats)
-    build_creative_hub(mats, bpy.data.collections.get("Village_Animated"))
-    build_town_hall(mats, bpy.data.collections.get("Village_Animated"))
+    build_dev_cottage(layout["desks"], mats)
+    build_creative_hub(layout["desks"], mats, bpy.data.collections.get("Village_Animated"))
+    build_town_hall(layout["desks"], mats, bpy.data.collections.get("Village_Animated"))
     build_recreation_cottage(mats, bpy.data.collections.get("Village_Animated"))
     build_sky_garden_zone(mats, bpy.data.collections.get("Village_Animated"))
-    build_all_characters(roster)
+    build_all_characters(roster, layout)
 
     setup_preview_camera_and_lights(scene)
-    total_objs = len(bpy.data.objects)
-    print(f"VILLAGE_BUILT_OBJECTS={total_objs}")
+    print(f"VILLAGE_V08_OBJECTS={len(bpy.data.objects)}")
 
     blend_path = os.path.join(PROJECT_ROOT, "assets", "models", "nongton-village.blend")
     glb_path = os.path.join(PROJECT_ROOT, "assets", "models", "nongton-village.glb")

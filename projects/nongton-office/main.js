@@ -6,7 +6,8 @@ const { getStatusFilePath, loadSettings, saveSettings } = require("./src/domain/
 
 const PROJECT_ROOT = __dirname;
 const ROSTER_PATH = path.join(PROJECT_ROOT, "config", "team-roster.json");
-const FULL_SIZE = { width: 1060, height: 760 };
+const LAYOUT_PATH = path.join(PROJECT_ROOT, "config", "village-layout.json");
+const FULL_SIZE = { width: 1120, height: 780 };
 const WIDGET_SIZE = { width: 430, height: 285 };
 
 const runtime = {
@@ -14,6 +15,7 @@ const runtime = {
   tray: null,
   statusModule: null,
   roster: null,
+  villageLayout: null,
   teamIds: [],
   currentStatus: null,
   settingsPath: "",
@@ -28,6 +30,7 @@ function loadRoster() {
   const roster = JSON.parse(fs.readFileSync(ROSTER_PATH, "utf8"));
   runtime.roster = roster;
   runtime.teamIds = roster.members.map((member) => member.id);
+  runtime.villageLayout = JSON.parse(fs.readFileSync(LAYOUT_PATH, "utf8"));
 }
 
 function activeStatusPath() {
@@ -248,12 +251,12 @@ function startStatusWatcher() {
 function registerIpcHandlers() {
   ipcMain.handle("office:get-initial-state", () => ({
     roster: runtime.roster,
+    layout: runtime.villageLayout,
     status: runtime.currentStatus,
     widgetMode: runtime.widgetMode
   }));
-  ipcMain.handle("office:load-glb", (_event, mapId = "village") => {
-    const modelFile = mapId === "tower" ? "nongton-office-5f.glb" : "nongton-village.glb";
-    const glbPath = path.join(PROJECT_ROOT, "assets", "models", modelFile);
+  ipcMain.handle("office:load-glb", () => {
+    const glbPath = path.join(PROJECT_ROOT, "assets", "models", "nongton-village.glb");
     const fileBuf = fs.readFileSync(glbPath);
     return fileBuf.buffer.slice(fileBuf.byteOffset, fileBuf.byteOffset + fileBuf.byteLength);
   });

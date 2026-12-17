@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("officeApi", {
   getInitialState: () => ipcRenderer.invoke("office:get-initial-state"),
-  loadModelBytes: (mapId = "village") => ipcRenderer.invoke("office:load-glb", mapId),
+  loadModelBytes: () => ipcRenderer.invoke("office:load-glb"),
   toggleWidgetMode: () => ipcRenderer.invoke("office:toggle-widget-mode"),
   triggerDemo: () => ipcRenderer.invoke("office:trigger-demo"),
   resetStatus: () => ipcRenderer.invoke("office:reset-status"),

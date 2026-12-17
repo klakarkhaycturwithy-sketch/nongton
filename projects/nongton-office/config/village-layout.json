@@ -1,0 +1,101 @@
+{
+  "version": "0.8.0",
+  "island": { "widthX": 50.0, "depthY": 44.0 },
+  "chairOffsetY": -0.62,
+  "desks": {
+    "backend-lead": { "zone": "dev", "floor": 0, "bx": -19.0, "by": -0.6, "bz": 0.44, "dual": true },
+    "security-lead": { "zone": "dev", "floor": 0, "bx": -15.2, "by": -0.6, "bz": 0.44, "dual": true },
+    "qa-ops-lead": { "zone": "dev", "floor": 1, "bx": -19.0, "by": -0.6, "bz": 3.64, "dual": true },
+    "game-hub-lead": { "zone": "dev", "floor": 1, "bx": -15.2, "by": -0.6, "bz": 3.64, "dual": true },
+    "web-lead": { "zone": "creative", "floor": 0, "bx": -6.8, "by": 8.4, "bz": 0.74, "dual": true },
+    "academic-lead": { "zone": "creative", "floor": 1, "bx": -5.6, "by": 8.4, "bz": 4.04, "dual": true },
+    "office-lead": { "zone": "townhall", "floor": 1, "bx": -3.8, "by": 17.8, "bz": 3.86, "dual": true },
+    "product-lead": { "zone": "townhall", "floor": 1, "bx": 0.4, "by": 17.8, "bz": 3.86, "dual": true },
+    "research-lead": { "zone": "townhall", "floor": 0, "bx": -0.2, "by": 17.8, "bz": 0.52, "dual": true }
+  },
+  "relaxSpots": [
+    { "zone": "plaza", "label": "Fountain Bench NE", "bx": 4.1, "by": -4.1, "bz": 0.11, "yaw": -2.35, "posture": "sit" },
+    { "zone": "plaza", "label": "Fountain Bench NW", "bx": -0.5, "by": -4.1, "bz": 0.11, "yaw": 2.35, "posture": "sit" },
+    { "zone": "plaza", "label": "Fountain Bench SE", "bx": 4.1, "by": -8.7, "bz": 0.11, "yaw": -0.78, "posture": "sit" },
+    { "zone": "plaza", "label": "Fountain Bench SW", "bx": -0.5, "by": -8.7, "bz": 0.11, "yaw": 0.78, "posture": "sit" },
+    { "zone": "plaza", "label": "Red Coffee Cart", "bx": -2.4, "by": -8.6, "bz": 0.11, "yaw": -1.4, "posture": "stand" },
+    { "zone": "plaza", "label": "Cream Bakery Stall", "bx": 0.9, "by": -2.2, "bz": 0.11, "yaw": -1.6, "posture": "stand" },
+    { "zone": "plaza", "label": "Commons Picnic West", "bx": 13.2, "by": -13.9, "bz": 0.10, "yaw": 0.2, "posture": "sit" },
+    { "zone": "plaza", "label": "Commons Picnic East", "bx": 16.6, "by": -11.1, "bz": 0.10, "yaw": -0.2, "posture": "sit" },
+    { "zone": "plaza", "label": "Lawn Beanbag", "bx": 7.6, "by": -9.2, "bz": 0.10, "yaw": -0.6, "posture": "sit" },
+    { "zone": "lounge", "label": "Pool Table", "bx": 12.2, "by": -1.25, "bz": 0.62, "yaw": 3.14159, "posture": "stand" },
+    { "zone": "lounge", "label": "Arcade Cabinet 1", "bx": 9.2, "by": 0.55, "bz": 0.62, "yaw": 3.14159, "posture": "stand" },
+    { "zone": "lounge", "label": "Arcade Cabinet 2", "bx": 10.3, "by": 0.55, "bz": 0.62, "yaw": 3.14159, "posture": "stand" },
+    { "zone": "lounge", "label": "Ping Pong Deck", "bx": 13.2, "by": -5.55, "bz": 0.62, "yaw": 3.14159, "posture": "stand" },
+    { "zone": "lounge", "label": "Espresso Bar Stool", "bx": 15.8, "by": -1.25, "bz": 0.62, "yaw": 3.14159, "posture": "sit" },
+    { "zone": "lounge", "label": "Foosball Table", "bx": 9.5, "by": -3.1, "bz": 0.62, "yaw": 3.14159, "posture": "stand" },
+    { "zone": "garden", "label": "Sky Pergola Sofa", "bx": 13.0, "by": 16.4, "bz": 2.52, "yaw": 0.0, "posture": "sit" },
+    { "zone": "garden", "label": "Sky Solar Picnic", "bx": 18.8, "by": 13.1, "bz": 2.52, "yaw": 3.14159, "posture": "sit" },
+    { "zone": "garden", "label": "BBQ Grill Yard", "bx": 18.4, "by": 5.2, "bz": 0.10, "yaw": 1.4, "posture": "stand" },
+    { "zone": "entrance", "label": "Welcome Archway", "bx": -4.2, "by": -16.8, "bz": 0.10, "yaw": 0.3, "posture": "stand" }
+  ],
+  "initialRelaxAssignment": {
+    "office-lead": 0,
+    "product-lead": 2,
+    "research-lead": 4,
+    "backend-lead": 9,
+    "security-lead": 10,
+    "qa-ops-lead": 13,
+    "web-lead": 15,
+    "academic-lead": 16,
+    "game-hub-lead": 17
+  },
+  "celebrateSpots": [
+    { "zone": "garden", "bx": 12.6, "by": 12.2, "bz": 2.52, "yaw": 0.2 },
+    { "zone": "garden", "bx": 16.4, "by": 11.8, "bz": 2.52, "yaw": -0.3 },
+    { "zone": "plaza", "bx": 1.8, "by": -2.5, "bz": 0.11, "yaw": 0.0 },
+    { "zone": "plaza", "bx": 4.8, "by": -6.4, "bz": 0.11, "yaw": -1.2 },
+    { "zone": "townhall", "bx": -0.8, "by": 14.5, "bz": 7.36, "yaw": 0.0 }
+  ],
+  "corgiSpots": [
+    { "bx": -5.6, "by": -18.5, "bz": 0.10 },
+    { "bx": -3.6, "by": -13.6, "bz": 0.11 },
+    { "bx": 0.4, "by": -9.4, "bz": 0.11 },
+    { "bx": 4.4, "by": -6.4, "bz": 0.11 },
+    { "bx": -1.8, "by": -11.0, "bz": 0.11 }
+  ],
+  "portals": {
+    "plaza": [{ "zone": "plaza", "bx": 1.8, "by": -3.2, "bz": 0.11 }],
+    "entrance": [
+      { "zone": "entrance", "bx": -3.8, "by": -14.8, "bz": 0.11 },
+      { "zone": "plaza", "bx": 0.2, "by": -9.2, "bz": 0.11 }
+    ],
+    "dev": [
+      { "zone": "dev", "bx": -12.6, "by": -4.6, "bz": 0.44 },
+      { "zone": "plaza", "bx": -7.8, "by": -3.5, "bz": 0.62 },
+      { "zone": "plaza", "bx": -3.2, "by": -3.5, "bz": 0.11 }
+    ],
+    "creative": [
+      { "zone": "creative", "bx": -7.6, "by": 3.8, "bz": 0.74 },
+      { "zone": "plaza", "bx": -7.6, "by": 2.0, "bz": 0.68 },
+      { "zone": "plaza", "bx": -2.8, "by": -0.4, "bz": 0.11 }
+    ],
+    "townhall": [
+      { "zone": "townhall", "bx": -1.8, "by": 11.8, "bz": 0.11 },
+      { "zone": "plaza", "bx": 0.2, "by": 3.0, "bz": 0.11 }
+    ],
+    "lounge": [
+      { "zone": "lounge", "bx": 10.6, "by": -7.6, "bz": 0.62 },
+      { "zone": "plaza", "bx": 6.6, "by": -6.0, "bz": 0.11 }
+    ],
+    "garden": [
+      { "zone": "garden", "bx": 10.2, "by": 9.8, "bz": 2.52 },
+      { "zone": "garden", "bx": 10.2, "by": 5.4, "bz": 0.11 },
+      { "zone": "plaza", "bx": 4.2, "by": 1.5, "bz": 0.11 }
+    ]
+  },
+  "cameraPresets": {
+    "all": { "bx": 0.0, "by": 0.0, "bz": 2.6, "orthoZoom": 1.0 },
+    "entrance": { "bx": -6.2, "by": -17.5, "bz": 1.2, "orthoZoom": 2.4 },
+    "dev": { "bx": -16.8, "by": -2.0, "bz": 2.8, "orthoZoom": 2.2 },
+    "creative": { "bx": -7.8, "by": 7.2, "bz": 3.0, "orthoZoom": 2.2 },
+    "townhall": { "bx": -2.2, "by": 16.4, "bz": 4.6, "orthoZoom": 2.05 },
+    "lounge": { "bx": 12.6, "by": -1.6, "bz": 1.8, "orthoZoom": 2.25 },
+    "garden": { "bx": 15.8, "by": 13.8, "bz": 3.4, "orthoZoom": 2.1 }
+  }
+}

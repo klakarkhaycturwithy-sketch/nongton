@@ -1,21 +1,24 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { FLOOR_NAMES, FLOOR_CUTAWAY_MAX, FLOOR_CAMERA_TARGETS } from "./scene3d-map.mjs";
-import { VILLAGE_CAMERA_PRESETS } from "./village-map.mjs";
+import { buildVillageMapFromLayout } from "./village-map.mjs";
 import {
+  TIME_PHASES,
+  resolvePhaseForHour,
   createLightingRig,
   attachVillagePointLights,
-  applyLightingTheme,
+  createFireflies,
+  applyTimePhaseLighting,
   collectVillageAnimNodes,
   createSmokeStream,
   stepVillageAnimations
 } from "./scene3d-lighting.mjs";
 
-const FRUSTUM_BY_MAP = Object.freeze({ village: 36.0, tower: 28.5 });
+const ORTHO_FRUSTUM = 52.0;
+const TIME_MODE_CYCLE = Object.freeze(["auto", ...TIME_PHASES]);
 
 function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b1d16, transparent: true, opacity: 0.36 });
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b1d16, transparent: true, opacity: 0.35 });
   const meshes = [];
   rootObj.traverse((node) => {
     if (node.isMesh && node.material) {
@@ -44,30 +47,7 @@ function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
   }
 }
 
-function attachTowerInteriorLights(floorGroups) {
-  const heights = [3.6, 8.6, 13.6, 18.6];
-  for (let idx = 0; idx < 4; idx += 1) {
-    const group = floorGroups[idx];
-    if (!group) {
-      continue;
-    }
-    const warmLight = new THREE.PointLight(0xffe1b0, 4.2, 19, 1.35);
-    warmLight.position.set(-1.0, heights[idx], 0.0);
-    group.add(warmLight);
-  }
-}
-
-function collectTowerBulbs(modelRoot) {
-  const bulbs = [];
-  modelRoot.traverse((node) => {
-    if (node.name && node.name.startsWith("F5_StringBulb")) {
-      bulbs.push(node);
-    }
-  });
-  return bulbs;
-}
-
-export async function createThreeOfficeEngine(canvas, initialMap = "village") {
+export async function createThreeVillageEngine(canvas, layout) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -79,140 +59,93 @@ export async function createThreeOfficeEngine(canvas, initialMap = "village") {
   const loader = new GLTFLoader();
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
+  const villageMap = buildVillageMapFromLayout(layout);
 
   const aspect = Math.max(0.5, canvas.clientWidth / Math.max(1, canvas.clientHeight));
-  const orthoCam = new THREE.OrthographicCamera(-18, 18, 18, -18, -80, 200);
-  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 240);
+  const orthoCam = new THREE.OrthographicCamera(
+    (-ORTHO_FRUSTUM * aspect) / 2,
+    (ORTHO_FRUSTUM * aspect) / 2,
+    ORTHO_FRUSTUM / 2,
+    -ORTHO_FRUSTUM / 2,
+    -120,
+    260
+  );
+  orthoCam.position.set(54, 46, 54);
+
+  const perspCam = new THREE.PerspectiveCamera(36, aspect, 0.5, 300);
+  perspCam.position.set(46, 34, 48);
 
   let activeCam = orthoCam;
   let cameraMode = "ortho";
   let outlineEnabled = true;
-  let lightTheme = "day";
-  let mapMode = initialMap;
+  let timeMode = "auto";
+  let activePhase = resolvePhaseForHour(new Date().getHours());
   let currentFocusKey = "all";
-  let frustumSize = FRUSTUM_BY_MAP[initialMap] || 36.0;
-  const targetVec = new THREE.Vector3(0, 2.2, 0);
+  const targetVec = new THREE.Vector3(0, 2.6, 0);
 
   const controls = new OrbitControls(activeCam, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
+  controls.target.copy(targetVec);
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
-  controls.minDistance = 8;
-  controls.maxDistance = 85;
+  controls.minDistance = 10;
+  controls.maxDistance = 120;
+  controls.update();
 
-  const worldCache = new Map();
-  let activeWorld = null;
+  const glbBytes = await window.officeApi.loadModelBytes();
+  const gltf = await loader.parseAsync(glbBytes, "");
+  const modelRoot = gltf.scene;
+  const outlineSegments = [];
+  applyPixelTexturesAndOutlines(modelRoot, outlineSegments);
+  scene.add(modelRoot);
 
-  function updateFrustum(width, height) {
+  attachVillagePointLights(lightingRig, scene);
+  createFireflies(lightingRig, scene, 24);
+  applyTimePhaseLighting(scene, lightingRig, activePhase);
+
+  const villageAnim = collectVillageAnimNodes(modelRoot);
+  const smokePuffs = createSmokeStream(scene, { x: 19.6, y: 1.45, z: -5.2 });
+
+  function resize(width, height) {
     const safeW = Math.max(320, width);
     const safeH = Math.max(200, height);
     const nextAspect = safeW / safeH;
     renderer.setSize(safeW, safeH, false);
-    orthoCam.left = (-frustumSize * nextAspect) / 2;
-    orthoCam.right = (frustumSize * nextAspect) / 2;
-    orthoCam.top = frustumSize / 2;
-    orthoCam.bottom = -frustumSize / 2;
+    orthoCam.left = (-ORTHO_FRUSTUM * nextAspect) / 2;
+    orthoCam.right = (ORTHO_FRUSTUM * nextAspect) / 2;
+    orthoCam.top = ORTHO_FRUSTUM / 2;
+    orthoCam.bottom = -ORTHO_FRUSTUM / 2;
     orthoCam.updateProjectionMatrix();
     perspCam.aspect = nextAspect;
     perspCam.updateProjectionMatrix();
   }
 
-  async function ensureWorldLoaded(nextMap) {
-    if (worldCache.has(nextMap)) {
-      return worldCache.get(nextMap);
-    }
-    const glbBytes = await window.officeApi.loadModelBytes(nextMap);
-    const gltf = await loader.parseAsync(glbBytes, "");
-    const rootGroup = new THREE.Group();
-    rootGroup.add(gltf.scene);
-    const outlineSegments = [];
-    applyPixelTexturesAndOutlines(gltf.scene, outlineSegments);
-    for (const line of outlineSegments) {
-      line.visible = outlineEnabled;
-    }
-
-    const entry = {
-      mapMode: nextMap,
-      rootGroup,
-      modelRoot: gltf.scene,
-      outlineSegments,
-      floorGroups: nextMap === "tower" ? FLOOR_NAMES.map((fname) => gltf.scene.getObjectByName(fname)) : [],
-      towerBulbs: nextMap === "tower" ? collectTowerBulbs(gltf.scene) : [],
-      villageAnim: nextMap === "village" ? collectVillageAnimNodes(gltf.scene) : null,
-      smokePuffs: nextMap === "village"
-        ? createSmokeStream(rootGroup, { x: 13.4, y: 1.35, z: -3.4 })
-        : createSmokeStream(rootGroup, { x: 4.0, y: 21.45, z: -1.4 })
-    };
-    if (nextMap === "tower") {
-      attachTowerInteriorLights(entry.floorGroups);
-    } else {
-      attachVillagePointLights(lightingRig, rootGroup);
-    }
-    rootGroup.visible = false;
-    scene.add(rootGroup);
-    worldCache.set(nextMap, entry);
-    return entry;
-  }
-
-  function resetCameraForMap(nextMap) {
-    frustumSize = FRUSTUM_BY_MAP[nextMap] || 36.0;
-    if (nextMap === "village") {
-      orthoCam.position.set(36, 31, 36);
-      perspCam.position.set(32, 24, 34);
-      targetVec.set(0, 2.2, 0);
-    } else {
-      orthoCam.position.set(26, 27.5, 28);
-      perspCam.position.set(24, 22.5, 31);
-      targetVec.set(0, 12.2, 0);
-    }
-    orthoCam.zoom = 1.0;
-    controls.target.copy(targetVec);
-    updateFrustum(canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
-    controls.update();
-  }
-
-  async function switchMap(nextMap) {
-    const targetWorld = await ensureWorldLoaded(nextMap);
-    for (const cached of worldCache.values()) {
-      cached.rootGroup.visible = cached.mapMode === nextMap;
-    }
-    activeWorld = targetWorld;
-    mapMode = nextMap;
-    currentFocusKey = "all";
-    resetCameraForMap(nextMap);
-    applyLightingTheme(scene, lightingRig, lightTheme);
-    return targetWorld.modelRoot;
-  }
-
-  function setFocusPreset(presetKey, actors) {
+  function setFocusPreset(presetKey) {
     currentFocusKey = presetKey;
-    if (mapMode === "village") {
-      const preset = VILLAGE_CAMERA_PRESETS[presetKey] || VILLAGE_CAMERA_PRESETS.all;
-      targetVec.set(preset.targetX, preset.targetY, preset.targetZ);
-      orthoCam.zoom = preset.orthoZoom;
-      orthoCam.updateProjectionMatrix();
-      return;
-    }
-    const maxVisible = FLOOR_CUTAWAY_MAX[presetKey] ?? 4;
-    activeWorld.floorGroups.forEach((group, idx) => {
-      if (group) {
-        group.visible = idx <= maxVisible;
-      }
-    });
-    for (const puff of activeWorld.smokePuffs) {
-      puff.mesh.visible = maxVisible >= 4;
-    }
-    if (actors) {
-      for (const actor of actors) {
-        if (actor.limbs.root) {
-          actor.limbs.root.visible = actor.floor <= maxVisible;
-        }
-      }
-    }
-    const preset = FLOOR_CAMERA_TARGETS[presetKey] || FLOOR_CAMERA_TARGETS.all;
-    targetVec.set(0, preset.targetY, 0);
+    const preset = villageMap.cameraPresets[presetKey] || villageMap.cameraPresets.all;
+    targetVec.set(preset.targetX, preset.targetY, preset.targetZ);
     orthoCam.zoom = preset.orthoZoom;
     orthoCam.updateProjectionMatrix();
+  }
+
+  function syncClockPhase() {
+    if (timeMode !== "auto") {
+      return activePhase;
+    }
+    const nextPhase = resolvePhaseForHour(new Date().getHours());
+    if (nextPhase !== activePhase) {
+      activePhase = nextPhase;
+      applyTimePhaseLighting(scene, lightingRig, activePhase);
+    }
+    return activePhase;
+  }
+
+  function cycleTimeMode() {
+    const nextIdx = (TIME_MODE_CYCLE.indexOf(timeMode) + 1) % TIME_MODE_CYCLE.length;
+    timeMode = TIME_MODE_CYCLE[nextIdx];
+    activePhase = timeMode === "auto" ? resolvePhaseForHour(new Date().getHours()) : timeMode;
+    applyTimePhaseLighting(scene, lightingRig, activePhase);
+    return { timeMode, activePhase };
   }
 
   function toggleCameraMode() {
@@ -229,47 +162,16 @@ export async function createThreeOfficeEngine(canvas, initialMap = "village") {
 
   function toggleOutline() {
     outlineEnabled = !outlineEnabled;
-    for (const cached of worldCache.values()) {
-      for (const line of cached.outlineSegments) {
-        line.visible = outlineEnabled;
-      }
+    for (const line of outlineSegments) {
+      line.visible = outlineEnabled;
     }
     return outlineEnabled;
   }
 
-  function toggleLightingTheme() {
-    lightTheme = lightTheme === "day" ? "sunset" : "day";
-    applyLightingTheme(scene, lightingRig, lightTheme);
-    return lightTheme;
-  }
-
-  function updateAmbient3D(timeSec, actors) {
+  function updateAmbient3D(timeSec) {
     controls.target.lerp(targetVec, 0.09);
     controls.update();
-    if (!activeWorld) {
-      return;
-    }
-    if (mapMode === "village") {
-      stepVillageAnimations(activeWorld.villageAnim, activeWorld.smokePuffs, timeSec);
-      return;
-    }
-    const maxVisible = FLOOR_CUTAWAY_MAX[currentFocusKey] ?? 4;
-    for (let idx = 0; idx < activeWorld.towerBulbs.length; idx += 1) {
-      activeWorld.towerBulbs[idx].scale.setScalar(0.88 + 0.24 * Math.sin(timeSec * 3.0 + idx));
-    }
-    for (const puff of activeWorld.smokePuffs) {
-      const progress = (puff.phase + timeSec * 0.24) % 1;
-      puff.mesh.position.set(4.0 + Math.sin(progress * 6) * 0.26, 21.45 + progress * 2.6, -1.4);
-      puff.mesh.scale.setScalar(0.6 + progress * 1.15);
-      puff.mesh.material.opacity = (1 - progress) * 0.48;
-    }
-    if (actors) {
-      for (const actor of actors) {
-        if (actor.limbs.root) {
-          actor.limbs.root.visible = actor.floor <= maxVisible;
-        }
-      }
-    }
+    stepVillageAnimations(villageAnim, smokePuffs, lightingRig.fireflies, timeSec);
   }
 
   function projectToScreen(x, y, z) {
@@ -301,24 +203,22 @@ export async function createThreeOfficeEngine(canvas, initialMap = "village") {
     return current ? current.name.replace("Char_", "") : null;
   }
 
-  await switchMap(initialMap);
-
   return {
-    getModelRoot: () => activeWorld?.modelRoot || null,
-    resize: updateFrustum,
-    switchMap,
+    modelRoot,
+    resize,
     setFocusPreset,
+    syncClockPhase,
+    cycleTimeMode,
     toggleCameraMode,
     toggleOutline,
-    toggleLightingTheme,
     updateAmbient3D,
     projectToScreen,
     pickActorAtPointer,
     renderFrame: () => renderer.render(scene, activeCam),
-    getMapMode: () => mapMode,
+    getTimeMode: () => timeMode,
+    getActivePhase: () => activePhase,
     getCameraMode: () => cameraMode,
     isOutlineEnabled: () => outlineEnabled,
-    getLightingTheme: () => lightTheme,
     getFocusPreset: () => currentFocusKey
   };
 }

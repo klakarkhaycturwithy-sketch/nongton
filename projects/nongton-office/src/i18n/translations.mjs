@@ -1,7 +1,7 @@
 export const TRANSLATIONS = Object.freeze({
   th: {
-    appTitle: "Nongton Office",
-    subtitle: "ออฟฟิศทีม AI ส่วนตัว",
+    appTitle: "Nongton Village",
+    subtitle: "หมู่บ้านทีม AI ส่วนตัว",
     missionLabel: "ภารกิจ:",
     missionIdle: "พร้อมรับคำสั่งจาก /st-orchestrator",
     activeTeams: "กำลังทำงาน",
@@ -13,11 +13,14 @@ export const TRANSLATIONS = Object.freeze({
     labelsShow: "แสดงชื่อ",
     labelsHide: "ซ่อนชื่อ",
     close: "ปิด",
-    mascotTag: "มาสคอตประจำหมู่บ้านและออฟฟิศ",
-    mapVillage: "หมู่บ้าน",
-    mapTower: "ตึก 5 ชั้น",
-    lightDay: "กลางวัน",
-    lightSunset: "ยามเย็น",
+    mascotTag: "มาสคอตประจำหมู่บ้าน",
+    timeAuto: "อัตโนมัติ",
+    timePhases: {
+      morning: "เช้า",
+      day: "กลางวัน",
+      sunset: "ยามเย็น",
+      night: "กลางคืน"
+    },
     states: {
       idle: "พักผ่อน",
       working: "กำลังทำงาน",
@@ -28,8 +31,8 @@ export const TRANSLATIONS = Object.freeze({
     clickHint: "คลิกตัวละครเพื่อดูรายละเอียด"
   },
   en: {
-    appTitle: "Nongton Office",
-    subtitle: "Personal Multi-Agent Studio",
+    appTitle: "Nongton Village",
+    subtitle: "Personal Multi-Agent Village",
     missionLabel: "Mission:",
     missionIdle: "Ready for /st-orchestrator commands",
     activeTeams: "Active",
@@ -41,11 +44,14 @@ export const TRANSLATIONS = Object.freeze({
     labelsShow: "Show Names",
     labelsHide: "Hide Names",
     close: "Close",
-    mascotTag: "Village & Office Mascot",
-    mapVillage: "Village",
-    mapTower: "Tower 5F",
-    lightDay: "Day",
-    lightSunset: "Sunset",
+    mascotTag: "Village Mascot",
+    timeAuto: "Auto",
+    timePhases: {
+      morning: "Morning",
+      day: "Day",
+      sunset: "Sunset",
+      night: "Night"
+    },
     states: {
       idle: "Idle",
       working: "Working",
