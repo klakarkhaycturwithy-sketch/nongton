@@ -33,7 +33,9 @@
     "status": "node ./.nongton-core/bin/cli.js status",
     "doctor": "node ./.nongton-core/bin/cli.js doctor",
     "eval": "node ./.nongton-core/bin/cli.js eval",
-    "test": "node ./.nongton-core/bin/cli.js --version && node ./.nongton-core/bin/cli.js status && node ./.nongton-core/bin/cli.js doctor && node ./.nongton-core/bin/cli.js eval && node --test tests/cli.test.js tests/multi-agent-core.test.js tests/eval-benchmarks.test.js tests/hierarchical-agents.test.js"
+    "dispatch": "node ./.nongton-core/bin/cli.js dispatch",
+    "phase": "node ./.nongton-core/bin/cli.js phase",
+    "test": "node ./.nongton-core/bin/cli.js --version && node ./.nongton-core/bin/cli.js status && node ./.nongton-core/bin/cli.js doctor && node ./.nongton-core/bin/cli.js eval && node --test tests/cli.test.js tests/multi-agent-core.test.js tests/eval-benchmarks.test.js tests/hierarchical-agents.test.js tests/office-bridge.test.js"
   },
   "keywords": [
     "nongton",

@@ -14,6 +14,8 @@ import {
   resetAllTeams,
   countActiveTeams,
   countActiveCrew,
+  shouldScheduleAutoIdle,
+  resolveAutoFocusZone,
   OfficeStatusError
 } from "../src/domain/status-model.mjs";
 import { buildVillageMapFromLayout, buildVillagePath, resolveCrewPodSpot } from "../src/renderer/village-map.mjs";
@@ -391,4 +393,78 @@ test("summoned crew clone clean template, walk through hinged doors/stairs, and 
   assert.equal(mediaCrew.motion, "idle", "Crew at standing pod should stand upright (not seated)");
   assert.equal(dev2fCrew.floor, 1, "QA crew should arrive on Dev 2F");
   assert.equal(resolveHeldProp(mediaCrew), "clipboard");
+});
+
+test("auto-idle detector and auto-focus camera resolver handle dispatch -> done -> idle transitions safely", () => {
+  const validZones = ["all", "entrance", "dev", "creative", "townhall", "lounge", "garden"];
+  const empty = createEmptyStatus(TEAM_IDS);
+  assert.equal(shouldScheduleAutoIdle(empty), false);
+
+  const dispatched = normalizeOfficeStatus(
+    {
+      updatedAt: "2026-12-17T16:00:00.000Z",
+      mission: "สร้างเว็บ 2 ภาษา",
+      phase: "working",
+      primaryTeamId: "web-lead",
+      focusZone: "creative",
+      teams: {
+        "office-lead": { state: "working", task: "ประสานงาน", activeCrew: [] },
+        "web-lead": { state: "working", task: "สร้าง UI", activeCrew: [] }
+      }
+    },
+    TEAM_IDS
+  );
+  assert.equal(shouldScheduleAutoIdle(dispatched), false);
+  assert.equal(resolveAutoFocusZone(empty, dispatched, validZones), "creative");
+  assert.equal(resolveAutoFocusZone(dispatched, dispatched, validZones), null);
+
+  const allDone = normalizeOfficeStatus(
+    {
+      updatedAt: "2026-12-17T16:01:00.000Z",
+      mission: "สร้างเว็บ 2 ภาษา",
+      phase: "done",
+      primaryTeamId: "web-lead",
+      focusZone: "all",
+      teams: {
+        "office-lead": { state: "done", task: "เสร็จแล้ว", activeCrew: [] },
+        "web-lead": { state: "done", task: "เสร็จแล้ว", activeCrew: [] }
+      }
+    },
+    TEAM_IDS
+  );
+  assert.equal(shouldScheduleAutoIdle(allDone), true);
+  assert.equal(resolveAutoFocusZone(dispatched, allDone, validZones), "all");
+
+  const resetIdle = resetAllTeams(TEAM_IDS);
+  assert.equal(shouldScheduleAutoIdle(resetIdle), false);
+  assert.equal(resolveAutoFocusZone(allDone, resetIdle, validZones), "all");
+});
+
+test("set-status CLI supports --prompt auto-dispatch and --phase lifecycle transitions", () => {
+  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), "nongton-prompt-cli-"));
+  const tempStatusFile = path.join(scratchDir, "office-status.json");
+  const cliScript = path.join(PROJECT_ROOT, "scripts", "set-status.js");
+
+  const promptRun = spawnSync(
+    process.execPath,
+    [cliScript, "--prompt", "ตัดต่อคลิป Devlog ใส่ซับไตเติล", "--no-launch", "--file", tempStatusFile],
+    { encoding: "utf8" }
+  );
+  assert.equal(promptRun.status, 0, promptRun.stderr);
+  const dispatchedDoc = JSON.parse(fs.readFileSync(tempStatusFile, "utf8"));
+  assert.equal(dispatchedDoc.primaryTeamId, "media-lead");
+  assert.equal(dispatchedDoc.focusZone, "creative");
+  assert.equal(dispatchedDoc.teams["media-lead"].state, "working");
+
+  const doneRun = spawnSync(
+    process.execPath,
+    [cliScript, "--phase", "done", "--task", "ตัดต่อเสร็จแล้ว", "--file", tempStatusFile],
+    { encoding: "utf8" }
+  );
+  assert.equal(doneRun.status, 0, doneRun.stderr);
+  const doneDoc = JSON.parse(fs.readFileSync(tempStatusFile, "utf8"));
+  assert.equal(doneDoc.phase, "done");
+  assert.equal(doneDoc.teams["media-lead"].state, "done");
+
+  fs.rmSync(scratchDir, { recursive: true, force: true });
 });

@@ -9,6 +9,7 @@ const ROSTER_PATH = path.join(PROJECT_ROOT, "config", "team-roster.json");
 const LAYOUT_PATH = path.join(PROJECT_ROOT, "config", "village-layout.json");
 const FULL_SIZE = { width: 1120, height: 780 };
 const WIDGET_SIZE = { width: 430, height: 285 };
+const AUTO_IDLE_DELAY_MS = 15000;
 
 const runtime = {
   mainWindow: null,
@@ -23,7 +24,8 @@ const runtime = {
   widgetMode: process.argv.includes("--autostart"),
   isQuitting: false,
   watcher: null,
-  debounceTimer: null
+  debounceTimer: null,
+  autoIdleTimer: null
 };
 
 function loadRoster() {
@@ -58,6 +60,18 @@ function readNormalizedStatus() {
   }
 }
 
+function syncAutoIdleTimer(nextStatus) {
+  clearTimeout(runtime.autoIdleTimer);
+  runtime.autoIdleTimer = null;
+  if (!runtime.statusModule?.shouldScheduleAutoIdle(nextStatus)) {
+    return;
+  }
+  runtime.autoIdleTimer = setTimeout(() => {
+    runtime.autoIdleTimer = null;
+    writeResetStatus();
+  }, AUTO_IDLE_DELAY_MS);
+}
+
 function broadcastStatus(forceEmit = false) {
   const nextStatus = readNormalizedStatus();
   const prevStamp = runtime.currentStatus?.updatedAt || "";
@@ -65,6 +79,7 @@ function broadcastStatus(forceEmit = false) {
     return;
   }
   runtime.currentStatus = nextStatus;
+  syncAutoIdleTimer(nextStatus);
   if (runtime.mainWindow && !runtime.mainWindow.isDestroyed()) {
     runtime.mainWindow.webContents.send("office:status-changed", nextStatus);
   }
@@ -280,6 +295,7 @@ function toggleWindowVisibility() {
 
 function quitApp() {
   runtime.isQuitting = true;
+  clearTimeout(runtime.autoIdleTimer);
   if (runtime.watcher) {
     runtime.watcher.close();
   }

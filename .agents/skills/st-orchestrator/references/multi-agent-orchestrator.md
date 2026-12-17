@@ -92,3 +92,11 @@
 | **ทำเกม (`game_dev_hub`)** | `WF-05: game-prototype-playtest.md` | `research`, `image-generator`, `self` (`critic-redteam`) | `Roblox_Studio` (Luau/Scripts/Scene/Playtest), `blender` (3D Assets/Scene), `godkiller-zero` (Gatekeeper) |
 | **ค้นคว้า (`deep_research`)** | `WF-01: deep-research-verify.md` | `research` (2 มุมขนาน), `browser` (เว็บที่ต้องเปิดดูจริง) | `search_web` (ค้นแหล่งระดับ 1), `browser` (ตรวจหน้าเว็บเชิงโต้ตอบ) |
 | **งานเรียน/สไลด์ (`academic_writing`)** | `WF-06: study-notes-slides-academic.md` | `research`, `image-generator`, `self` (`critic-redteam`) | `canva_canva` (สร้าง/ตรวจ/จัดสไลด์นำเสนอ), `search_web` (ตรวจแหล่งอ้างอิง/DOI จริง) |
+
+---
+
+## 8. สะพานซิงก์หมู่บ้าน 3D อัตโนมัติ (Automatic Office 3D Live Sync — `.nongton-core/lib/office-bridge.js`)
+เพื่อให้ทุกคำสั่ง `/st-orchestrator` แสดงภาพทีมทำงานจริงบนเดสก์ท็อป Windows โดยอัตโนมัติแบบไม่ต้องสั่งทีละตัว:
+1. **Dispatch (`node .nongton-core/bin/cli.js dispatch "<prompt>"`):** เรียก `resolveHierarchicalPlan()` จับคู่ทีมหลัก + ทีมสนับสนุน + `visualAssignments` สูงสุด 4 คน/ทีม -> เขียน `.nongton-core/context/office-status.json` แบบ Atomic -> เปิดแอป `Nongton Office` อัตโนมัติถ้ายังไม่รัน (ปิดได้ด้วย `--no-launch`) -> แอปซูมกล้องอัตโนมัติไปยังอาคารของทีมหลัก (`focusZone`)
+2. **Reviewing (`node .nongton-core/bin/cli.js phase reviewing "<summary>"`):** สลับทีมที่กำลังทำงานทั้งหมดเป็น `reviewing` และเรียก `qa-ops-lead` (`เป๊ะ`) พร้อมลูกทีม `qa-test` เข้าร่วมตรวจสอบ
+3. **Done & Auto-Idle (`node .nongton-core/bin/cli.js phase done "<summary>"`):** สลับทีมที่ทำงานเป็น `done` เพื่อฉลอง 15 วินาที แล้วแอปจะรีเซ็ตกลับเป็น `idle` และคืนมุมกล้องภาพรวม (`all`) อัตโนมัติ (ยกเลิกตัวจับเวลาทันทีหากมีงานใหม่เข้ามา)

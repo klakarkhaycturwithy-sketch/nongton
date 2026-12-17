@@ -1,5 +1,17 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-17] ระบบเชื่อมต่อ `/st-orchestrator` -> หมู่บ้าน 3D แบบอัตโนมัติเรียลไทม์ (Core v4.1 / Office v0.10.2)
+- สำรองไฟล์เป้าหมายไว้ที่ `.storage/.backups/20261217-2333/`
+- **Auto-Dispatch & Auto-Launch Bridge (`.nongton-core/lib/office-bridge.js` + `cli.js` + `set-status.js`):**
+  - เพิ่มคำสั่ง 1 บรรทัด `node .nongton-core/bin/cli.js dispatch "<prompt>"` ที่เรียก `resolveHierarchicalPlan()` จับคู่ทีมหลัก + ทีมสนับสนุน + ลูกทีม `visualSlotId` อัตโนมัติ เขียน `.nongton-core/context/office-status.json` แบบ Atomic และเปิดแอป `Nongton Office` ให้อัตโนมัติหากยังไม่เปิดไว้ (รองรับ `--no-launch` สำหรับเทสต์)
+  - เพิ่มคำสั่งเปลี่ยนช่วงชีวิตงาน `node .nongton-core/bin/cli.js phase <reviewing|done|idle> ["<สรุป>"]` โดย `reviewing` จะเรียกทีม QA (`เป๊ะ` + `unit-test-engineer`) มาร่วมตรวจอัตโนมัติ และ `done` จะพาทีมไปฉลอง
+- **Auto-Idle 15 วินาที + Auto-Focus Camera (`projects/nongton-office/` v0.10.2):**
+  - เพิ่มตัวจับเวลา `AUTO_IDLE_DELAY_MS = 15000` ใน `main.js` หลังทุกทีมที่ทำงานเข้าสถานะ `done` ครบ 15 วินาที แอปจะพาทุกคนกลับไปพักผ่อน (`idle`) เองอัตโนมัติ (และยกเลิกทันทีหากมีงานใหม่เข้ามา)
+  - เพิ่ม `resolveAutoFocusZone()` ใน `status-model.mjs` + `ui-controller.mjs` ให้กล้องซูมไปยังอาคารของทีมหลักอัตโนมัติตอนเริ่มงานใหม่ และคืนมุมภาพรวม (`all`) ตอนฉลอง/กลับไปพักผ่อนโดยไม่แย่งการหมุนกล้องจากผู้ใช้
+- **กฎบังคับอัตโนมัติและชุดทดสอบ:**
+  - อัปเดต `.agents/skills/st-orchestrator/SKILL.md` (Step 4) และ `references/multi-agent-orchestrator.md` (Section 8) เป็นโหมดซิงก์อัตโนมัติครบทั้ง 3 ช่วง (`dispatch` -> `phase reviewing` -> `phase done`)
+  - เพิ่มชุดทดสอบ `tests/office-bridge.test.js` และเพิ่ม 2 ชุดทดสอบใหม่ใน `projects/nongton-office/tests/office.test.mjs` (`14/14` Office Tests + `31/31` Root Tests + `106/106` Evals)
+
 ## [2026-12-17] ผสานระบบ 10 ทีม + Dynamic Squad เข้ากับหมู่บ้าน 3D โฉมใหม่อย่างสมบูรณ์ (Office v0.10.1)
 - สำรองไฟล์เป้าหมายไว้ที่ `.storage/.backups/20261217-2248/`
 - **ปรับโครงสร้างผังถนนและสะพานหมู่บ้าน (`v0.10.0`):** เดินระบบถนนหินขอบนูน (`add_cobble_road`) เชื่อมครบทุกอาคารพร้อมชานพักหน้าประตูทั้ง 4 หลัง, บันไดมุขศาลากลาง, ลำธารโค้งจากมุม NW พร้อมสะพานตั้งฉาก `90°` 3 แห่ง, ย้ายบันได Creative Hub ไปผนังหลังซ้าย (`x = -11.35`), และปรับแสงกลางคืนให้อบอุ่นอ่านง่าย

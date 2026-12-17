@@ -69,7 +69,15 @@ export function createEmptyStatus(teamIds) {
   for (const teamId of teamIds) {
     teams[teamId] = { state: "idle", task: "", activeCrew: [] };
   }
-  return { version: 2, updatedAt: new Date(0).toISOString(), mission: "", teams };
+  return {
+    version: 2,
+    updatedAt: new Date(0).toISOString(),
+    mission: "",
+    phase: "idle",
+    primaryTeamId: "",
+    focusZone: "all",
+    teams
+  };
 }
 
 export function normalizeOfficeStatus(rawStatus, teamIds) {
@@ -82,6 +90,9 @@ export function normalizeOfficeStatus(rawStatus, teamIds) {
     baseStatus.teams[teamId] = normalizeTeamEntry(rawTeams[teamId]);
   }
   baseStatus.mission = clipText(rawStatus.mission, MAX_MISSION_LENGTH);
+  baseStatus.phase = clipText(rawStatus.phase || "", 24) || (countActiveTeams(baseStatus) > 0 ? "working" : "idle");
+  baseStatus.primaryTeamId = teamIds.includes(rawStatus.primaryTeamId) ? rawStatus.primaryTeamId : "";
+  baseStatus.focusZone = clipText(rawStatus.focusZone || "", 24) || "all";
   baseStatus.updatedAt = typeof rawStatus.updatedAt === "string" ? rawStatus.updatedAt : baseStatus.updatedAt;
   return baseStatus;
 }
@@ -166,4 +177,30 @@ export function countActiveCrew(officeStatus) {
     (runningTotal, teamEntry) => runningTotal + (Array.isArray(teamEntry.activeCrew) ? teamEntry.activeCrew.length : 0),
     0
   );
+}
+
+export function shouldScheduleAutoIdle(officeStatus) {
+  const activeEntries = Object.values(officeStatus?.teams || {}).filter((teamEntry) => teamEntry.state !== "idle");
+  if (activeEntries.length === 0) {
+    return false;
+  }
+  return activeEntries.every((teamEntry) => teamEntry.state === "done");
+}
+
+export function resolveAutoFocusZone(previousStatus, nextStatus, validZones) {
+  if (!nextStatus || nextStatus.updatedAt === previousStatus?.updatedAt) {
+    return null;
+  }
+  const nextActive = countActiveTeams(nextStatus);
+  const prevActive = previousStatus ? countActiveTeams(previousStatus) : 0;
+  if (nextActive === 0 && prevActive > 0) {
+    return "all";
+  }
+  if (nextStatus.phase === "done") {
+    return "all";
+  }
+  if (nextStatus.focusZone && validZones.includes(nextStatus.focusZone) && nextStatus.focusZone !== "all") {
+    return nextStatus.focusZone;
+  }
+  return null;
 }

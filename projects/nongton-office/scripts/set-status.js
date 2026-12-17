@@ -8,14 +8,23 @@ const WORKSPACE_ROOT = path.resolve(PROJECT_ROOT, "..", "..");
 const DEFAULT_STATUS_PATH = path.join(WORKSPACE_ROOT, ".nongton-core", "context", "office-status.json");
 const ROSTER_PATH = path.join(PROJECT_ROOT, "config", "team-roster.json");
 
+const { dispatchPromptToOffice, transitionOfficePhase } = require(path.join(
+  WORKSPACE_ROOT,
+  ".nongton-core",
+  "lib",
+  "office-bridge"
+));
+
 function parseCliFlags(rawArgs) {
-  const parsed = { reset: false, demo: false, file: DEFAULT_STATUS_PATH };
+  const parsed = { reset: false, demo: false, noLaunch: false, file: DEFAULT_STATUS_PATH };
   for (let idx = 0; idx < rawArgs.length; idx += 1) {
     const token = rawArgs[idx];
     if (token === "--reset") {
       parsed.reset = true;
     } else if (token === "--demo") {
       parsed.demo = true;
+    } else if (token === "--no-launch") {
+      parsed.noLaunch = true;
     } else if (token.startsWith("--") && idx + 1 < rawArgs.length) {
       parsed[token.slice(2)] = rawArgs[idx + 1];
       idx += 1;
@@ -104,6 +113,24 @@ async function runCli() {
   const teamIds = roster.members.map((member) => member.id);
   const flags = parseCliFlags(process.argv.slice(2));
   const current = statusModule.normalizeOfficeStatus(readJsonSafe(flags.file), teamIds);
+
+  if (flags.prompt) {
+    const outcome = dispatchPromptToOffice(flags.prompt, WORKSPACE_ROOT, {
+      statusPath: flags.file,
+      noLaunch: flags.noLaunch
+    });
+    process.stdout.write(
+      `Dispatched "${outcome.plan.intent}" to ${flags.file} (primary=${outcome.statusDoc.primaryTeamId}, zone=${outcome.statusDoc.focusZone})\n`
+    );
+    return;
+  }
+  if (flags.phase) {
+    const outcome = transitionOfficePhase(flags.phase, flags.task || "", WORKSPACE_ROOT, {
+      statusPath: flags.file
+    });
+    process.stdout.write(`Transitioned ${flags.file} to phase=${outcome.statusDoc.phase}\n`);
+    return;
+  }
 
   let nextStatus;
   if (flags.demo) {

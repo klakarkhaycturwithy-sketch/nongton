@@ -8,7 +8,7 @@ import {
 import { renderOrgPanel, renderGroupedTeamModal } from "./org-panel-view.mjs";
 import { VILLAGE_ZONE_LABELS } from "./village-map.mjs";
 import { getCopy } from "../i18n/translations.mjs";
-import { countActiveTeams, countActiveCrew } from "../domain/status-model.mjs";
+import { countActiveTeams, countActiveCrew, resolveAutoFocusZone } from "../domain/status-model.mjs";
 
 const STATE_COLORS = Object.freeze({
   working: "#2563EB",
@@ -335,6 +335,10 @@ async function bootstrapVillage() {
   state.engine.ensureRosterRigs(state.roster);
   state.sim = createVillageSimulation(state.roster, initialBundle.layout, state.engine.modelRoot);
   syncVillageStatus(state.sim, state.officeStatus);
+  const initialFocusZone = resolveAutoFocusZone(null, state.officeStatus, VILLAGE_FOCUS_ITEMS);
+  if (initialFocusZone) {
+    state.engine.setFocusPreset(initialFocusZone);
+  }
 
   document.body.classList.toggle("widget-mode", state.widgetMode);
   syncResize();
@@ -347,8 +351,13 @@ async function bootstrapVillage() {
   }, 30000);
 
   window.officeApi.onStatusChanged((nextStatus) => {
+    const previousStatus = state.officeStatus;
     state.officeStatus = nextStatus;
     syncVillageStatus(state.sim, nextStatus);
+    const autoZone = resolveAutoFocusZone(previousStatus, nextStatus, VILLAGE_FOCUS_ITEMS);
+    if (autoZone && state.engine) {
+      state.engine.setFocusPreset(autoZone);
+    }
     renderHudText();
   });
   window.officeApi.onWidgetModeChanged((nextWidgetMode) => {

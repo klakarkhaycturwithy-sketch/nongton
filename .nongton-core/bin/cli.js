@@ -8,6 +8,7 @@ const {
   runMemoryHygiene
 } = require("../lib/memory-hygiene");
 const { runEvalSuite } = require("../lib/routing-eval");
+const { dispatchPromptToOffice, transitionOfficePhase } = require("../lib/office-bridge");
 const {
   copySelectedAgentsFolder,
   generateLosslessBundles,
@@ -692,6 +693,39 @@ function runSmartSingleCommand(targetDir, installOptions) {
   runStatusCommand(targetDir);
 }
 
+function runDispatchCommand(targetDir, promptParts, options) {
+  const promptText = promptParts.join(" ").trim();
+  if (!promptText) {
+    console.error("\n[ERROR] Missing prompt text. Usage: nongton dispatch \"<prompt>\" [--no-launch]\n");
+    process.exitCode = 1;
+    return;
+  }
+  const outcome = dispatchPromptToOffice(promptText, targetDir, { noLaunch: options.noLaunch });
+  const activeHeads = Object.entries(outcome.statusDoc.teams)
+    .filter(([, entry]) => entry.state !== "idle")
+    .map(([teamId]) => teamId);
+  console.log(
+    `[office-sync] dispatched "${outcome.plan.intent}" -> primary=${outcome.statusDoc.primaryTeamId} (zone=${outcome.statusDoc.focusZone}) | teams=[${activeHeads.join(", ")}] | app=${outcome.launchState.reason}`
+  );
+}
+
+function runPhaseCommand(targetDir, phaseParts) {
+  const phaseName = (phaseParts[0] || "").trim();
+  const summaryText = phaseParts.slice(1).join(" ").trim();
+  if (!phaseName) {
+    console.error("\n[ERROR] Missing phase. Usage: nongton phase <reviewing|done|idle> [\"<summary>\"]\n");
+    process.exitCode = 1;
+    return;
+  }
+  try {
+    const outcome = transitionOfficePhase(phaseName, summaryText, targetDir);
+    console.log(`[office-sync] phase=${outcome.statusDoc.phase} -> ${outcome.statusFile}`);
+  } catch (phaseError) {
+    console.error(`\n[ERROR] ${phaseError.message}\n`);
+    process.exitCode = 1;
+  }
+}
+
 function printHelpBanner() {
   console.log(`
 nongton v${PACKAGE_META.version} — Personal Assistant AI Agent & Multi-Domain Expert Hub
@@ -706,6 +740,8 @@ Commands & Flags:
   update                                  Back up existing files to .storage/.backups/ and update
   bundle                                  Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
   status / doctor / eval / hygiene        Check readiness, health, evals, and prune backups (>10) + summarize memory
+  dispatch "<prompt>" [--no-launch]       Auto-route prompt to matched teams & sync Nongton Office 3D live
+  phase <reviewing|done|idle> ["<msg>"]   Transition active teams to reviewing (+QA), done (15s celebrate), or idle
   --version                               Print version
 
 Windows PowerShell Tip:
@@ -725,18 +761,19 @@ const ALLOWED_CLI_FLAGS = new Set([
   "--bundle",
   "--with-external-skills",
   "--dry-run",
-  "--purge-deleted"
+  "--purge-deleted",
+  "--no-launch"
 ]);
 
 function parseCliInvocation(cliArgs) {
   const flagList = cliArgs.filter((argValue) => argValue.startsWith("-"));
   const invalidFlag = flagList.find((flagName) => !ALLOWED_CLI_FLAGS.has(flagName));
   if (invalidFlag) {
-    return { commandName: invalidFlag, targetArg: "", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false };
+    return { commandName: invalidFlag, targetArg: "", extraArgs: [], hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false, noLaunch: false };
   }
   const flagSet = new Set(flagList);
   if (flagSet.has("--lite") && flagSet.has("--full")) {
-    return { commandName: "--lite+--full", targetArg: "", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false };
+    return { commandName: "--lite+--full", targetArg: "", extraArgs: [], hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false, noLaunch: false };
   }
   const positionals = cliArgs.filter((argValue) => !argValue.startsWith("-"));
   const metaCommands = new Set(["--version", "-v", "version", "--help", "-h", "help"]);
@@ -745,6 +782,7 @@ function parseCliInvocation(cliArgs) {
   return {
     commandName,
     targetArg: positionals[1] || "",
+    extraArgs: positionals.slice(1),
     hasForceFlag: flagSet.has("--force"),
     liteMode: flagSet.has("--lite"),
     fullMode: flagSet.has("--full"),
@@ -752,13 +790,13 @@ function parseCliInvocation(cliArgs) {
     withBundle: flagSet.has("--bundle"),
     withExternalSkills: flagSet.has("--with-external-skills"),
     dryRun: flagSet.has("--dry-run"),
-    purgeDeleted: flagSet.has("--purge-deleted")
+    purgeDeleted: flagSet.has("--purge-deleted"),
+    noLaunch: flagSet.has("--no-launch")
   };
 }
 
 function main() {
   const parsedArgs = parseCliInvocation(process.argv.slice(2));
-  const targetDir = parsedArgs.targetArg ? path.resolve(parsedArgs.targetArg) : process.cwd();
   const metaHandlers = {
     "--version": () => console.log(PACKAGE_META.version),
     "-v": () => console.log(PACKAGE_META.version),
@@ -771,6 +809,15 @@ function main() {
     metaHandlers[parsedArgs.commandName]();
     return;
   }
+  if (parsedArgs.commandName === "dispatch") {
+    runDispatchCommand(process.cwd(), parsedArgs.extraArgs, { noLaunch: parsedArgs.noLaunch });
+    return;
+  }
+  if (parsedArgs.commandName === "phase") {
+    runPhaseCommand(process.cwd(), parsedArgs.extraArgs);
+    return;
+  }
+  const targetDir = parsedArgs.targetArg ? path.resolve(parsedArgs.targetArg) : process.cwd();
   const installOptions = {
     hasForceFlag: parsedArgs.hasForceFlag,
     liteMode: parsedArgs.liteMode,
