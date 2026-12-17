@@ -324,6 +324,26 @@ function quitApp() {
   app.quit();
 }
 
+function readMissionLogEntries() {
+  const logPath = path.join(runtime.settings.workspaceRoot, ".nongton-core", "context", "mission-log.json");
+  if (!fs.existsSync(logPath)) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(logPath, "utf8"));
+    return Array.isArray(parsed?.entries) ? parsed.entries.slice(0, 20) : [];
+  } catch (readError) {
+    process.stderr.write(`mission-log read warning: ${readError.message}\n`);
+    return [];
+  }
+}
+
+function broadcastMissionLog() {
+  if (runtime.mainWindow && !runtime.mainWindow.isDestroyed()) {
+    runtime.mainWindow.webContents.send("office:mission-log-changed", readMissionLogEntries());
+  }
+}
+
 function startStatusWatcher() {
   if (runtime.watcher) {
     runtime.watcher.close();
@@ -331,6 +351,11 @@ function startStatusWatcher() {
   const contextDir = path.dirname(activeStatusPath());
   fs.mkdirSync(contextDir, { recursive: true });
   runtime.watcher = fs.watch(contextDir, (_eventType, filename) => {
+    if (filename === "mission-log.json") {
+      clearTimeout(runtime.debounceTimer);
+      runtime.debounceTimer = setTimeout(() => broadcastMissionLog(), 120);
+      return;
+    }
     if (filename && filename !== "office-status.json") {
       return;
     }
@@ -345,6 +370,7 @@ function registerIpcHandlers() {
     layout: runtime.villageLayout,
     status: runtime.currentStatus,
     agentRegistry: readBackendRegistry(),
+    missionLog: readMissionLogEntries(),
     widgetMode: runtime.widgetMode
   }));
   ipcMain.handle("office:load-glb", () => {

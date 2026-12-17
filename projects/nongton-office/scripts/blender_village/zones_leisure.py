@@ -5,7 +5,8 @@ from .primitives import (
     add_fence_run,
     add_picnic_table,
     add_beanbag,
-    add_hinged_door
+    add_hinged_door,
+    add_rooftop_sign
 )
 
 
@@ -25,6 +26,7 @@ def build_recreation_cottage(mats, anim_col):
     add_box(col, "Lng_PostFR", (lx + 4.98, ly - 2.6, 2.42), (0.28, 0.28, 3.6), mats["wood_dark"])
     add_box(col, "Lng_RoofBack", (lx, ly + 2.2, 4.9), (11.0, 4.2, 0.24), mats["slate"], rot_euler=(0.40, 0.0, 0.0))
     add_box(col, "Lng_RoofBeamF", (lx, ly - 2.55, 4.18), (10.4, 0.22, 0.24), mats["wood_dark"])
+    add_rooftop_sign(col, "Sign_Lounge", (lx, ly - 2.55, 4.30), 2.4, mats["sign_lounge"], mats)
     for idx in range(6):
         add_box(col, f"Lng_Rafter{idx}", (lx - 4.2 + idx * 1.68, ly - 0.1, 4.45), (0.16, 5.2, 0.16), mats["wood_mid"], rot_euler=(-0.12, 0.0, 0.0))
     add_box(col, "Lng_PoolBase", (lx - 0.4, ly + 1.4, 1.30), (2.75, 1.52, 0.24), mats["wood_mid"])
@@ -60,6 +62,7 @@ def build_sky_garden_zone(mats, anim_col):
     add_box(col, "Sky_CliffWall", (gx, gy, gz * 0.5), (12.8, 9.8, gz), mats["cliff"])
     add_box(col, "Sky_PatioFloor", (gx, gy, gz + 0.06), (12.4, 9.4, 0.12), mats["concrete"])
     add_fence_run(col, "Sky_RailS", (gx - 4.2, gy - 4.65), (gx + 6.1, gy - 4.65), gz + 0.12, mats, height=0.86)
+    add_rooftop_sign(col, "Sign_Garden", (gx + 1.0, gy - 4.65, gz + 0.98), 2.4, mats["sign_garden"], mats)
     add_fence_run(col, "Sky_RailW", (gx - 6.1, gy - 2.6), (gx - 6.1, gy + 4.65), gz + 0.12, mats, height=0.86)
     add_fence_run(col, "Sky_RailN", (gx - 6.1, gy + 4.65), (gx + 6.1, gy + 4.65), gz + 0.12, mats, height=0.86)
     add_fence_run(col, "Sky_RailE", (gx + 6.1, gy - 4.65), (gx + 6.1, gy + 4.65), gz + 0.12, mats, height=0.86)

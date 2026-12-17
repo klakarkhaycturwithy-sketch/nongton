@@ -1,5 +1,15 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-18] อัปเกรด Core v4.2 (`WF-07`/`WF-08` + Memory Hygiene) & หมู่บ้าน 3D `v0.15.0` (เสียงแจ้งเตือน + ป้ายอาคาร 3D + เรือลำธาร + ประวัติงาน)
+- **Multi-Agent Core v4.2 (`.nongton-core/`):**
+  - เพิ่ม 2 เวิร์กโฟลว์มาตรฐานใหม่: `WF-07: media-production-pipeline.md` (`media-lead`) และ `WF-08: marketing-launch-campaign.md` (`marketing-lead`) รวมเป็น **8 Reusable Workflows** พร้อมเชื่อมใน `routing-matrix.json`, `workflows/README.md`, และ `SKILL.md`
+  - อัปเดต `BACKLOG.md` (ปิด `B-28`..`B-30`) และรัน `cli.js hygiene` เก็บ `.storage/.backups/` เหลือ `10` ชุดล่าสุด (ย้ายชุดเก่าลง `.storage/_to_delete/`) พร้อมอัปเดต Snapshot ใน `PROJECT_MEMORY.md`
+- **Nongton Office 3D `v0.15.0` (`projects/nongton-office/`):**
+  - เพิ่ม `sound-engine.mjs` (Web Audio API ปลอดไฟล์ลิขสิทธิ์) พร้อมปุ่ม `เสียง: เปิด / ปิด` เล่นเสียงแจ้งเตือนนุ่มๆ ตอนรับงาน (`dispatch`) และเสียงกระดิ่งฉลองตอนขึ้นป้าย **"งานเสร็จแล้ว!"**
+  - ปั้นป้ายชื่ออาคาร 3D (`DEV`, `STUDIO`, `HALL`, `LOUNGE`, `GARDEN`) บนหลังคาทั้ง 5 หลัง, เรือพายไม้พร้อมไม้พายในลำธาร, และกระบะสวนดอกไม้ 4 จุดรอบลานน้ำพุ (`1,997` ชิ้นส่วนใน `nongton-village.glb`)
+  - เพิ่มแผง **ประวัติงาน (Read-Only Activity Log)** บันทึกทุกงานจาก Antigravity ลง `.nongton-core/context/mission-log.json` อัตโนมัติ
+- **การตรวจรับ:** ผ่าน Office Unit Tests `19/19`, Root Tests `32/32`, Evals `106/106`, และ `gk_claim_done` (`0 violations`)
+
 ## [2026-12-18] ถอดระบบสั่งงานในแอป + เด้งแอปพร้อมแจ้งเตือนกลางจอ "งานเสร็จแล้ว!" + แพ็กเกจ Multi-Agent ล้วน + เปิดอัตโนมัติตอนเปิดคอม (Office v0.14.0)
 - สำรองไฟล์เป้าหมายไว้ที่ `.storage/.backups/20261218-0044/` และย้ายโมดูลสั่งงานในแอปเดิม (`command-engine.js`, `command-center.mjs`) ไปเก็บถาวรใน `.storage/_archive/in-app-command-v0.13.0/` (ไม่ลบไฟล์)
 - **เด้งแอปอัตโนมัติ + ป้ายแจ้งเตือนกลางจอเมื่อจบงาน (`main.js` + `office-bridge.js` + `ui-controller.mjs` + `index.html`):**

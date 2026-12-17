@@ -806,3 +806,101 @@ body.widget-mode .floor-bar {
   margin-top: 4px;
   min-width: 110px;
 }
+
+.log-drawer {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: min(390px, calc(100% - 24px));
+  max-height: calc(100% - 76px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+  z-index: 15;
+  overflow: hidden;
+}
+
+.log-drawer.hidden,
+body.widget-mode .log-drawer,
+body.widget-mode #btn-log {
+  display: none;
+}
+
+.log-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.log-drawer-head h2 {
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  max-height: 280px;
+}
+
+.log-empty {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 12px 4px;
+}
+
+.log-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+}
+
+.log-entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.log-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #DBEAFE;
+  color: var(--accent);
+}
+
+.log-badge-done {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.log-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.log-mission {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.log-teams {
+  font-size: 10px;
+  color: var(--text-muted);
+}

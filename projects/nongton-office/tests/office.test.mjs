@@ -602,3 +602,20 @@ test("center Done notification triggers on fresh completion and in-app command U
   assert.equal(shouldShowDoneBanner(doneStatus, idleStatus), false);
   assert.equal(shouldShowDoneBanner(null, doneStatus), true);
 });
+
+test("v0.15.0 rooftop sign textures exist and sound engine toggles cleanly without browser AudioContext", async () => {
+  const texDir = path.join(PROJECT_ROOT, "assets", "models", "textures");
+  for (const signName of ["sign_dev.png", "sign_creative.png", "sign_townhall.png", "sign_lounge.png", "sign_garden.png"]) {
+    assert.ok(fs.existsSync(path.join(texDir, signName)), `Missing rooftop sign texture: ${signName}`);
+  }
+  const { createVillageSoundEngine, DONE_CHIME_NOTES, DISPATCH_CHIME_NOTES } = await import(
+    "../src/renderer/sound-engine.mjs"
+  );
+  assert.equal(DONE_CHIME_NOTES.length, 4);
+  assert.equal(DISPATCH_CHIME_NOTES.length, 2);
+  const sound = createVillageSoundEngine();
+  assert.equal(sound.isEnabled(), true);
+  assert.equal(sound.toggle(), false);
+  assert.equal(sound.playDoneChime(), false);
+  assert.equal(sound.toggle(), true);
+});

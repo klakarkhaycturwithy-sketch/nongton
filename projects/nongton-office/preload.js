@@ -11,6 +11,11 @@ contextBridge.exposeInMainWorld("officeApi", {
     ipcRenderer.on("office:status-changed", wrapped);
     return () => ipcRenderer.removeListener("office:status-changed", wrapped);
   },
+  onMissionLogChanged: (listener) => {
+    const wrapped = (_event, logEntries) => listener(logEntries);
+    ipcRenderer.on("office:mission-log-changed", wrapped);
+    return () => ipcRenderer.removeListener("office:mission-log-changed", wrapped);
+  },
   onWidgetModeChanged: (listener) => {
     const wrapped = (_event, widgetFlag) => listener(widgetFlag);
     ipcRenderer.on("office:widget-mode-changed", wrapped);

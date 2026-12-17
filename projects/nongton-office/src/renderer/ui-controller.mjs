@@ -8,6 +8,7 @@ import {
 import { renderOrgPanel, renderGroupedTeamModal } from "./org-panel-view.mjs";
 import { VILLAGE_ZONE_LABELS } from "./village-map.mjs";
 import { shouldShowActorBubble, formatCompactBubble, declutterScreenLabels } from "./label-layout.mjs";
+import { createVillageSoundEngine } from "./sound-engine.mjs";
 import { getCopy } from "../i18n/translations.mjs";
 import {
   countActiveTeams,
@@ -31,13 +32,16 @@ const state = {
   widgetMode: false,
   showLabels: true,
   orgPanelOpen: false,
+  logDrawerOpen: false,
   focusedDeptId: null,
   selectedId: null,
   roster: null,
   agentRegistry: null,
   officeStatus: null,
+  missionLog: [],
   engine: null,
   sim: null,
+  sound: createVillageSoundEngine(),
   doneAlertVisible: false,
   tagMap: new Map(),
   lastTime: performance.now(),
@@ -58,7 +62,13 @@ const dom = {
   timeBtn: document.getElementById("btn-time"),
   camBtn: document.getElementById("btn-cam"),
   outlineBtn: document.getElementById("btn-outline"),
+  soundBtn: document.getElementById("btn-sound"),
   orgBtn: document.getElementById("btn-org"),
+  logBtn: document.getElementById("btn-log"),
+  logDrawer: document.getElementById("log-drawer"),
+  logTitle: document.getElementById("log-title"),
+  logList: document.getElementById("log-list"),
+  closeLogBtn: document.getElementById("btn-close-log"),
   doneOverlay: document.getElementById("done-alert-overlay"),
   doneTitle: document.getElementById("done-alert-title"),
   doneMission: document.getElementById("done-alert-mission"),
@@ -247,6 +257,54 @@ function refreshOrgPanelView() {
   });
 }
 
+function formatLogClock(isoString) {
+  const parsed = new Date(isoString);
+  if (Number.isNaN(parsed.getTime())) {
+    return "";
+  }
+  const pad = (num) => String(num).padStart(2, "0");
+  return `${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
+}
+
+function renderMissionLogDrawer() {
+  dom.logDrawer.classList.toggle("hidden", !state.logDrawerOpen);
+  if (!state.logDrawerOpen) {
+    return;
+  }
+  const copy = getCopy(state.lang);
+  dom.logTitle.textContent = copy.logTitle;
+  dom.closeLogBtn.textContent = copy.close;
+  dom.logList.replaceChildren();
+  if (state.missionLog.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "log-empty";
+    empty.textContent = copy.logEmpty;
+    dom.logList.appendChild(empty);
+    return;
+  }
+  for (const entry of state.missionLog) {
+    const row = document.createElement("article");
+    row.className = "log-entry";
+    const head = document.createElement("div");
+    head.className = "log-entry-head";
+    const badge = document.createElement("span");
+    badge.className = entry.phase === "done" ? "log-badge log-badge-done" : "log-badge";
+    badge.textContent = entry.phase === "done" ? copy.states.done : copy.states.working;
+    const clock = document.createElement("span");
+    clock.className = "log-time";
+    clock.textContent = formatLogClock(entry.timestamp);
+    head.append(badge, clock);
+    const body = document.createElement("p");
+    body.className = "log-mission";
+    body.textContent = entry.mission || copy.doneAlertFallback;
+    const teamLine = document.createElement("span");
+    teamLine.className = "log-teams";
+    teamLine.textContent = (entry.teams || []).join(" · ");
+    row.append(head, body, teamLine);
+    dom.logList.appendChild(row);
+  }
+}
+
 function renderDoneAlertOverlay() {
   dom.doneOverlay.classList.toggle("hidden", !state.doneAlertVisible);
   if (!state.doneAlertVisible || !state.officeStatus) {
@@ -280,6 +338,7 @@ function renderHudText() {
     ? `${copy.activeTeams}: ${activeCount}/${totalHeads} · ${copy.activeCrew}: ${crewCount}`
     : `${copy.activeTeams}: ${activeCount}/${totalHeads}`;
   dom.orgBtn.textContent = copy.orgPanelBtn;
+  dom.logBtn.textContent = copy.logBtn;
   dom.widgetBtn.textContent = state.widgetMode ? copy.fullMode : copy.widgetMode;
   dom.langBtn.textContent = state.lang.toUpperCase();
   dom.teamBtn.textContent = copy.meetTeam;
@@ -293,11 +352,14 @@ function renderHudText() {
     dom.camBtn.textContent = state.engine.getCameraMode() === "ortho" ? "Iso 3D" : "Free 3D";
     dom.outlineBtn.classList.toggle("active", state.engine.isOutlineEnabled());
     dom.outlineBtn.textContent = state.engine.isOutlineEnabled() ? "Outline" : "No Line";
+    dom.soundBtn.classList.toggle("active", state.sound.isEnabled());
+    dom.soundBtn.textContent = state.sound.isEnabled() ? copy.soundOn : copy.soundOff;
     renderFocusButtons();
   }
   renderInspectorCard();
   refreshOrgPanelView();
   renderDoneAlertOverlay();
+  renderMissionLogDrawer();
 }
 
 function renderInspectorCard() {
@@ -378,9 +440,22 @@ function wireControls() {
       renderInspectorCard();
     }
   });
+  window.addEventListener("pointerdown", () => state.sound.unlockOnInteraction(), { once: true });
   dom.doneDismissBtn.addEventListener("click", () => {
     state.doneAlertVisible = false;
     renderDoneAlertOverlay();
+  });
+  dom.soundBtn.addEventListener("click", () => {
+    state.sound.toggle();
+    renderHudText();
+  });
+  dom.logBtn.addEventListener("click", () => {
+    state.logDrawerOpen = !state.logDrawerOpen;
+    renderMissionLogDrawer();
+  });
+  dom.closeLogBtn.addEventListener("click", () => {
+    state.logDrawerOpen = false;
+    renderMissionLogDrawer();
   });
   dom.orgBtn.addEventListener("click", () => {
     state.orgPanelOpen = !state.orgPanelOpen;
@@ -427,6 +502,7 @@ async function bootstrapVillage() {
   state.roster = initialBundle.roster;
   state.agentRegistry = initialBundle.agentRegistry || null;
   state.officeStatus = initialBundle.status;
+  state.missionLog = initialBundle.missionLog || [];
   state.widgetMode = Boolean(initialBundle.widgetMode);
   state.doneAlertVisible = shouldShowDoneBanner(null, state.officeStatus);
 
@@ -455,14 +531,22 @@ async function bootstrapVillage() {
     syncVillageStatus(state.sim, nextStatus);
     if (shouldShowDoneBanner(previousStatus, nextStatus)) {
       state.doneAlertVisible = true;
+      state.sound.playDoneChime();
     } else if (nextStatus.phase !== "done") {
       state.doneAlertVisible = false;
+      if (previousStatus && nextStatus.updatedAt !== previousStatus.updatedAt && countActiveTeams(nextStatus) > 0) {
+        state.sound.playDispatchChime();
+      }
     }
     const autoZone = resolveAutoFocusZone(previousStatus, nextStatus, VILLAGE_FOCUS_ITEMS);
     if (autoZone && state.engine) {
       state.engine.setFocusPreset(autoZone);
     }
     renderHudText();
+  });
+  window.officeApi.onMissionLogChanged((logEntries) => {
+    state.missionLog = Array.isArray(logEntries) ? logEntries : [];
+    renderMissionLogDrawer();
   });
   window.officeApi.onWidgetModeChanged((nextWidgetMode) => {
     state.widgetMode = nextWidgetMode;

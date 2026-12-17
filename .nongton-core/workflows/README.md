@@ -1,6 +1,6 @@
 # Multi-Agent Workflows Index (Model-Agnostic v3.0)
 
-> เวิร์กโฟลว์มาตรฐานทั้ง 6 ชุดนี้ออกแบบให้ใช้งานซ้ำได้จริงกับทุกงานสำคัญของ `nongton` โดยใช้โปรไฟล์ Sub-Agent ใน `.nongton-core/agents/*.md`, สัญญา `handoff-schema.md`, ระดับความสามารถ (`fast-high` / `deep-high`), และความจำบทเรียน `.nongton-core/context/LESSONS_LEARNED.md`
+> เวิร์กโฟลว์มาตรฐานทั้ง 8 ชุดนี้ออกแบบให้ใช้งานซ้ำได้จริงกับทุกงานสำคัญของ `nongton` โดยใช้โปรไฟล์ Sub-Agent ใน `.nongton-core/agents/*.md`, สัญญา `handoff-schema.md`, ระดับความสามารถ (`fast-high` / `deep-high`), และความจำบทเรียน `.nongton-core/context/LESSONS_LEARNED.md`
 
 ---
 
@@ -14,6 +14,8 @@
 | **WF-04** | `web-vertical-slice.md` | งานออกแบบและสร้างเว็บไซต์/เว็บแอป (`HTML/CSS/JS` หรือ `Next.js/React + Vercel + Supabase`) | `Lead & web-lead (Stack Pick + Tokens) -> Parallel UX/Arch/Copy -> Vertical Slice Builder -> Critic (WCAG/CWV/Sec) -> QA` |
 | **WF-05** | `game-prototype-playtest.md` | งานออกแบบเกมและสร้างต้นแบบ (`Roblox Luau+Rojo` หรือทางเลือกเริ่มต้นง่าย) | `Lead & game-hub-lead (Core Loop + Tool Pick) -> Parallel Arch/HUD/License -> MVP Builder -> Critic (Balance/Exploit) -> Playtest QA` |
 | **WF-06** | `study-notes-slides-academic.md` | งานเรียน: สรุปเลกเชอร์ EN->TH อ่านสอบ, วางโครงสไลด์นำเสนอ, หรือรายงานวิชาการพร้อม Citation | `Lead & academic-lead (Rubric/Outline) -> Parallel Research & Draft -> Fact/Citation Audit & Claim Ledger -> Critic -> Close-Out` |
+| **WF-07** | `media-production-pipeline.md` | งานตัดต่อวิดีโอ, สคริปต์ Hook, สตอรี่บอร์ด, ซับไตเติล Safe Area, เกรดสี, มิกซ์เสียง `-14 LUFS`, และ FFmpeg | `Lead & media-lead (Spec) -> Parallel Script/Storyboard -> Rough Cut & B-Roll -> Subtitles/Color -> Audio -14 LUFS & Render -> Critic/QA` |
+| **WF-08** | `marketing-launch-campaign.md` | งานวางกลยุทธ์ช่อง, คิดชื่อคลิป/ปก CTR, YouTube/TikTok SEO, แตกคลิปสั้น Shorts, และวิเคราะห์ Retention | `Lead & marketing-lead (Positioning) -> Titles/Thumbnail/SEO -> Shorts & Social Copy -> Launch Calendar -> Retention & Claim Critic` |
 
 ---
 

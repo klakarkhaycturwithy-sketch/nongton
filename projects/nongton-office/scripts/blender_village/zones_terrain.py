@@ -10,6 +10,8 @@ from .primitives import (
     add_picnic_table,
     add_beanbag,
     add_arch_bridge,
+    add_creek_rowboat,
+    add_flower_planter,
     make_material
 )
 
@@ -192,6 +194,15 @@ def build_village_foliage(col, anim_col, mats):
     ]
     for idx, (bx, by, bz, sc, fl) in enumerate(bushes):
         add_bush(col, f"VBush{idx}", (bx, by, bz), sc, mats, flower_hex=fl)
+    add_creek_rowboat(col, (-13.1, 8.2, 0.16), 0.28, mats)
+    planters = [
+        ("PlazaFl_NW", (-4.8, -1.2, 0.06), "#F472B6"),
+        ("PlazaFl_NE", (4.8, -8.8, 0.06), "#F59E0B"),
+        ("PlazaFl_SW", (-4.8, -11.4, 0.06), "#38BDF8"),
+        ("PlazaFl_SE", (5.2, -0.4, 0.06), "#FB7185")
+    ]
+    for p_name, p_pos, p_hex in planters:
+        add_flower_planter(col, p_name, p_pos, p_hex, mats)
 
 
 def build_terrain_and_commons(mats):

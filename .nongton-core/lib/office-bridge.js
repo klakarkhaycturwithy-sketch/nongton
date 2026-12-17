@@ -273,10 +273,44 @@ function defaultStatusPath(targetDir) {
   return path.join(targetDir, ".nongton-core", "context", "office-status.json");
 }
 
+function defaultMissionLogPath(targetDir) {
+  return path.join(targetDir, ".nongton-core", "context", "mission-log.json");
+}
+
+function appendMissionLogEntry(targetDir, logEntry, options = {}) {
+  if (options.statusPath) {
+    return;
+  }
+  const logPath = defaultMissionLogPath(targetDir);
+  const currentLog = readJsonSafe(logPath);
+  const existingEntries = Array.isArray(currentLog?.entries) ? currentLog.entries : [];
+  const nextDoc = {
+    version: 1,
+    updatedAt: logEntry.timestamp,
+    entries: [logEntry, ...existingEntries].slice(0, 30)
+  };
+  writeJsonAtomic(logPath, nextDoc);
+}
+
 function dispatchPromptToOffice(promptText, targetDir, options = {}) {
   const statusFile = options.statusPath || defaultStatusPath(targetDir);
   const { statusDoc, plan } = buildDispatchedStatus(promptText, targetDir);
   writeJsonAtomic(statusFile, statusDoc);
+  const activeTeams = Object.entries(statusDoc.teams)
+    .filter(([, entry]) => entry.state !== "idle")
+    .map(([teamId]) => teamId);
+  appendMissionLogEntry(
+    targetDir,
+    {
+      timestamp: statusDoc.updatedAt,
+      phase: "working",
+      mission: statusDoc.mission,
+      primaryTeamId: statusDoc.primaryTeamId,
+      focusZone: statusDoc.focusZone,
+      teams: activeTeams
+    },
+    options
+  );
   const launchState = ensureOfficeAppRunning(targetDir, options);
   return { statusFile, statusDoc, plan, launchState };
 }
@@ -286,6 +320,23 @@ function transitionOfficePhase(phaseName, summaryText, targetDir, options = {}) 
   const currentDoc = readJsonSafe(statusFile);
   const nextDoc = applyLifecyclePhase(currentDoc, phaseName, summaryText);
   writeJsonAtomic(statusFile, nextDoc);
+  if (nextDoc.phase === "done") {
+    const doneTeams = Object.entries(nextDoc.teams)
+      .filter(([, entry]) => entry.state === "done")
+      .map(([teamId]) => teamId);
+    appendMissionLogEntry(
+      targetDir,
+      {
+        timestamp: nextDoc.updatedAt,
+        phase: "done",
+        mission: clipText(summaryText || nextDoc.mission || "งานเสร็จสมบูรณ์", MAX_MISSION_LEN),
+        primaryTeamId: nextDoc.primaryTeamId || "office-lead",
+        focusZone: "all",
+        teams: doneTeams
+      },
+      options
+    );
+  }
   const launchState = nextDoc.phase === "done"
     ? ensureOfficeAppRunning(targetDir, options)
     : { launched: false, reason: "not-required" };

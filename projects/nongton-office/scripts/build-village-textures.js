@@ -173,6 +173,51 @@ function makeWelcomeSignTexture() {
   return encodeCanvasToPng(canvas);
 }
 
+const PIXEL_FONT_3X5 = Object.freeze({
+  A: ["010", "101", "111", "101", "101"],
+  C: ["011", "100", "100", "100", "011"],
+  D: ["110", "101", "101", "101", "110"],
+  E: ["111", "100", "110", "100", "111"],
+  G: ["011", "100", "101", "101", "011"],
+  H: ["101", "101", "111", "101", "101"],
+  I: ["111", "010", "010", "010", "111"],
+  L: ["100", "100", "100", "100", "111"],
+  N: ["101", "111", "111", "101", "101"],
+  O: ["010", "101", "101", "101", "010"],
+  R: ["110", "101", "110", "101", "101"],
+  S: ["011", "100", "010", "001", "110"],
+  T: ["111", "010", "010", "010", "010"],
+  U: ["101", "101", "101", "101", "111"],
+  V: ["101", "101", "101", "101", "010"]
+});
+
+function makeBuildingSignTexture(labelText, bgHex, borderHex, inkHex) {
+  const canvas = createPixelCanvas(64, 24);
+  fillRect(canvas, 0, 0, 64, 24, parseHexColor(borderHex));
+  fillRect(canvas, 2, 2, 60, 20, parseHexColor(bgHex));
+  const ink = parseHexColor(inkHex);
+  const chars = labelText.toUpperCase().split("");
+  const glyphW = 6;
+  const stepX = 8;
+  const totalW = chars.length * stepX - 2;
+  const startX = Math.max(4, Math.floor((64 - totalW) / 2));
+  const startY = 7;
+  chars.forEach((ch, idx) => {
+    const rows = PIXEL_FONT_3X5[ch];
+    if (!rows) {
+      return;
+    }
+    rows.forEach((rowBits, ry) => {
+      for (let rx = 0; rx < rowBits.length; rx += 1) {
+        if (rowBits[rx] === "1") {
+          fillRect(canvas, startX + idx * stepX + rx * 2, startY + ry * 2, 2, 2, ink);
+        }
+      }
+    });
+  });
+  return encodeCanvasToPng(canvas);
+}
+
 function buildVillageTextures() {
   fs.mkdirSync(TEX_DIR, { recursive: true });
   const files = {
@@ -187,7 +232,12 @@ function buildVillageTextures() {
     "garden_soil.png": makeGardenSoilTexture(),
     "market_awning_red.png": makeRedAwningTexture(),
     "clock_face.png": makeClockFaceTexture(),
-    "welcome_sign.png": makeWelcomeSignTexture()
+    "welcome_sign.png": makeWelcomeSignTexture(),
+    "sign_dev.png": makeBuildingSignTexture("DEV", "#1E3A8A", "#5D3C22", "#F8FAFC"),
+    "sign_creative.png": makeBuildingSignTexture("STUDIO", "#0F766E", "#5D3C22", "#F8FAFC"),
+    "sign_townhall.png": makeBuildingSignTexture("HALL", "#92400E", "#5D3C22", "#FEF3C7"),
+    "sign_lounge.png": makeBuildingSignTexture("LOUNGE", "#7C2D12", "#5D3C22", "#FEF3C7"),
+    "sign_garden.png": makeBuildingSignTexture("GARDEN", "#166534", "#5D3C22", "#F0FDF4")
   };
   for (const [name, pngBuf] of Object.entries(files)) {
     fs.writeFileSync(path.join(TEX_DIR, name), pngBuf);

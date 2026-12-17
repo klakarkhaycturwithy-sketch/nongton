@@ -19,6 +19,13 @@
   <main class="office-shell">
     <section class="canvas-stage">
       <aside id="org-panel" class="org-panel hidden" aria-label="Organization Teams Panel"></aside>
+      <aside id="log-drawer" class="log-drawer hidden" aria-label="Mission Activity Log">
+        <div class="log-drawer-head">
+          <h2 id="log-title">ประวัติภารกิจจาก Antigravity</h2>
+          <button id="btn-close-log" class="hud-btn hud-btn-ghost" type="button">ปิด</button>
+        </div>
+        <div id="log-list" class="log-list"></div>
+      </aside>
       <canvas id="office-canvas"></canvas>
       <div id="label-overlay" class="label-overlay" aria-hidden="true"></div>
       <div id="inspector-card" class="inspector-card" aria-live="polite"></div>
@@ -26,6 +33,7 @@
         <button id="btn-time" class="floor-btn cam-btn active" type="button">Auto</button>
         <button id="btn-cam" class="floor-btn cam-btn" type="button">Iso 3D</button>
         <button id="btn-outline" class="floor-btn cam-btn active" type="button">Outline</button>
+        <button id="btn-sound" class="floor-btn cam-btn active" type="button">Sound On</button>
         <div class="floor-divider"></div>
         <div id="focus-list" class="focus-list"></div>
       </nav>
@@ -49,6 +57,7 @@
       </div>
       <div class="hud-actions">
         <button id="btn-org" class="hud-btn hud-btn-primary" type="button">Org Teams (10)</button>
+        <button id="btn-log" class="hud-btn" type="button">Activity Log</button>
         <button id="btn-demo" class="hud-btn" type="button">Run Demo</button>
         <button id="btn-reset" class="hud-btn hud-btn-ghost" type="button">All Idle</button>
         <button id="btn-labels" class="hud-btn hud-btn-ghost" type="button">Hide Names</button>

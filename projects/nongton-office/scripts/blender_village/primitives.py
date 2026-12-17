@@ -421,6 +421,37 @@ def add_arch_bridge(col, br_name, center, length, width, rot_z, mats):
     add_bridge_rails(col, br_name, center, length, width, rot_z, mats)
 
 
+def add_rooftop_sign(col, sign_name, base_pos, width, sign_mat, mats):
+    sx, sy, sz = base_pos
+    add_box(col, f"{sign_name}_PostL", (sx - width * 0.36, sy, sz + 0.32), (0.10, 0.10, 0.64), mats["wood_dark"])
+    add_box(col, f"{sign_name}_PostR", (sx + width * 0.36, sy, sz + 0.32), (0.10, 0.10, 0.64), mats["wood_dark"])
+    add_box(col, f"{sign_name}_Frame", (sx, sy, sz + 0.78), (width + 0.16, 0.14, 0.78), mats["wood_dark"])
+    add_box(col, f"{sign_name}_Face", (sx, sy - 0.08, sz + 0.78), (width, 0.03, 0.64), sign_mat, fit_unit=True)
+
+
+def add_creek_rowboat(col, base_pos, rot_z, mats):
+    bx, by, bz = base_pos
+    c_val = math.cos(rot_z)
+    s_val = math.sin(rot_z)
+    add_box(col, "Boat_Hull", (bx, by, bz), (1.05, 2.25, 0.28), mats["wood_mid"], rot_z=rot_z)
+    add_box(col, "Boat_Floor", (bx, by, bz + 0.10), (0.82, 1.85, 0.06), mats["wood_light"], rot_z=rot_z)
+    add_box(col, "Boat_Seat", (bx, by, bz + 0.22), (0.88, 0.32, 0.06), mats["wood_dark"], rot_z=rot_z)
+    for tag, ox in (("L", -0.58), ("R", 0.58)):
+        wx = bx + ox * c_val
+        wy = by + ox * s_val
+        add_box(col, f"Boat_Oar{tag}", (wx, wy, bz + 0.24), (0.07, 1.45, 0.05), mats["wood_light"], rot_euler=(0.0, 0.0, rot_z + (0.18 if tag == "L" else -0.18)))
+
+
+def add_flower_planter(col, planter_name, base_pos, flower_hex, mats):
+    px, py, pz = base_pos
+    add_box(col, f"{planter_name}_Box", (px, py, pz + 0.18), (1.35, 0.62, 0.34), mats["wood_mid"])
+    add_box(col, f"{planter_name}_Soil", (px, py, pz + 0.33), (1.20, 0.48, 0.08), mats["garden_soil"])
+    fl_mat = make_material(f"PlanterFl_{flower_hex}", color_hex=flower_hex, roughness=0.72)
+    for idx, ox in enumerate((-0.40, 0.0, 0.40)):
+        add_box(col, f"{planter_name}_Stem{idx}", (px + ox, py, pz + 0.46), (0.24, 0.24, 0.22), mats["leaf_mid"])
+        add_box(col, f"{planter_name}_Bloom{idx}", (px + ox, py, pz + 0.60), (0.16, 0.16, 0.14), fl_mat)
+
+
 def build_material_palette(tex_dir):
     t_path = lambda fname: os.path.join(tex_dir, fname)
     return {
@@ -455,6 +486,11 @@ def build_material_palette(tex_dir):
         "cream_awning": make_material("V_CreamAwning", color_hex="#F4E7CC", roughness=0.82),
         "clock_face": make_material("V_ClockFace", tex_path=t_path("clock_face.png"), roughness=0.45, emit_hex="#FFF5D6", emit_strength=0.35),
         "welcome_sign": make_material("V_WelcomeSign", tex_path=t_path("welcome_sign.png"), roughness=0.75),
+        "sign_dev": make_material("V_SignDev", tex_path=t_path("sign_dev.png"), roughness=0.55, emit_hex="#93C5FD", emit_strength=0.22),
+        "sign_creative": make_material("V_SignCreative", tex_path=t_path("sign_creative.png"), roughness=0.55, emit_hex="#99F6E4", emit_strength=0.22),
+        "sign_townhall": make_material("V_SignTownHall", tex_path=t_path("sign_townhall.png"), roughness=0.55, emit_hex="#FDE68A", emit_strength=0.22),
+        "sign_lounge": make_material("V_SignLounge", tex_path=t_path("sign_lounge.png"), roughness=0.55, emit_hex="#FDBA74", emit_strength=0.22),
+        "sign_garden": make_material("V_SignGarden", tex_path=t_path("sign_garden.png"), roughness=0.55, emit_hex="#BBF7D0", emit_strength=0.22),
         "welcome_mat": make_material("V_WelcomeMat", tex_path=t_path("welcome_mat.png"), roughness=0.9),
         "code_screen": make_material("V_CodeScreen", tex_path=t_path("code_screen.png"), roughness=0.25, emit_hex="#93C5FD", emit_strength=0.8),
         "whiteboard": make_material("V_Whiteboard", tex_path=t_path("whiteboard_flow.png"), roughness=0.45),

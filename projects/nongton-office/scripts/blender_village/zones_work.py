@@ -14,7 +14,8 @@ from .primitives import (
     add_picnic_table,
     add_window_frame,
     add_hinged_door,
-    add_stair_flight
+    add_stair_flight,
+    add_rooftop_sign
 )
 
 
@@ -90,6 +91,7 @@ def build_dev_cottage_shell(col, mats):
         rx = cx - 4.2 + idx * 1.4
         add_box(col, f"Dev_PergolaBeam{idx}", (rx, cy - 1.75, 6.75), (0.18, 4.1, 0.20), mats["wood_mid"], rot_euler=(-0.16, 0.0, 0.0))
     add_box(col, "Dev_PergolaCross", (cx, cy - 3.62, 6.45), (9.8, 0.22, 0.24), mats["wood_dark"])
+    add_rooftop_sign(col, "Sign_Dev", (cx, cy - 3.62, 6.56), 2.3, mats["sign_dev"], mats)
     add_box(col, "Dev_Solar1", (cx - 2.35, cy + 1.92, 7.98), (3.4, 2.6, 0.11), mats["solar"], rot_euler=(0.46, 0.0, 0.0))
     add_box(col, "Dev_Solar2", (cx + 2.25, cy + 1.92, 7.98), (3.4, 2.6, 0.11), mats["solar"], rot_euler=(0.46, 0.0, 0.0))
     add_box(col, "Dev_Chimney", (cx - 4.55, cy + 2.4, 8.4), (0.96, 0.96, 2.5), mats["cliff"])
@@ -162,6 +164,7 @@ def build_creative_hub(desks_cfg, mats, anim_col, crew_furniture=None):
     add_box(col, "Cre_SideRoof", (cx - 5.4, cy - 0.1, 3.42), (2.4, 3.6, 0.14), mats["glass_frame"], rot_euler=(0.0, -0.22, 0.0))
     add_box(col, "Cre_TerraceRailF", (cx + 2.25, cy - 2.75, 4.56), (4.1, 0.09, 1.02), mats["glass"])
     add_box(col, "Cre_TerraceRailCap", (cx + 2.25, cy - 2.75, 5.08), (4.15, 0.14, 0.09), mats["wood_dark"])
+    add_rooftop_sign(col, "Sign_Creative", (cx + 2.25, cy - 2.75, 5.14), 2.4, mats["sign_creative"], mats)
     place_zone_desks(col, desks_cfg, "creative", mats)
     place_crew_furniture(col, crew_furniture, "creative", mats)
     add_box(col, "Cre_DraftingTbl", (-5.4, 10.8, 1.38), (1.45, 0.86, 0.10), mats["wood_light"], rot_euler=(0.24, 0.0, 0.0))
@@ -219,6 +222,7 @@ def build_town_hall(desks_cfg, mats, anim_col, crew_furniture=None):
     add_cyl(col, "TH_Telescope", (hx + 4.1, hy - 1.8, 8.85), 0.16, 1.48, mats["brass"], segments=10, rot_euler=(0.65, 0.0, -0.5))
     add_picnic_table(col, "TH_RoofTable", (hx + 1.6, hy - 1.9, 7.36), 0.0, mats, with_umbrella=False)
     add_fence_run(col, "TH_RoofRailF", (hx + 0.1, hy - 3.65), (hx + 5.3, hy - 3.65), 7.36, mats, height=0.80)
+    add_rooftop_sign(col, "Sign_TownHall", (hx + 2.7, hy - 3.65, 8.18), 2.4, mats["sign_townhall"], mats)
     add_fence_run(col, "TH_RoofRailR", (hx + 5.3, hy - 3.65), (hx + 5.3, hy + 3.65), 7.36, mats, height=0.80)
     place_zone_desks(col, desks_cfg, "townhall", mats)
     place_crew_furniture(col, crew_furniture, "townhall", mats)

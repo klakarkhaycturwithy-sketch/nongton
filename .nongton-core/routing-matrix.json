@@ -21,7 +21,9 @@
     "debugRootCause": ".nongton-core/workflows/debug-root-cause.md",
     "webVerticalSlice": ".nongton-core/workflows/web-vertical-slice.md",
     "gamePrototypePlaytest": ".nongton-core/workflows/game-prototype-playtest.md",
-    "studyNotesSlidesAcademic": ".nongton-core/workflows/study-notes-slides-academic.md"
+    "studyNotesSlidesAcademic": ".nongton-core/workflows/study-notes-slides-academic.md",
+    "mediaProductionPipeline": ".nongton-core/workflows/media-production-pipeline.md",
+    "marketingLaunchCampaign": ".nongton-core/workflows/marketing-launch-campaign.md"
   },
   "routes": [
     {
@@ -232,7 +234,8 @@
       "references": [
         ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md",
         ".agents/skills/st-orchestrator/references/deploy-security.md"
-      ]
+      ],
+      "workflow": ".nongton-core/workflows/media-production-pipeline.md"
     },
     {
       "intent": "marketing_social",
@@ -251,7 +254,8 @@
       "references": [
         ".agents/skills/st-orchestrator/references/research-verification.md",
         ".agents/skills/st-orchestrator/references/multi-agent-orchestrator.md"
-      ]
+      ],
+      "workflow": ".nongton-core/workflows/marketing-launch-campaign.md"
     }
   ]
 }

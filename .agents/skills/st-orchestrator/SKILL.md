@@ -41,7 +41,7 @@ description: >-
    - `.nongton-core/routing-matrix.json` — ตารางจับคู่เจตนางานกับระดับความสามารถ (`fast-high`/`deep-high`), ระดับการตรวจ (`light`/`normal`/`strict`), โหมด orchestration, Sub-Agent, Workflow, และ Domain Pack
    - `.nongton-core/agents/handoff-schema.md` — สัญญาส่งต่องานมาตรฐาน (`TASK BRIEF` / `HANDOFF REPORT`)
    - `.nongton-core/agents/researcher.md`, `architect.md`, `ui-ux-designer.md`, `writer-editor.md`, `security-auditor.md`, `planner-coach.md`, `builder.md`, `critic-redteam.md`, `qa-verifier.md` — โปรไฟล์ Sub-Agent เฉพาะทางทั้ง 9 บทบาท
-   - `.nongton-core/workflows/README.md`, `deep-research-verify.md`, `feature-build-critic-qa.md`, `debug-root-cause.md`, `web-vertical-slice.md`, `game-prototype-playtest.md`, `study-notes-slides-academic.md` — 6 เวิร์กโฟลว์ Multi-Agent มาตรฐานสำหรับใช้ซ้ำครบทั้ง 4 สายงานหลัก (`สร้างเว็บ`, `ทำเกม`, `ค้นคว้า`, `งานเรียน`)
+   - `.nongton-core/workflows/README.md`, `deep-research-verify.md`, `feature-build-critic-qa.md`, `debug-root-cause.md`, `web-vertical-slice.md`, `game-prototype-playtest.md`, `study-notes-slides-academic.md`, `media-production-pipeline.md`, `marketing-launch-campaign.md` — 8 เวิร์กโฟลว์ Multi-Agent มาตรฐานครอบคลุมทั้ง 6 สายงานหลัก (`สร้างเว็บ`, `ทำเกม`, `ค้นคว้า`, `งานเรียน`, `ตัดต่อ/สื่อ`, `การตลาด/โซเชียล`)
    - `.nongton-core/evals/benchmarks.json` & `.nongton-core/lib/routing-eval.js` — ชุดทดสอบวัดผล routing และข้อบังคับแกนกลาง 12 ข้อ (`npx st-orchestrator eval`)
    - `.nongton-core/context/LESSONS_LEARNED.md` — ความจำเชิงบทเรียน (Episodic Memory) ที่ต้องอ่านก่อนเริ่มงานเพื่อป้องกันความผิดพลาดซ้ำ
 
