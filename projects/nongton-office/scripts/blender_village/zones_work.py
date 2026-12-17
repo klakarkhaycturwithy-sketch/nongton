@@ -122,7 +122,7 @@ def build_creative_hub(desks_cfg, mats, anim_col):
     add_fence_run(col, "Cre_RailS1", (cx - 4.6, cy - 3.65), (cx - 0.35, cy - 3.65), 0.75, mats, height=0.78)
     add_fence_run(col, "Cre_RailS2", (cx + 1.15, cy - 3.65), (cx + 4.6, cy - 3.65), 0.75, mats, height=0.78)
     add_hinged_door(col, "Door_creative_Pivot", (-7.6, 3.55, 0.74), 1.25, 2.25, mats, is_glass=True)
-    add_stair_flight(col, "Cre_Stair1F2F", -4.15, 4.2, 7.8, 0.74, 4.04, 1.05, 8, mats)
+    add_stair_flight(col, "Cre_Stair1F2F", -11.35, 4.6, 8.2, 0.74, 4.04, 1.05, 8, mats)
     add_fence_run(col, "Cre_RailE", (cx + 4.65, cy - 3.65), (cx + 4.65, cy + 3.65), 0.75, mats, height=0.78)
     add_box(col, "Cre_WallBack", (cx + 0.1, cy + 3.25, 2.38), (8.6, 0.28, 3.25), mats["plaster"])
     add_box(col, "Cre_WallLeft", (cx - 4.15, cy + 0.2, 2.38), (0.28, 6.2, 3.25), mats["plaster"])
@@ -174,6 +174,8 @@ def build_town_hall(desks_cfg, mats, anim_col):
     add_gable_prism(col, "TH_PorticoPed", (hx - 2.9, hy - 4.4, 3.38), 3.2, 1.75, 0.92, mats["stone_trim"], axis="x")
     for side, ox in (("L", -1.2), ("R", 1.2)):
         add_cyl(col, f"TH_Col{side}", (hx - 2.9 + ox, hy - 5.0, 1.78), 0.17, 2.92, mats["plaster"], segments=8)
+    add_box(col, "TH_PorticoStep1", (hx - 2.9, hy - 4.75, 0.14), (2.75, 0.65, 0.24), mats["stone_trim"])
+    add_box(col, "TH_PorticoStep2", (hx - 2.9, hy - 4.25, 0.28), (2.75, 0.65, 0.28), mats["stone_trim"])
     add_hinged_door(col, "Door_townhall_Pivot", (-5.4, 12.64, 0.52), 1.42, 2.35, mats, is_glass=False)
     add_stair_flight(col, "TH_Stair1F2F", -6.4, 14.3, 17.7, 0.52, 3.86, 1.05, 8, mats)
     add_stair_flight(col, "TH_Stair2FRoof", 1.9, 18.6, 15.0, 3.86, 7.36, 1.0, 8, mats)

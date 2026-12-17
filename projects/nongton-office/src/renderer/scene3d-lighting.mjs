@@ -44,17 +44,17 @@ const PHASE_PALETTES = Object.freeze({
     showFireflies: true
   },
   night: {
-    bg: 0x12192c,
-    hemiSky: 0x3f568a,
-    hemiGround: 0x1a2136,
-    hemiIntensity: 0.68,
-    sunColor: 0x95b2f0,
-    sunIntensity: 0.90,
+    bg: 0x161f36,
+    hemiSky: 0x5c79b8,
+    hemiGround: 0x2b334f,
+    hemiIntensity: 0.94,
+    sunColor: 0xaec6f8,
+    sunIntensity: 1.15,
     sunPos: [-26, 36, -24],
-    fillColor: 0x374f8a,
-    fillIntensity: 0.42,
-    lampIntensity: 5.2,
-    interiorIntensity: 4.8,
+    fillColor: 0x4b68ad,
+    fillIntensity: 0.54,
+    lampIntensity: 5.4,
+    interiorIntensity: 5.2,
     showFireflies: true
   }
 });

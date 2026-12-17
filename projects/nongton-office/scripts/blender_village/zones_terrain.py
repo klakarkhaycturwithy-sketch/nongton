@@ -14,6 +14,24 @@ from .primitives import (
 )
 
 
+def add_cobble_road(col, road_name, points, width, mats):
+    for idx, (px, py) in enumerate(points):
+        add_cyl(col, f"{road_name}_Cap{idx}", (px, py, 0.062), width * 0.52, 0.075, mats["cobble"], segments=14)
+    for idx in range(len(points) - 1):
+        x1, y1 = points[idx]
+        x2, y2 = points[idx + 1]
+        mx, my = (x1 + x2) * 0.5, (y1 + y2) * 0.5
+        seg_len = math.hypot(x2 - x1, y2 - y1)
+        if seg_len < 0.15:
+            continue
+        angle = math.atan2(y2 - y1, x2 - x1)
+        add_box(col, f"{road_name}_Seg{idx}", (mx, my, 0.062), (seg_len, width, 0.075), mats["cobble"], rot_z=angle)
+        for side, off_y in (("L", -width * 0.54), ("R", width * 0.54)):
+            cx = mx - off_y * math.sin(angle)
+            cy = my + off_y * math.cos(angle)
+            add_box(col, f"{road_name}_Curb{idx}{side}", (cx, cy, 0.075), (seg_len, 0.16, 0.09), mats["stone_trim"], rot_z=angle)
+
+
 def build_island_base(col, mats):
     add_box(col, "Island_CliffCore", (0.0, 0.0, -1.35), (50.4, 44.4, 2.25), mats["cliff"], uv_scale=0.22)
     add_box(col, "Island_SoilRim", (0.0, 0.0, -0.24), (50.8, 44.8, 0.48), mats["soil"], uv_scale=0.25)
@@ -29,48 +47,58 @@ def build_island_base(col, mats):
 
 def build_winding_creek(col, anim_col, mats):
     creek_pts = [
-        (-24.2, 16.8), (-19.2, 13.8), (-14.2, 10.2), (-9.6, 6.4),
-        (-7.8, 2.4), (-7.4, -1.8), (-8.0, -6.4), (-10.2, -10.8),
-        (-13.2, -14.8), (-16.0, -18.4), (-17.8, -21.6)
+        (-21.2, 21.6), (-17.2, 16.8), (-13.8, 12.2), (-11.2, 7.2),
+        (-10.2, 2.6), (-9.8, -1.8), (-9.8, -5.8), (-10.8, -9.8),
+        (-12.4, -13.6), (-14.8, -17.6), (-17.8, -21.6)
     ]
     for idx in range(len(creek_pts) - 1):
         x1, y1 = creek_pts[idx]
         x2, y2 = creek_pts[idx + 1]
         mx, my = (x1 + x2) * 0.5, (y1 + y2) * 0.5
-        seg_len = math.hypot(x2 - x1, y2 - y1) + 0.75
+        seg_len = math.hypot(x2 - x1, y2 - y1) + 0.85
         angle = math.atan2(y2 - y1, x2 - x1)
-        add_box(col, f"Creek_Bed{idx}", (mx, my, 0.05), (seg_len, 3.6, 0.08), mats["stone_trim"], rot_z=angle)
-        add_box(col, f"Creek_Water{idx}", (mx, my, 0.11), (seg_len, 3.1, 0.07), mats["water"], rot_z=angle)
-        for side, off_y in (("L", -1.72), ("R", 1.72)):
+        add_box(col, f"Creek_Bed{idx}", (mx, my, 0.05), (seg_len, 3.4, 0.08), mats["stone_trim"], rot_z=angle)
+        add_box(col, f"Creek_Water{idx}", (mx, my, 0.11), (seg_len, 2.9, 0.07), mats["water"], rot_z=angle)
+        for side, off_y in (("L", -1.65), ("R", 1.65)):
             rx = mx - off_y * math.sin(angle)
             ry = my + off_y * math.cos(angle)
-            add_box(col, f"Creek_Bank{idx}{side}", (rx, ry, 0.18), (0.85, 0.55, 0.28), mats["cliff"], rot_z=angle + 0.22)
-    add_box(col, "Waterfall_Lip", (-17.8, -22.2, -0.02), (3.1, 0.62, 0.16), mats["water"], rot_z=0.1)
-    add_box(anim_col, "V_WaterfallSheet", (-17.8, -22.42, -1.25), (2.75, 0.24, 2.5), mats["water"])
+            add_box(col, f"Creek_Bank{idx}{side}", (rx, ry, 0.18), (0.85, 0.52, 0.26), mats["cliff"], rot_z=angle + 0.2)
+    add_box(col, "Waterfall_Lip", (-17.8, -22.2, -0.02), (3.0, 0.62, 0.16), mats["water"], rot_z=0.1)
+    add_box(anim_col, "V_WaterfallSheet", (-17.8, -22.42, -1.25), (2.7, 0.24, 2.5), mats["water"])
     for idx, fx in enumerate((-18.7, -17.8, -16.9)):
         add_box(anim_col, f"V_WaterfallFoam_{idx}", (fx, -22.62, -2.30), (0.72, 0.56, 0.42), mats["foam"])
 
 
 def build_bridges_and_paths(col, mats):
-    add_arch_bridge(col, "Bridge_Entrance", (-10.5, -11.4, 0.18), 4.5, 2.3, -0.62, mats)
-    add_arch_bridge(col, "Bridge_Dev", (-7.8, -3.5, 0.18), 4.4, 2.25, 0.10, mats)
-    add_arch_bridge(col, "Bridge_Creative", (-7.6, 2.0, 0.24), 4.4, 2.35, -0.32, mats)
-    add_cyl(col, "Plaza_Disc", (1.8, -6.4, 0.07), 5.6, 0.08, mats["cobble"], segments=28)
-    path_strips = [
-        ((-5.2, -16.8), (-1.4, -10.5), 2.3),
-        ((1.8, -6.4), (-5.2, -3.5), 2.1),
-        ((-10.2, -3.5), (-14.2, -4.8), 2.0),
-        ((1.8, -6.4), (8.2, -5.6), 2.2),
-        ((1.8, -6.4), (-1.8, 12.0), 2.3),
-        ((-1.8, 11.4), (9.8, 6.2), 2.1),
-        ((1.8, -6.4), (12.4, -13.4), 1.9),
-        ((-11.8, -11.2), (-15.8, -7.2), 1.9)
+    add_arch_bridge(col, "Bridge_Dev", (-9.8, -5.8, 0.18), 4.4, 2.35, 0.0, mats)
+    add_arch_bridge(col, "Bridge_Creative", (-10.2, 2.4, 0.20), 4.4, 2.25, 0.18, mats)
+    add_arch_bridge(col, "Bridge_South", (-12.3, -13.4, 0.18), 4.4, 2.20, -0.44, mats)
+    for tag, bx, by in (("D1", -7.6, -5.8), ("D2", -12.0, -5.8), ("C1", -8.0, 2.7), ("C2", -12.4, 2.0), ("S1", -10.3, -14.3), ("S2", -14.2, -12.4)):
+        add_box(col, f"Bridge_Abut{tag}", (bx, by, 0.12), (0.75, 2.55, 0.22), mats["stone_trim"])
+
+    add_cyl(col, "Plaza_Disc", (1.8, -6.4, 0.072), 5.65, 0.085, mats["cobble"], segments=32)
+    add_cyl(col, "Plaza_RingOuter", (1.8, -6.4, 0.055), 5.95, 0.07, mats["stone_trim"], segments=32)
+
+    add_cobble_road(col, "Road_Entrance", [(-5.6, -18.5), (-5.6, -15.2), (-2.0, -11.4), (1.8, -6.4)], 2.35, mats)
+    add_cobble_road(col, "Road_TownHall", [(1.8, -6.4), (0.0, -0.4), (-2.8, 4.4), (-5.4, 9.2), (-5.4, 12.2)], 2.35, mats)
+    add_cobble_road(col, "Road_Creative", [(-2.8, 4.4), (-5.8, 2.7), (-7.6, 2.7), (-7.6, 3.6)], 2.15, mats)
+    add_cobble_road(col, "Road_SkyGarden", [(0.0, -0.4), (5.2, 2.4), (10.2, 5.4)], 2.15, mats)
+    add_cobble_road(col, "Road_BBQ", [(10.2, 5.4), (16.2, 5.2), (18.6, 5.2)], 1.85, mats)
+    add_cobble_road(col, "Road_Lounge", [(1.8, -6.4), (7.0, -6.6), (10.6, -7.2)], 2.25, mats)
+    add_cobble_road(col, "Road_WestMain", [(1.8, -6.4), (-4.2, -5.8), (-7.4, -5.8)], 2.25, mats)
+    add_cobble_road(col, "Road_WestLoop", [(-12.2, -5.8), (-12.6, -7.2), (-14.4, -12.2)], 2.10, mats)
+    add_cobble_road(col, "Road_WestNorth", [(-12.2, -5.8), (-12.4, 2.0)], 2.05, mats)
+    add_cobble_road(col, "Road_SouthBridge", [(-5.6, -15.2), (-10.1, -14.3)], 2.05, mats)
+    add_cobble_road(col, "Road_Picnic", [(1.8, -6.4), (7.6, -11.4), (13.2, -13.6), (16.4, -11.6)], 1.95, mats)
+
+    aprons = [
+        ("Apron_Dev", -12.6, -7.0, 3.4, 2.4),
+        ("Apron_TownHall", -5.4, 11.4, 4.2, 2.8),
+        ("Apron_Lounge", 10.6, -7.4, 3.2, 2.2),
+        ("Apron_BBQ", 19.6, 4.8, 4.8, 3.6)
     ]
-    for idx, ((x1, y1), (x2, y2), p_width) in enumerate(path_strips):
-        mx, my = (x1 + x2) * 0.5, (y1 + y2) * 0.5
-        length = math.hypot(x2 - x1, y2 - y1)
-        angle = math.atan2(y2 - y1, x2 - x1)
-        add_box(col, f"Path_Cobble{idx}", (mx, my, 0.06), (length, p_width, 0.07), mats["cobble"], rot_z=angle)
+    for name, ax, ay, aw, ad in aprons:
+        add_box(col, name, (ax, ay, 0.068), (aw, ad, 0.08), mats["cobble"])
 
 
 def build_fountain_and_plaza(col, anim_col, mats):
@@ -131,8 +159,8 @@ def build_vegetable_gardens_and_commons(col, anim_col, mats):
     add_beanbag(col, "LoungeYard_Bean1", (17.8, -7.8, 0.06), mats["bean_yellow"])
     add_beanbag(col, "LoungeYard_Bean2", (19.6, -6.5, 0.06), mats["bean_orange"])
     lamps = [
-        (4.6, 1.8), (-1.2, -12.6), (9.4, -10.6), (-13.8, -8.8),
-        (-6.2, 11.4), (17.2, 6.8), (-2.2, -17.4), (6.4, 7.2)
+        (3.8, 0.8), (-1.4, -12.6), (9.2, -9.6), (-14.2, -8.8),
+        (-6.8, 10.6), (15.4, 6.4), (-3.8, -16.2), (6.4, 4.4)
     ]
     for idx, (lx, ly) in enumerate(lamps):
         add_lamppost(col, f"VLamp_{idx}", (lx, ly, 0.06), mats, anim_col)
@@ -155,7 +183,7 @@ def build_village_foliage(col, anim_col, mats):
         (9.6, -12.0, 0.06, 0.95, "#FB7185"), (-4.0, 9.6, 0.06, 0.95, "#A78BFA"),
         (10.0, 10.2, 2.52, 0.85, "#F472B6"), (21.0, 10.2, 2.52, 0.88, "#FACC15"),
         (10.2, 18.2, 2.52, 0.88, "#FB7185"), (-20.4, -13.2, 0.06, 1.0, "#FACC15"),
-        (-13.8, -14.4, 0.06, 0.95, "#F472B6"), (18.8, -16.2, 0.06, 1.0, "#A78BFA")
+        (-16.2, -13.4, 0.06, 0.95, "#F472B6"), (18.8, -16.2, 0.06, 1.0, "#A78BFA")
     ]
     for idx, (bx, by, bz, sc, fl) in enumerate(bushes):
         add_bush(col, f"VBush{idx}", (bx, by, bz), sc, mats, flower_hex=fl)
