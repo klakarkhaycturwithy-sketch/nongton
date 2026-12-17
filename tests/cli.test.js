@@ -362,3 +362,19 @@ test("hygiene command prunes backups > 10 safely into _to_delete and updates PRO
   assert.equal(doctorAfter.status, 0);
   assert.match(doctorAfter.stdout, /Backup hygiene clean \(10 \/ 10 snapshots\)/);
 });
+
+test("external installs deliver full 10-team Multi-Agent AI Core without copying private Nongton Office app", (testContext) => {
+  assert.equal(PACKAGE_META.files.some((entry) => entry.startsWith("projects")), false);
+
+  const liteDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init"], liteDir).status, 0);
+  const liteRegistry = JSON.parse(fs.readFileSync(path.join(liteDir, ".nongton-core", "agent-registry.json"), "utf8"));
+  assert.equal(liteRegistry.supervisors.length, 10);
+  assert.equal(fs.existsSync(path.join(liteDir, ".nongton-core", "domains", "media-and-video.md")), true);
+  assert.equal(fs.existsSync(path.join(liteDir, ".nongton-core", "domains", "marketing-and-social.md")), true);
+  assert.equal(fs.existsSync(path.join(liteDir, "projects", "nongton-office")), false);
+
+  const fullDir = createScratchWorkspace(testContext);
+  assert.equal(runCli(CORE_CLI, ["init", "--full"], fullDir).status, 0);
+  assert.equal(fs.existsSync(path.join(fullDir, "projects", "nongton-office")), false);
+});

@@ -286,7 +286,10 @@ function transitionOfficePhase(phaseName, summaryText, targetDir, options = {}) 
   const currentDoc = readJsonSafe(statusFile);
   const nextDoc = applyLifecyclePhase(currentDoc, phaseName, summaryText);
   writeJsonAtomic(statusFile, nextDoc);
-  return { statusFile, statusDoc: nextDoc };
+  const launchState = nextDoc.phase === "done"
+    ? ensureOfficeAppRunning(targetDir, options)
+    : { launched: false, reason: "not-required" };
+  return { statusFile, statusDoc: nextDoc, launchState };
 }
 
 module.exports = {

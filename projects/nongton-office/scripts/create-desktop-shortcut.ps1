@@ -5,25 +5,32 @@ $matchingPortable = Join-Path $projectDir "dist\Nongton-Office-Portable-$pkgVers
 $electronExe = Join-Path $projectDir "node_modules\electron\dist\electron.exe"
 $iconPath = Join-Path $projectDir "assets\app-icon.ico"
 $desktopDir = [Environment]::GetFolderPath("Desktop")
-$shortcutPath = Join-Path $desktopDir "Nongton Office.lnk"
-
-$wshShell = New-Object -ComObject WScript.Shell
-$shortcut = $wshShell.CreateShortcut($shortcutPath)
+$startupDir = [Environment]::GetFolderPath("Startup")
 
 if (Test-Path $matchingPortable) {
-    $shortcut.TargetPath = $matchingPortable
-    $shortcut.Arguments = ""
-    $shortcut.WorkingDirectory = Split-Path -Parent $matchingPortable
+    $targetPath = $matchingPortable
+    $targetArgs = ""
+    $workDir = Split-Path -Parent $matchingPortable
 } elseif (Test-Path $electronExe) {
-    $shortcut.TargetPath = $electronExe
-    $shortcut.Arguments = "`"$projectDir`""
-    $shortcut.WorkingDirectory = $projectDir
+    $targetPath = $electronExe
+    $targetArgs = "`"$projectDir`""
+    $workDir = $projectDir
 } else {
     throw "Neither matching Portable .exe ($pkgVersion) nor Electron binary found."
 }
 
-$shortcut.IconLocation = "$iconPath,0"
-$shortcut.Description = "Nongton Office - Live Pixel AI Team Studio"
-$shortcut.Save()
-
-Write-Output "Created Desktop shortcut: $shortcutPath -> $($shortcut.TargetPath)"
+$wshShell = New-Object -ComObject WScript.Shell
+foreach ($destDir in @($desktopDir, $startupDir)) {
+    if (-not $destDir -or -not (Test-Path $destDir)) {
+        continue
+    }
+    $lnkPath = Join-Path $destDir "Nongton Office.lnk"
+    $shortcut = $wshShell.CreateShortcut($lnkPath)
+    $shortcut.TargetPath = $targetPath
+    $shortcut.Arguments = $targetArgs
+    $shortcut.WorkingDirectory = $workDir
+    $shortcut.IconLocation = "$iconPath,0"
+    $shortcut.Description = "Nongton Office - Private Offline AI Team Village"
+    $shortcut.Save()
+    Write-Output "Updated shortcut: $lnkPath -> $targetPath"
+}

@@ -19,27 +19,6 @@
   <main class="office-shell">
     <section class="canvas-stage">
       <aside id="org-panel" class="org-panel hidden" aria-label="Organization Teams Panel"></aside>
-      <aside id="cmd-drawer" class="cmd-drawer hidden" aria-label="In-App Command Center">
-        <div class="cmd-drawer-head">
-          <div>
-            <h2 id="cmd-title">สั่งงานทีม AI (/st-orchestrator)</h2>
-            <p id="cmd-subtitle">พิมพ์คำสั่งเพื่อปลุกทีมตรงสายและเปิดหน้าต่างเลือกแนวทาง</p>
-          </div>
-          <button id="btn-close-cmd" class="hud-btn hud-btn-ghost" type="button">ปิด</button>
-        </div>
-        <div class="cmd-presets">
-          <button class="cmd-chip" type="button" data-prompt="ตัดต่อคลิป Devlog EP.1 ใส่ซับไตเติล เกรดสี มิกซ์เสียง LUFS และทำ YouTube SEO">ตัดต่อคลิป + SEO</button>
-          <button class="cmd-chip" type="button" data-prompt="สร้างหน้าเว็บโปรเจกต์ Blue & White รองรับ 2 ภาษา ตาม WCAG 2.2">สร้างเว็บ 2 ภาษา</button>
-          <button class="cmd-chip" type="button" data-prompt="สร้างระบบต่อสู้ Roblox Luau และตรวจสมดุลเกม">สร้างระบบเกม</button>
-          <button class="cmd-chip" type="button" data-prompt="ค้นคว้าและตรวจความปลอดภัย API พร้อม Unit Tests">ค้นคว้า &amp; Security</button>
-        </div>
-        <div class="cmd-input-row">
-          <textarea id="cmd-prompt-input" class="cmd-textarea" rows="2" placeholder="พิมพ์คำสั่งให้ทีมของคุณที่นี่... (กด Enter เพื่อส่ง)"></textarea>
-          <button id="btn-send-cmd" class="hud-btn hud-btn-primary cmd-send-btn" type="button">ส่งคำสั่ง</button>
-        </div>
-        <p id="cmd-status-note" class="cmd-status-note" aria-live="polite"></p>
-        <div id="cmd-history-list" class="cmd-history-list"></div>
-      </aside>
       <canvas id="office-canvas"></canvas>
       <div id="label-overlay" class="label-overlay" aria-hidden="true"></div>
       <div id="inspector-card" class="inspector-card" aria-live="polite"></div>
@@ -50,6 +29,17 @@
         <div class="floor-divider"></div>
         <div id="focus-list" class="focus-list"></div>
       </nav>
+
+      <div id="done-alert-overlay" class="done-alert-overlay hidden" role="status" aria-live="assertive">
+        <div class="done-alert-card">
+          <div class="done-alert-check" aria-hidden="true">&#10003;</div>
+          <h2 id="done-alert-title" class="done-alert-title">งานเสร็จแล้ว!</h2>
+          <p id="done-alert-mission" class="done-alert-mission"></p>
+          <div id="done-alert-teams" class="done-alert-teams"></div>
+          <p id="done-alert-note" class="done-alert-note">ทีมกำลังฉลองและจะกลับไปพักผ่อนอัตโนมัติใน 15 วินาที</p>
+          <button id="btn-dismiss-done" class="hud-btn hud-btn-primary done-alert-btn" type="button">รับทราบ</button>
+        </div>
+      </div>
     </section>
 
     <footer class="hud-bar">
@@ -58,8 +48,7 @@
         <span id="mission-text" class="mission-text">Ready</span>
       </div>
       <div class="hud-actions">
-        <button id="btn-cmd" class="hud-btn hud-btn-primary" type="button">สั่งงานทีม</button>
-        <button id="btn-org" class="hud-btn" type="button">Org Teams (10)</button>
+        <button id="btn-org" class="hud-btn hud-btn-primary" type="button">Org Teams (10)</button>
         <button id="btn-demo" class="hud-btn" type="button">Run Demo</button>
         <button id="btn-reset" class="hud-btn hud-btn-ghost" type="button">All Idle</button>
         <button id="btn-labels" class="hud-btn hud-btn-ghost" type="button">Hide Names</button>
@@ -69,27 +58,6 @@
       </div>
     </footer>
   </main>
-
-  <div id="question-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Team Question Dialog">
-    <div class="modal-panel question-modal-panel">
-      <div class="modal-header">
-        <div>
-          <span id="question-badge" class="badge-live">st-orchestrator</span>
-          <h2 id="question-title">ยืนยันแนวทางก่อนเริ่มงาน</h2>
-        </div>
-        <button id="btn-cancel-question" class="hud-btn hud-btn-ghost" type="button">ยกเลิก</button>
-      </div>
-      <div class="question-body">
-        <p id="question-prompt" class="question-prompt"></p>
-        <div id="question-options" class="question-options"></div>
-        <label class="q-custom-label" for="question-custom-input">คำตอบหรือรายละเอียดเพิ่มเติมของตัวเอง (พิมพ์เพิ่มได้)</label>
-        <textarea id="question-custom-input" class="cmd-textarea" rows="2"></textarea>
-        <div class="question-footer">
-          <button id="btn-confirm-question" class="hud-btn hud-btn-primary" type="button">ยืนยันและเริ่มทำงาน</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <div id="team-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Meet the Team">
     <div class="modal-panel">

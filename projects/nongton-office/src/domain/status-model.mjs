@@ -187,6 +187,16 @@ export function shouldScheduleAutoIdle(officeStatus) {
   return activeEntries.every((teamEntry) => teamEntry.state === "done");
 }
 
+export function shouldShowDoneBanner(previousStatus, nextStatus) {
+  if (!nextStatus || !shouldScheduleAutoIdle(nextStatus)) {
+    return false;
+  }
+  if (!previousStatus) {
+    return true;
+  }
+  return nextStatus.updatedAt !== previousStatus.updatedAt || !shouldScheduleAutoIdle(previousStatus);
+}
+
 export function resolveAutoFocusZone(previousStatus, nextStatus, validZones) {
   if (!nextStatus || nextStatus.updatedAt === previousStatus?.updatedAt) {
     return null;

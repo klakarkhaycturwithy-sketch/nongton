@@ -1,5 +1,16 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-18] ถอดระบบสั่งงานในแอป + เด้งแอปพร้อมแจ้งเตือนกลางจอ "งานเสร็จแล้ว!" + แพ็กเกจ Multi-Agent ล้วน + เปิดอัตโนมัติตอนเปิดคอม (Office v0.14.0)
+- สำรองไฟล์เป้าหมายไว้ที่ `.storage/.backups/20261218-0044/` และย้ายโมดูลสั่งงานในแอปเดิม (`command-engine.js`, `command-center.mjs`) ไปเก็บถาวรใน `.storage/_archive/in-app-command-v0.13.0/` (ไม่ลบไฟล์)
+- **เด้งแอปอัตโนมัติ + ป้ายแจ้งเตือนกลางจอเมื่อจบงาน (`main.js` + `office-bridge.js` + `ui-controller.mjs` + `index.html`):**
+  - เมื่อสั่งงานผ่าน Antigravity (`dispatch` หรือ `phase done`) ระบบจะเด้งหน้าต่าง Nongton Office ขึ้นมาอัตโนมัติ (ทั้งกรณีปิดอยู่หรือย่อเก็บใน Tray)
+  - เมื่อจบงาน (`phase done`) จะแสดงการ์ดแจ้งเตือนกลางจอ **"งานเสร็จแล้ว! (Mission Complete)"** พร้อมชื่องาน รายชื่อทีมที่ทำเสร็จ และปุ่ม **รับทราบ** (ปิดอัตโนมัติเมื่อครบ 15 วิหรือมีงานใหม่)
+- **แพ็กเกจตัวติดตั้ง Multi-Agent AI ล้วน (`lite-installer.js` + `SKILL.md` + `tests/cli.test.js`):**
+  - อัปเดตตัวติดตั้งให้ระบุครบ **10 Supervisors + 80 Specialists + 9 Domain Packs** และยืนยันด้วย Unit Test ว่าทั้ง `npx-nongton-init` และ `init --full` ไม่นำแอปส่วนตัว `projects/nongton-office/` ติดไปด้วย
+- **เปิดอัตโนมัติทุกครั้งที่เปิดเครื่อง Windows (`create-desktop-shortcut.ps1`):**
+  - สร้างชอร์ตคัตถาวรในโฟลเดอร์ `Windows Startup` (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Nongton Office.lnk`) คู่กับ Desktop ชี้ตรงไปยัง `Nongton-Office-Portable-0.14.0.exe` (โหมดหน้าต่างเต็ม)
+- **การตรวจรับ:** ผ่าน Office Unit Tests `18/18` + Root Tests `32/32` + Evals `106/106` + `gk_claim_done` (`0 violations`)
+
 ## [2026-12-18] แก้ป้ายชื่อลอยตรงตัวละคร + Smooth Camera Focus + ศูนย์สั่งงานในแอปพร้อมหน้าต่างเลือกหลายข้อและพิมพ์คำตอบเอง (Office v0.13.0)
 - สำรองไฟล์เป้าหมายไว้ที่ `.storage/.backups/20261218-0010/`
 - **แก้ชื่อลอยไม่ตรงตัวละคร (`label-layout.mjs` + `styles.css`):** เปลี่ยนอัลกอริทึมจัดวางป้ายเป็นแบบผูกติดศีรษะ (`resolveTetheredSpot`, ระยะขยับสูงสุด `<= 26px` ห้ามดันป้ายลอยขึ้นฟ้า) พร้อมลูกศรชี้ศีรษะ (`::after`) และแสดงบอลลูนเฉพาะหัวหน้าหลักในมุมกว้าง (พอซูมเข้าอาคารหรือคลิกตัวละครค่อยแสดงบอลลูนลูกทีม)

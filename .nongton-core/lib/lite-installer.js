@@ -68,7 +68,7 @@ function buildLiteStarterMemory(isoDateStr) {
 Last Updated: ${isoDateStr}
 
 ## Project Notes
-- Installed with \`npx-nongton-init\` (all skills + 81-agent core, without projects/evals/.vscode bloat).
+- Installed with \`npx-nongton-init\` (Multi-Agent AI Team Only: 10 supervisors, 80 specialists, 9 domain packs & all skills — private desktop app excluded).
 - Active command trigger: \`/st-orchestrator\` (full 8-role orchestration; normal prompts can also edit code directly).
 - Domain packs & agents available in \`.nongton-core/\`.
 `;
@@ -88,8 +88,8 @@ function buildLiteStatusChecks(targetDir) {
     ["Rule: .agents/rules/project-standards.md", path.join(targetDir, ".agents", "rules", "project-standards.md")],
     ["Unified Skill: /st-orchestrator", path.join(skillDir, "SKILL.md")],
     ["Refs: .agents/skills/st-orchestrator/references/", path.join(skillDir, "references")],
-    ["Domains: .nongton-core/domains/ (7 packs)", path.join(coreDir, "domains", "web-design-development.md")],
-    ["Agents: .nongton-core/agents/ (81 roles)", path.join(coreDir, "agents", "handoff-schema.md")],
+    ["Domains: .nongton-core/domains/ (9 packs)", path.join(coreDir, "domains", "web-design-development.md")],
+    ["Agents: .nongton-core/agents/ (10 supervisors + 80 specialists)", path.join(coreDir, "agents", "handoff-schema.md")],
     ["Registry: .nongton-core/agent-registry.json", path.join(coreDir, "agent-registry.json")],
     ["Matrix: .nongton-core/routing-matrix.json", path.join(coreDir, "routing-matrix.json")],
     ["Workflows: .nongton-core/workflows/", path.join(coreDir, "workflows", "README.md")],

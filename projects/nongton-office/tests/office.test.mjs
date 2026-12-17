@@ -15,6 +15,7 @@ import {
   countActiveTeams,
   countActiveCrew,
   shouldScheduleAutoIdle,
+  shouldShowDoneBanner,
   resolveAutoFocusZone,
   OfficeStatusError
 } from "../src/domain/status-model.mjs";
@@ -565,50 +566,39 @@ test("tethered label layout keeps names anchored near character heads and shows 
   }
 });
 
-test("in-app command engine generates multi-select + custom questions, dispatches teams, and saves answers", async () => {
-  const commandEngine = await import("../src/domain/command-engine.js");
-  const { buildGrillQuestionsForPrompt, executeInAppCommand, writeQuestionAnswer, readPendingQuestion } =
-    commandEngine.default || commandEngine;
-  const workspaceRoot = path.resolve(PROJECT_ROOT, "..", "..");
+test("center Done notification triggers on fresh completion and in-app command UI stays archived", () => {
+  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, "src", "domain", "command-engine.js")), false);
+  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, "src", "renderer", "command-center.mjs")), false);
 
-  const questionDoc = buildGrillQuestionsForPrompt("สร้างหน้าเว็บ Blue & White รองรับ 2 ภาษา", workspaceRoot);
-  assert.equal(questionDoc.intent, "web_architecture");
-  assert.equal(questionDoc.primaryTeamId, "web-lead");
-  assert.equal(questionDoc.focusZone, "creative");
-  assert.equal(questionDoc.multiSelect, true);
-  assert.equal(questionDoc.allowCustom, true);
-  assert.ok(questionDoc.optionsTh.length >= 3);
-
-  const scratchDir = fs.mkdtempSync(path.join(os.tmpdir(), "nongton-cmd-test-"));
-  const tempStatusFile = path.join(scratchDir, "office-status.json");
-  const executed = executeInAppCommand(
+  const workingStatus = normalizeOfficeStatus(
     {
-      prompt: "สร้างหน้าเว็บ Blue & White รองรับ 2 ภาษา",
-      selectedOptions: [questionDoc.optionsTh[0], questionDoc.optionsTh[2]],
-      customAnswer: "ขอปุ่มสลับภาษา TH/EN มุมขวาบน"
+      updatedAt: "2026-12-18T00:40:00.000Z",
+      mission: "สร้างหน้าเว็บ 2 ภาษา",
+      phase: "working",
+      teams: {
+        "office-lead": { state: "working", task: "ประสานงาน", activeCrew: [] },
+        "web-lead": { state: "working", task: "สร้าง UI", activeCrew: [] }
+      }
     },
-    workspaceRoot,
-    { statusPath: tempStatusFile }
+    TEAM_IDS
   );
-  assert.equal(executed.missionRecord.primaryTeamId, "web-lead");
-  assert.equal(executed.missionRecord.selectedOptions.length, 2);
-  assert.equal(executed.missionRecord.customAnswer, "ขอปุ่มสลับภาษา TH/EN มุมขวาบน");
-  assert.ok(fs.existsSync(executed.missionRecord.briefPath));
-  assert.ok(executed.missionRecord.antigravityPrompt.includes("/st-orchestrator"));
-  fs.rmSync(executed.missionRecord.briefPath, { force: true });
-
-  const scratchWorkspace = path.join(scratchDir, "ws");
-  const qFile = path.join(scratchWorkspace, ".nongton-core", "context", "pending-question.json");
-  fs.mkdirSync(path.dirname(qFile), { recursive: true });
-  fs.writeFileSync(qFile, JSON.stringify({ questionId: "q-99", questionTh: "เลือกเลย", optionsTh: ["A", "B"] }), "utf8");
-  assert.equal(readPendingQuestion(scratchWorkspace).questionId, "q-99");
-  const savedAnswer = writeQuestionAnswer(
-    { questionId: "q-99", selectedOptions: ["A", "B"], customAnswer: "เพิ่ม C ด้วย" },
-    scratchWorkspace
+  const doneStatus = normalizeOfficeStatus(
+    {
+      updatedAt: "2026-12-18T00:41:00.000Z",
+      mission: "สร้างหน้าเว็บ 2 ภาษา",
+      phase: "done",
+      teams: {
+        "office-lead": { state: "done", task: "เสร็จแล้ว", activeCrew: [] },
+        "web-lead": { state: "done", task: "เสร็จแล้ว", activeCrew: [] }
+      }
+    },
+    TEAM_IDS
   );
-  assert.deepEqual(savedAnswer.selectedOptions, ["A", "B"]);
-  assert.equal(savedAnswer.customAnswer, "เพิ่ม C ด้วย");
-  assert.equal(readPendingQuestion(scratchWorkspace), null);
+  const idleStatus = resetAllTeams(TEAM_IDS);
 
-  fs.rmSync(scratchDir, { recursive: true, force: true });
+  assert.equal(shouldShowDoneBanner(null, workingStatus), false);
+  assert.equal(shouldShowDoneBanner(workingStatus, doneStatus), true);
+  assert.equal(shouldShowDoneBanner(doneStatus, doneStatus), false);
+  assert.equal(shouldShowDoneBanner(doneStatus, idleStatus), false);
+  assert.equal(shouldShowDoneBanner(null, doneStatus), true);
 });

@@ -6,11 +6,15 @@ import {
   stepVillageSimulation
 } from "./scene3d-simulation.mjs";
 import { renderOrgPanel, renderGroupedTeamModal } from "./org-panel-view.mjs";
-import { createCommandCenterController } from "./command-center.mjs";
 import { VILLAGE_ZONE_LABELS } from "./village-map.mjs";
 import { shouldShowActorBubble, formatCompactBubble, declutterScreenLabels } from "./label-layout.mjs";
 import { getCopy } from "../i18n/translations.mjs";
-import { countActiveTeams, countActiveCrew, resolveAutoFocusZone } from "../domain/status-model.mjs";
+import {
+  countActiveTeams,
+  countActiveCrew,
+  resolveAutoFocusZone,
+  shouldShowDoneBanner
+} from "../domain/status-model.mjs";
 
 const STATE_COLORS = Object.freeze({
   working: "#2563EB",
@@ -34,7 +38,7 @@ const state = {
   officeStatus: null,
   engine: null,
   sim: null,
-  commandCenter: null,
+  doneAlertVisible: false,
   tagMap: new Map(),
   lastTime: performance.now(),
   elapsedSec: 0
@@ -55,7 +59,12 @@ const dom = {
   camBtn: document.getElementById("btn-cam"),
   outlineBtn: document.getElementById("btn-outline"),
   orgBtn: document.getElementById("btn-org"),
-  cmdBtn: document.getElementById("btn-cmd"),
+  doneOverlay: document.getElementById("done-alert-overlay"),
+  doneTitle: document.getElementById("done-alert-title"),
+  doneMission: document.getElementById("done-alert-mission"),
+  doneTeams: document.getElementById("done-alert-teams"),
+  doneNote: document.getElementById("done-alert-note"),
+  doneDismissBtn: document.getElementById("btn-dismiss-done"),
   widgetBtn: document.getElementById("btn-widget"),
   langBtn: document.getElementById("btn-lang"),
   teamBtn: document.getElementById("btn-team"),
@@ -238,6 +247,29 @@ function refreshOrgPanelView() {
   });
 }
 
+function renderDoneAlertOverlay() {
+  dom.doneOverlay.classList.toggle("hidden", !state.doneAlertVisible);
+  if (!state.doneAlertVisible || !state.officeStatus) {
+    return;
+  }
+  const copy = getCopy(state.lang);
+  dom.doneTitle.textContent = copy.doneAlertTitle;
+  dom.doneMission.textContent = state.officeStatus.mission || copy.doneAlertFallback;
+  dom.doneNote.textContent = copy.doneAlertNote;
+  dom.doneDismissBtn.textContent = copy.doneAlertOk;
+  dom.doneTeams.replaceChildren();
+  const doneIds = Object.entries(state.officeStatus.teams || {})
+    .filter(([, entry]) => entry.state === "done")
+    .map(([teamId]) => teamId);
+  for (const teamId of doneIds) {
+    const member = state.roster?.members.find((entry) => entry.id === teamId);
+    const chip = document.createElement("span");
+    chip.className = "done-team-chip";
+    chip.textContent = member ? (state.lang === "en" ? member.nameEn : member.nameTh) : teamId;
+    dom.doneTeams.appendChild(chip);
+  }
+}
+
 function renderHudText() {
   const copy = getCopy(state.lang);
   const activeCount = state.officeStatus ? countActiveTeams(state.officeStatus) : 0;
@@ -247,7 +279,6 @@ function renderHudText() {
   dom.activeBadge.textContent = crewCount > 0
     ? `${copy.activeTeams}: ${activeCount}/${totalHeads} · ${copy.activeCrew}: ${crewCount}`
     : `${copy.activeTeams}: ${activeCount}/${totalHeads}`;
-  dom.cmdBtn.textContent = copy.commandBtn;
   dom.orgBtn.textContent = copy.orgPanelBtn;
   dom.widgetBtn.textContent = state.widgetMode ? copy.fullMode : copy.widgetMode;
   dom.langBtn.textContent = state.lang.toUpperCase();
@@ -266,6 +297,7 @@ function renderHudText() {
   }
   renderInspectorCard();
   refreshOrgPanelView();
+  renderDoneAlertOverlay();
 }
 
 function renderInspectorCard() {
@@ -346,8 +378,9 @@ function wireControls() {
       renderInspectorCard();
     }
   });
-  dom.cmdBtn.addEventListener("click", () => {
-    state.commandCenter?.toggleDrawer();
+  dom.doneDismissBtn.addEventListener("click", () => {
+    state.doneAlertVisible = false;
+    renderDoneAlertOverlay();
   });
   dom.orgBtn.addEventListener("click", () => {
     state.orgPanelOpen = !state.orgPanelOpen;
@@ -367,7 +400,6 @@ function wireControls() {
   });
   dom.langBtn.addEventListener("click", () => {
     state.lang = state.lang === "th" ? "en" : "th";
-    state.commandCenter?.setLanguage(state.lang);
     renderHudText();
     renderGroupedTeamModal(dom.teamGrid, state.roster, state.agentRegistry, state.lang);
   });
@@ -390,47 +422,13 @@ function wireControls() {
   });
 }
 
-function mountCommandCenter(initialBundle) {
-  state.commandCenter = createCommandCenterController(
-    {
-      drawer: document.getElementById("cmd-drawer"),
-      closeDrawerBtn: document.getElementById("btn-close-cmd"),
-      promptInput: document.getElementById("cmd-prompt-input"),
-      sendBtn: document.getElementById("btn-send-cmd"),
-      statusNote: document.getElementById("cmd-status-note"),
-      historyList: document.getElementById("cmd-history-list"),
-      presetChips: Array.from(document.querySelectorAll(".cmd-chip")),
-      questionModal: document.getElementById("question-modal"),
-      questionBadge: document.getElementById("question-badge"),
-      questionTitle: document.getElementById("question-title"),
-      questionPrompt: document.getElementById("question-prompt"),
-      optionsList: document.getElementById("question-options"),
-      customInput: document.getElementById("question-custom-input"),
-      cancelQuestionBtn: document.getElementById("btn-cancel-question"),
-      confirmQuestionBtn: document.getElementById("btn-confirm-question")
-    },
-    {
-      onPrepareCommand: (promptText) => window.officeApi.prepareCommand(promptText),
-      onExecuteCommand: (commandInput) => window.officeApi.executeCommand(commandInput),
-      onSubmitExternalAnswer: (answerInput) => window.officeApi.submitQuestionAnswer(answerInput),
-      onFocusZone: (zoneKey) => {
-        state.engine.setFocusPreset(zoneKey || "all");
-        renderHudText();
-      }
-    }
-  );
-  state.commandCenter.setRecentMissions(initialBundle.recentMissions || []);
-  if (initialBundle.pendingQuestion) {
-    state.commandCenter.openQuestionModal({ ...initialBundle.pendingQuestion, source: "external-question" });
-  }
-}
-
 async function bootstrapVillage() {
   const initialBundle = await window.officeApi.getInitialState();
   state.roster = initialBundle.roster;
   state.agentRegistry = initialBundle.agentRegistry || null;
   state.officeStatus = initialBundle.status;
   state.widgetMode = Boolean(initialBundle.widgetMode);
+  state.doneAlertVisible = shouldShowDoneBanner(null, state.officeStatus);
 
   state.engine = await createThreeVillageEngine(dom.canvas, initialBundle.layout);
   state.engine.ensureRosterRigs(state.roster);
@@ -443,7 +441,6 @@ async function bootstrapVillage() {
 
   document.body.classList.toggle("widget-mode", state.widgetMode);
   syncResize();
-  mountCommandCenter(initialBundle);
   wireControls();
   renderHudText();
 
@@ -456,14 +453,16 @@ async function bootstrapVillage() {
     const previousStatus = state.officeStatus;
     state.officeStatus = nextStatus;
     syncVillageStatus(state.sim, nextStatus);
+    if (shouldShowDoneBanner(previousStatus, nextStatus)) {
+      state.doneAlertVisible = true;
+    } else if (nextStatus.phase !== "done") {
+      state.doneAlertVisible = false;
+    }
     const autoZone = resolveAutoFocusZone(previousStatus, nextStatus, VILLAGE_FOCUS_ITEMS);
     if (autoZone && state.engine) {
       state.engine.setFocusPreset(autoZone);
     }
     renderHudText();
-  });
-  window.officeApi.onExternalQuestion((questionDoc) => {
-    state.commandCenter?.openQuestionModal(questionDoc);
   });
   window.officeApi.onWidgetModeChanged((nextWidgetMode) => {
     state.widgetMode = nextWidgetMode;
