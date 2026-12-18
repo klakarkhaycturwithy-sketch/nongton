@@ -541,16 +541,13 @@ test("58x52m village buildings maintain >= 2.5m clearance from each other and ze
   }
 });
 
-test("tethered label layout keeps names anchored near character heads and shows zoom-aware bubbles", () => {
+test("tethered label layout keeps names anchored near character heads and hides overhead task bubbles", () => {
   const primaryHead = { id: "media-lead", isCrew: false, state: "working", task: "คุมตัดต่อ" };
-  const otherHead = { id: "web-lead", isCrew: false, state: "working", task: "แก้ UI" };
   const crew = { id: "media-editor", isCrew: true, state: "working", task: "ตัดจังหวะ A-Roll" };
   const overviewCtx = { selectedId: null, focusPreset: "all", orthoZoom: 0.94, primaryTeamId: "media-lead" };
-  assert.equal(shouldShowActorBubble(primaryHead, overviewCtx), true);
-  assert.equal(shouldShowActorBubble(otherHead, overviewCtx), false);
-  assert.equal(shouldShowActorBubble(crew, overviewCtx), false);
-  assert.equal(shouldShowActorBubble(crew, { ...overviewCtx, focusPreset: "creative", orthoZoom: 2.25 }), true);
-  assert.equal(shouldShowActorBubble(crew, { ...overviewCtx, selectedId: "media-editor" }), true);
+  assert.equal(shouldShowActorBubble(primaryHead, overviewCtx), false);
+  assert.equal(shouldShowActorBubble(crew, { ...overviewCtx, focusPreset: "creative", orthoZoom: 2.25 }), false);
+  assert.equal(shouldShowActorBubble(crew, { ...overviewCtx, selectedId: "media-editor" }), false);
 
   const stacked = [
     { id: "a", x: 400, y: 300, hasBubble: true, priority: 80 },
@@ -660,4 +657,41 @@ test("v0.16.0 weekly stats aggregates 7-day mission counts, completion rate, and
   assert.equal(weekly.teamRankings[0].count, 3);
   assert.equal(weekly.teamRankings[0].pct, 100);
   assert.equal(weekly.teamRankings.some((entry) => entry.teamId === "game-hub-lead"), false);
+});
+
+test("v0.17.0 autonomous social chatter assigns thoughts and pairs nearby idle teammates", async () => {
+  const { stepSocialChatter, resolveActorLiveMind } = await import("../src/renderer/social-chatter.mjs");
+  const actorA = {
+    id: "web-lead",
+    visible: true,
+    state: "idle",
+    motion: "idle",
+    x: 0,
+    z: 0,
+    yaw: 0,
+    socialTimer: 0,
+    member: { nameTh: "มิ้นท์", nameEn: "Mint" }
+  };
+  const actorB = {
+    id: "backend-lead",
+    visible: true,
+    state: "idle",
+    motion: "idle",
+    x: 2.0,
+    z: 0,
+    yaw: 0,
+    socialTimer: 0,
+    member: { nameTh: "คิม", nameEn: "Kim" }
+  };
+  stepSocialChatter([actorA, actorB], 0.1);
+  const mindA = resolveActorLiveMind(actorA, "th");
+  assert.ok(mindA.activityText.length > 0);
+  assert.ok(mindA.mindText.length > 0);
+
+  const busyMind = resolveActorLiveMind(
+    { ...actorA, state: "working", task: "ออกแบบปุ่มใหม่", realAgent: "ui-designer" },
+    "th"
+  );
+  assert.equal(busyMind.mode, "busy");
+  assert.equal(busyMind.activityText, "ออกแบบปุ่มใหม่");
 });

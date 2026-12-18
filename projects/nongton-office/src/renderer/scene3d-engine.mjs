@@ -19,18 +19,15 @@ import {
 const ORTHO_FRUSTUM = 58.0;
 const TIME_MODE_CYCLE = Object.freeze(["auto", ...TIME_PHASES]);
 
-function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b1d16, transparent: true, opacity: 0.35 });
-  const meshes = [];
+function applyPixelTextures(rootObj) {
+  const outlineCandidates = [];
   rootObj.traverse((node) => {
-    if (node.isMesh && node.material) {
-      meshes.push(node);
+    if (!node.isMesh || !node.material) {
+      return;
     }
-  });
-  for (const mesh of meshes) {
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    node.castShadow = true;
+    node.receiveShadow = true;
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
     for (const mat of materials) {
       if (mat.map) {
         mat.map.magFilter = THREE.NearestFilter;
@@ -40,18 +37,38 @@ function applyPixelTexturesAndOutlines(rootObj, outlineSegments) {
       }
     }
     const isGlass = materials.some((mat) => mat.transparent || mat.opacity < 0.9);
-    if (!isGlass && mesh.geometry) {
+    if (!isGlass && node.geometry) {
+      outlineCandidates.push(node);
+    }
+  });
+  return outlineCandidates;
+}
+
+function scheduleProgressiveOutlines(candidates, outlineSegments, isEnabledFn) {
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b1d16, transparent: true, opacity: 0.35 });
+  const batchSize = 90;
+  let cursor = 0;
+
+  function processBatch() {
+    const stopAt = Math.min(cursor + batchSize, candidates.length);
+    for (; cursor < stopAt; cursor += 1) {
+      const mesh = candidates[cursor];
       const edges = new THREE.EdgesGeometry(mesh.geometry, 42);
       const line = new THREE.LineSegments(edges, edgeMat);
+      line.visible = isEnabledFn();
       mesh.add(line);
       outlineSegments.push(line);
     }
+    if (cursor < candidates.length) {
+      requestAnimationFrame(processBatch);
+    }
   }
+  requestAnimationFrame(processBatch);
 }
 
 export async function createThreeVillageEngine(canvas, layout) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -105,8 +122,9 @@ export async function createThreeVillageEngine(canvas, layout) {
   const gltf = await loader.parseAsync(glbBytes, "");
   const modelRoot = gltf.scene;
   const outlineSegments = [];
-  applyPixelTexturesAndOutlines(modelRoot, outlineSegments);
+  const outlineCandidates = applyPixelTextures(modelRoot);
   scene.add(modelRoot);
+  scheduleProgressiveOutlines(outlineCandidates, outlineSegments, () => outlineEnabled);
 
   attachVillagePointLights(lightingRig, scene);
   createFireflies(lightingRig, scene, 24);

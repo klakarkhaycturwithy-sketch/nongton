@@ -226,6 +226,10 @@ function resolveOfficeExecutable(targetDir) {
   if (!fs.existsSync(distDir)) {
     return "";
   }
+  const unpackedExe = path.join(distDir, "win-unpacked", "Nongton Office.exe");
+  if (fs.existsSync(unpackedExe)) {
+    return unpackedExe;
+  }
   const portableFiles = fs
     .readdirSync(distDir)
     .filter((name) => /^Nongton-Office-Portable-.*\.exe$/i.test(name))
@@ -234,11 +238,7 @@ function resolveOfficeExecutable(targetDir) {
       mtimeMs: fs.statSync(path.join(distDir, name)).mtimeMs
     }))
     .sort((leftFile, rightFile) => rightFile.mtimeMs - leftFile.mtimeMs);
-  if (portableFiles.length > 0) {
-    return portableFiles[0].fullPath;
-  }
-  const unpackedExe = path.join(distDir, "win-unpacked", "Nongton Office.exe");
-  return fs.existsSync(unpackedExe) ? unpackedExe : "";
+  return portableFiles.length > 0 ? portableFiles[0].fullPath : "";
 }
 
 function isOfficeProcessRunning() {

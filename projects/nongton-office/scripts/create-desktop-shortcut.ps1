@@ -1,13 +1,18 @@
 $ErrorActionPreference = "Stop"
 $projectDir = Split-Path -Parent $PSScriptRoot
 $pkgVersion = (Get-Content (Join-Path $projectDir "package.json") -Raw | ConvertFrom-Json).version
+$fastUnpackedExe = Join-Path $projectDir "dist\win-unpacked\Nongton Office.exe"
 $matchingPortable = Join-Path $projectDir "dist\Nongton-Office-Portable-$pkgVersion.exe"
 $electronExe = Join-Path $projectDir "node_modules\electron\dist\electron.exe"
 $iconPath = Join-Path $projectDir "assets\app-icon.ico"
 $desktopDir = [Environment]::GetFolderPath("Desktop")
 $startupDir = [Environment]::GetFolderPath("Startup")
 
-if (Test-Path $matchingPortable) {
+if (Test-Path $fastUnpackedExe) {
+    $targetPath = $fastUnpackedExe
+    $targetArgs = ""
+    $workDir = Split-Path -Parent $fastUnpackedExe
+} elseif (Test-Path $matchingPortable) {
     $targetPath = $matchingPortable
     $targetArgs = ""
     $workDir = Split-Path -Parent $matchingPortable
@@ -16,7 +21,7 @@ if (Test-Path $matchingPortable) {
     $targetArgs = "`"$projectDir`""
     $workDir = $projectDir
 } else {
-    throw "Neither matching Portable .exe ($pkgVersion) nor Electron binary found."
+    throw "Neither unpacked Nongton Office.exe, Portable .exe ($pkgVersion), nor Electron binary found."
 }
 
 $wshShell = New-Object -ComObject WScript.Shell

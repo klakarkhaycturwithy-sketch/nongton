@@ -82,7 +82,7 @@ Last Updated: 2026-12-07 01:55
 - **Dual-Layer 10-Team Organization & Dynamic Squad (`B-27`, Completed 2026-12-17):** Upgraded `.nongton-core` to **Hierarchical Core v4.1** (`10` Tier-1 Supervisors = 8 original + `media-lead` อาร์ต + `marketing-lead` พีช, `80` active Tier-2 Specialists, `9` Domain Packs, `106` Eval Benchmarks, `11` Lossless Bundles) with **Skill-Matched Multi-Team Activation** (`supportingTeams`, `standbySupervisors`, `visualAssignments` in `routing-eval.js`) and `visualSlotId` on all 80 specialists. Upgraded `projects/nongton-office/` (`v0.10.0`) with **Dynamic Squad** (`11` Heads + `10` Departments + `35` Visible Crew, Three.js Runtime Rig Cloning via `scene3d-character-factory.mjs`, `office-status.json v2` `activeCrew[]` + `--crew`/`--real-agent` CLI, collapsible **Org Panel** + live **Backend Pool Drawer** reading `.nongton-core/agent-registry.json`, and Proxy Skill tags on 3D bubbles). Blender `.glb` native modeling for the 2 new Heads is tracked in `B-28`.
 
 <!-- AUTO_HYGIENE_START -->
-## Auto-Hygiene Snapshot (2026-12-17)
-- Context Metrics: 46 changelog entries, 43 decisions, 30 done / 0 open backlog items, 7 lessons.
+## Auto-Hygiene Snapshot (2026-12-18)
+- Context Metrics: 47 changelog entries, 43 decisions, 30 done / 0 open backlog items, 7 lessons.
 - Storage Backups: 10 active snapshot(s) in `.storage/.backups/` (pruned 1).
 <!-- AUTO_HYGIENE_END -->

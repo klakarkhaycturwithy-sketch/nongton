@@ -10,6 +10,7 @@ import { VILLAGE_ZONE_LABELS } from "./village-map.mjs";
 import { shouldShowActorBubble, formatCompactBubble, declutterScreenLabels } from "./label-layout.mjs";
 import { createVillageSoundEngine } from "./sound-engine.mjs";
 import { renderWeeklyStatsPanel } from "./weekly-stats.mjs";
+import { stepSocialChatter, resolveActorLiveMind } from "./social-chatter.mjs";
 import { getCopy } from "../i18n/translations.mjs";
 import {
   countActiveTeams,
@@ -47,7 +48,8 @@ const state = {
   doneAlertVisible: false,
   tagMap: new Map(),
   lastTime: performance.now(),
-  elapsedSec: 0
+  elapsedSec: 0,
+  inspectorRefreshAt: 0
 };
 
 const dom = {
@@ -104,6 +106,13 @@ function ensureTagElement(tagId, isCrew = false) {
   dot.className = "char-dot";
   const nameSpan = document.createElement("span");
   pill.append(dot, nameSpan);
+  if (tagId !== "mascot") {
+    pill.addEventListener("click", (clickEv) => {
+      clickEv.stopPropagation();
+      state.selectedId = tagId;
+      renderInspectorCard();
+    });
+  }
   wrap.append(bubble, pill);
   dom.labelOverlay.appendChild(wrap);
   const entry = { wrap, bubble, pill, dot, nameSpan };
@@ -411,26 +420,48 @@ function renderInspectorCard() {
   if (!actor) {
     return;
   }
+  const headRow = document.createElement("div");
+  headRow.className = "inspector-head-row";
   const title = document.createElement("strong");
   const name = state.lang === "en" ? actor.member.nameEn : actor.member.nameTh;
   const roleLabel = actor.isCrew
     ? (state.lang === "en" ? actor.member.roleEn : actor.member.roleTh)
     : actor.member.role;
   title.textContent = `${name} — ${roleLabel}`;
-  const detail = document.createElement("span");
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "inspector-close-btn";
+  closeBtn.textContent = "×";
+  closeBtn.title = copy.close;
+  closeBtn.addEventListener("click", () => {
+    state.selectedId = null;
+    renderInspectorCard();
+  });
+  headRow.append(title, closeBtn);
+
+  const meta = document.createElement("span");
+  meta.className = "inspector-meta";
   const stateLabel = copy.states[actor.state] || actor.state;
   const zoneCopy = VILLAGE_ZONE_LABELS[actor.zone] || VILLAGE_ZONE_LABELS.plaza;
   const locLabel = zoneCopy[state.lang] || zoneCopy.en;
-  const proxyInfo = actor.realAgent ? ` · AI: ${actor.realAgent}` : "";
-  detail.textContent = actor.task
-    ? `[${locLabel} · ${stateLabel}${proxyInfo}] ${actor.task}`
-    : `[${locLabel} · ${stateLabel}${proxyInfo}]`;
+  meta.textContent = `${locLabel} · ${stateLabel}`;
+
+  const mind = resolveActorLiveMind(actor, state.lang);
+  const activityBox = document.createElement("p");
+  activityBox.className = "inspector-activity";
+  activityBox.textContent = `${copy.inspectorDoingLabel}: ${mind.activityText}`;
+
+  const thoughtBox = document.createElement("p");
+  thoughtBox.className = mind.mode === "chatting" ? "inspector-mind inspector-mind-chat" : "inspector-mind";
+  const mindPrefix = mind.mode === "chatting" ? copy.inspectorChatLabel : copy.inspectorThoughtLabel;
+  thoughtBox.textContent = `${mindPrefix}: ${mind.mindText}`;
+
   const focusBtn = document.createElement("button");
   focusBtn.type = "button";
   focusBtn.className = "hud-btn hud-btn-primary inspector-focus-btn";
   focusBtn.textContent = copy.focusActorBtn;
   focusBtn.addEventListener("click", () => focusActorById(actor.id));
-  dom.inspectorCard.append(title, detail, focusBtn);
+  dom.inspectorCard.append(headRow, meta, activityBox, thoughtBox, focusBtn);
 }
 
 function syncResize() {
@@ -448,9 +479,14 @@ function tickFrame(now) {
 
   if (state.sim && state.engine) {
     stepVillageSimulation(state.sim, dt);
+    stepSocialChatter(state.sim.allActors, dt);
     state.engine.updateAmbient3D(state.elapsedSec, dt);
     state.engine.renderFrame();
     updateProjectedLabels();
+    if (state.selectedId && state.elapsedSec - state.inspectorRefreshAt >= 1.2) {
+      state.inspectorRefreshAt = state.elapsedSec;
+      renderInspectorCard();
+    }
   }
   requestAnimationFrame(tickFrame);
 }

@@ -1044,3 +1044,57 @@ body.widget-mode #btn-log {
   border-radius: 999px;
   background: var(--accent);
 }
+
+.char-pill {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.inspector-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inspector-close-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.inspector-close-btn:hover {
+  color: var(--text-main);
+}
+
+.inspector-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.inspector-activity {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.45;
+}
+
+.inspector-mind {
+  font-size: 11px;
+  color: var(--accent);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 5px 8px;
+  line-height: 1.45;
+}
+
+.inspector-mind-chat {
+  color: #15803D;
+  background: #F0FDF4;
+  border-color: #BBF7D0;
+}

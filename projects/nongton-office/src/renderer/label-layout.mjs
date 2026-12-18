@@ -22,21 +22,8 @@ export function formatCompactBubble(actor) {
   return cleanText.length > MAX_BUBBLE_CHARS ? `${cleanText.slice(0, MAX_BUBBLE_CHARS - 1)}…` : cleanText;
 }
 
-export function shouldShowActorBubble(actor, viewCtx) {
-  if (actor.state === "idle") {
-    return false;
-  }
-  if (!formatCompactBubble(actor)) {
-    return false;
-  }
-  if (actor.id === viewCtx.selectedId || actor.state === "blocked") {
-    return true;
-  }
-  const zoomedIn = viewCtx.focusPreset !== "all" || (viewCtx.orthoZoom || 1) >= 1.35;
-  if (zoomedIn) {
-    return true;
-  }
-  return !actor.isCrew && actor.id === viewCtx.primaryTeamId;
+export function shouldShowActorBubble() {
+  return false;
 }
 
 function boxesOverlap(boxA, boxB) {
