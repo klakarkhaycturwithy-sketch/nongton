@@ -191,16 +191,7 @@ export function createVillageSimulation(roster, layout, sceneRoot) {
 
 function resolveSpotForState(sim, actor, stateName) {
   if (actor.isCrew) {
-    if (stateName === "done") {
-      return actor.celebrateSpot;
-    }
-    if (actor.crewPhase === "to_briefing" || actor.crewPhase === "briefing") {
-      return actor.briefingSpot;
-    }
     return actor.workSpot;
-  }
-  if (stateName === "done") {
-    return actor.celebrateSpot;
   }
   if (stateName !== "idle") {
     return sim.villageMap.workSpots[actor.id] || sim.villageMap.workSpots["web-lead"];
@@ -307,20 +298,14 @@ function syncSingleCrewVisibility(sim, crewActor, teamEntry) {
 
   const destSpot = resolveSpotForState(sim, crewActor, assignment.state);
   if (!wasVisible) {
-    const startWithBriefing = assignment.state !== "done";
-    crewActor.crewPhase = startWithBriefing ? "to_briefing" : "celebrating";
+    crewActor.crewPhase = "to_station";
     crewActor.briefingTimer = 0;
-    const entryTarget = startWithBriefing ? crewActor.briefingSpot : destSpot;
-    spawnCrewAtBuildingDoor(sim, crewActor, entryTarget);
+    spawnCrewAtBuildingDoor(sim, crewActor, destSpot);
     animateArticulatedActor(crewActor);
     return;
   }
   if (stateChanged) {
-    if (assignment.state === "done") {
-      crewActor.crewPhase = "celebrating";
-    } else if (crewActor.crewPhase === "celebrating" || crewActor.crewPhase === "idle") {
-      crewActor.crewPhase = "to_station";
-    }
+    crewActor.crewPhase = "to_station";
     const targetSpot = resolveSpotForState(sim, crewActor, assignment.state);
     crewActor.waypoints = buildVillagePath(
       { zone: crewActor.zone, floor: crewActor.floor, x: crewActor.x, y: crewActor.y, z: crewActor.z },
@@ -414,19 +399,16 @@ function advanceCrewBriefing(sim, actor, dt) {
 
 function handleActorArrival(sim, actor) {
   actor.isClimbing = false;
-  if (actor.isCrew && actor.crewPhase === "to_briefing") {
-    actor.crewPhase = "briefing";
-    actor.briefingTimer = 2.0;
-    actor.targetYaw = actor.briefingSpot.yaw;
-    actor.activity = "briefing";
-    actor.motion = "idle";
-    return;
-  }
   if (actor.isCrew && actor.crewPhase === "to_station") {
     actor.crewPhase = "at_station";
   }
   const finalSpot = resolveSpotForState(sim, actor, actor.state);
   actor.targetYaw = finalSpot.yaw;
+  if (actor.state !== "idle") {
+    actor.activity = "type";
+    actor.motion = "seated";
+    return;
+  }
   actor.activity = finalSpot.activity || "stand";
   if (actor.activity === "coffee") {
     actor.coffeeCarryTimer = 18.0;

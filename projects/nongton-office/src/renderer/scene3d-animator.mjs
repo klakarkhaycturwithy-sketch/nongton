@@ -154,11 +154,7 @@ function applyStandingCrewActivity(limbs, clk, activity) {
 }
 
 function applyCrewStationPose(limbs, clk, actor) {
-  if (actor.motion === "seated" || actor.activity === "type" || actor.activity === "meeting") {
-    applyTypingPose(limbs, clk, actor.activity === "meeting" || actor.state === "reviewing");
-    return;
-  }
-  applyStandingCrewActivity(limbs, clk, actor.activity || "briefing");
+  applyTypingPose(limbs, clk, actor.activity === "meeting" || actor.state === "reviewing");
 }
 
 function applyLeisurePose(limbs, clk, activity, isSeated) {
@@ -218,20 +214,19 @@ function applyLeisurePose(limbs, clk, activity, isSeated) {
 }
 
 function applyDonePose(limbs, clk) {
-  const hop = Math.abs(Math.sin(clk * 7.2)) * 0.28;
   if (limbs.bodyPivot) {
-    limbs.bodyPivot.position.y = hop;
-    limbs.bodyPivot.rotation.set(0, 0, Math.sin(clk * 7.2) * 0.08);
+    limbs.bodyPivot.position.y = -0.16;
+    limbs.bodyPivot.rotation.set(0.04, 0, 0);
   }
-  setRot(limbs.legL, -hop * 0.8);
-  setRot(limbs.legR, -hop * 0.8);
-  setRot(limbs.shinL, hop * 1.2);
-  setRot(limbs.shinR, hop * 1.2);
-  setRot(limbs.armL, -2.55 + Math.sin(clk * 10) * 0.25);
-  setRot(limbs.forearmL, -0.25);
-  setRot(limbs.armR, -2.55 - Math.sin(clk * 10) * 0.25);
-  setRot(limbs.forearmR, -0.25);
-  setRot(limbs.head, -0.1, Math.sin(clk * 5) * 0.2);
+  setRot(limbs.legL, -1.32);
+  setRot(limbs.legR, -1.32);
+  setRot(limbs.shinL, 1.32);
+  setRot(limbs.shinR, 1.32);
+  setRot(limbs.armL, -0.52);
+  setRot(limbs.forearmL, -0.45);
+  setRot(limbs.armR, -0.52);
+  setRot(limbs.forearmR, -0.45);
+  setRot(limbs.head, Math.sin(clk * 2.2) * 0.08, Math.sin(clk * 1.1) * 0.22);
 }
 
 export function animateArticulatedActor(actor) {

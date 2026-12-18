@@ -385,25 +385,32 @@ test("summoned crew clone clean template, walk through hinged doors/stairs, and 
 
   const creativeDoor = sim.doors.find((door) => door.id === "creative");
   let creativeDoorOpened = false;
-  let sawBriefingClipboard = false;
   for (let tick = 0; tick < 800; tick += 1) {
     stepVillageSimulation(sim, 0.05);
     if (creativeDoor.openFrac > 0.2) {
       creativeDoorOpened = true;
     }
-    if (mediaCrew.crewPhase === "briefing" && resolveHeldProp(mediaCrew) === "clipboard") {
-      sawBriefingClipboard = true;
-    }
   }
   assert.equal(creativeDoorOpened, true, "Summoned crew should open building hinged door on entry");
-  assert.equal(sawBriefingClipboard, true, "Crew should briefly hold clipboard while receiving Head briefing");
-  assert.equal(mediaCrew.crewPhase, "at_station", "Crew should move from briefing to their own workstation");
+  assert.equal(mediaCrew.crewPhase, "at_station", "Crew should walk directly to their own computer workstation");
   assert.equal(mediaCrew.motion, "seated", "Video editor crew should sit at editing PC desk");
   assert.equal(mediaCrew.activity, "type");
   assert.equal(resolveHeldProp(mediaCrew), null, "Hands should be free while typing at editing PC");
   assert.equal(dev2fCrew.floor, 1, "QA crew should arrive on Dev 2F");
   assert.equal(dev2fCrew.crewPhase, "at_station");
   assert.equal(dev2fCrew.motion, "seated");
+
+  const doneDoc = applyCrewUpdate(
+    statusDoc,
+    { teamId: "media-lead", slotId: "media-editor", realAgent: "rough-cut-pacing-editor", state: "done", task: "Done" },
+    TEAM_IDS
+  );
+  syncVillageStatus(sim, doneDoc);
+  for (let tick = 0; tick < 100; tick += 1) {
+    stepVillageSimulation(sim, 0.05);
+  }
+  assert.equal(mediaCrew.zone, "creative", "Done crew should stay at desk instead of jumping in garden");
+  assert.equal(mediaCrew.motion, "seated", "Done crew should remain calmly seated at desk");
 });
 
 test("all 35 crew members have dedicated role workstations inside building bounds", () => {
