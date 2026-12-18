@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "scope": "project-local-only",
+  "sharedMissionFile": ".nongton-core/context/ACTIVE_MISSION.md",
+  "triggers": [
+    "/st-orchestrator",
+    "$st-orchestrator",
+    "st-orchestrator",
+    "nongton brief",
+    "nongton run"
+  ],
+  "adapters": [
+    {
+      "id": "codex",
+      "label": "Codex CLI / IDE",
+      "kind": "cli",
+      "binary": "codex",
+      "execArgs": ["exec", "{prompt}"],
+      "triggerSyntax": "$st-orchestrator <task>",
+      "entrypoints": ["AGENTS.md", ".agents/skills/st-orchestrator/SKILL.md"]
+    },
+    {
+      "id": "antigravity",
+      "label": "Antigravity IDE",
+      "kind": "ide",
+      "binary": "",
+      "execArgs": [],
+      "triggerSyntax": "/st-orchestrator <task>",
+      "entrypoints": ["AGENTS.md", ".agents/skills/st-orchestrator/SKILL.md"]
+    },
+    {
+      "id": "cursor",
+      "label": "Cursor IDE",
+      "kind": "ide",
+      "binary": "",
+      "execArgs": [],
+      "triggerSyntax": "st-orchestrator <task>",
+      "entrypoints": [".cursor/rules/nongton.mdc", "AGENTS.md"]
+    },
+    {
+      "id": "copilot",
+      "label": "GitHub Copilot",
+      "kind": "ide",
+      "binary": "",
+      "execArgs": [],
+      "triggerSyntax": "st-orchestrator <task>",
+      "entrypoints": [".github/copilot-instructions.md", "AGENTS.md"]
+    },
+    {
+      "id": "stdout",
+      "label": "Universal Prompt Handoff (Any AI Tool)",
+      "kind": "handoff",
+      "binary": "",
+      "execArgs": [],
+      "triggerSyntax": "nongton brief \"<task>\"",
+      "entrypoints": ["AGENTS.md", ".nongton-core/context/ACTIVE_MISSION.md"]
+    }
+  ]
+}

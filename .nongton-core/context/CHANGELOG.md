@@ -1,5 +1,14 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-18] ระบบ Universal Cross-Tool Multi-Agent รองรับ Codex, Antigravity, Cursor, Copilot และ AI CLI อื่นๆ (Core v4.3)
+- สำรองไฟล์เป้าหมายไว้ที่ `.storage/.backups/20261218-1307/`
+- **Universal Tool Adapters & Shared Mission Handoff (`.nongton-core/tool-adapters.json` + `.nongton-core/lib/universal-runner.js`):**
+  - เพิ่มคำสั่ง CLI ใหม่ 3 ตัว: `nongton tools` (ตรวจเครื่องมือที่พร้อมใช้), `nongton brief "<คำสั่ง>"` (จัดทีม + สร้าง `.nongton-core/context/ACTIVE_MISSION.md` ส่งต่องานข้ามเครื่องมือ), และ `nongton run "<คำสั่ง>" [--tool codex|stdout] [--dry-run]`
+  - บังคับเกต **Project-Local Only**: ต้องติดตั้งสกิล `nongton` ในโฟลเดอร์งานนั้นด้วย `npx-nongton-init` ก่อนเท่านั้นถึงจะรันคำสั่งได้
+- **Local Cross-Tool Entrypoints (`lite-installer.js` + `SKILL.md`):**
+  - รองรับทริกเกอร์ทั้ง `/st-orchestrator` (Antigravity), `$st-orchestrator` (Codex), และ `st-orchestrator` (ทุกเครื่องมือ) พร้อมสร้าง `.cursor/rules/nongton.mdc` และ `.github/copilot-instructions.md` แบบ Local ต่อโปรเจกต์อัตโนมัติ
+- **การตรวจรับ:** เพิ่ม `tests/universal-runner.test.js` ผ่านครบ `36/36` Root Tests, `106/106` Evals, และ `gk_claim_done` (`0 violations`)
+
 ## [2026-12-18] แก้บัคทีมยืนหรือกระโดดกลางสวนแทนที่จะนั่งทำงานหน้าคอม (Office v0.17.1)
 - **แก้เส้นทางและท่าทำงาน (`scene3d-simulation.mjs` + `scene3d-animator.mjs`):**
   - เมื่อสั่งงาน (`working`/`reviewing`) ทั้งหัวหน้าทีมและลูกทีมเดินตรงเข้าโต๊ะคอมของตัวเองทันทีและ **นั่งพิมพ์งานหน้าคอม** (ไม่ยืนค้างรอ Briefing หรือยืนทำงาน)

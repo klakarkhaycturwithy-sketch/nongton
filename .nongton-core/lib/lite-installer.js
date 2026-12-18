@@ -44,9 +44,11 @@ function buildPortableAgentsMd() {
 
 > คู่มือหลักของโปรเจกต์นี้อยู่ที่ \`.agents/skills/st-orchestrator/SKILL.md\` และ \`.nongton-core/domains/\`
 
-## 1. ROLE & TRIGGER (วิธีเรียกใช้งาน)
-- **ข้อความทั่วไป (ไม่ต้องขึ้นต้นด้วย \`/st-orchestrator\`):** ตอบคำถาม วิเคราะห์ และสร้าง/แก้ไขโค้ดหรือไฟล์ในโปรเจกต์นี้ได้ทันทีตาม HARD RULES (ถ้าเป็นงานใหญ่หรือแก้หลายไฟล์ ให้สรุปแผนสั้นๆ หรือส่ง Spec Card ยืนยันก่อน)
-- **เมื่อขึ้นต้นด้วย \`/st-orchestrator\` หรือ \`st-orchestrator\`:** เปิดโหมดทีมผู้เชี่ยวชาญเต็มรูปแบบ (Lead > Research > Verification > Domain Specialist > Build > QA) และอ่านคู่มือใน \`.agents/skills/st-orchestrator/references/\` กับ \`.nongton-core/domains/\` อัตโนมัติ
+## 1. ROLE & TRIGGER (วิธีเรียกใช้งานข้ามเครื่องมือ: Codex / Antigravity / Cursor / Copilot / AI อื่นๆ)
+- **ใช้ได้ทุกเครื่องมือ AI โดยไม่ผูกขาด (Project-Local Only):** ทีมชุดนี้ทำงานในโฟลเดอร์โปรเจกต์ที่ติดตั้ง \`npx-nongton-init\` ไว้เท่านั้น และใช้กติกาเดียวกันไม่ว่าจะเปิดจาก **Codex**, **Antigravity**, **Cursor**, **Copilot** หรือ CLI อื่นๆ
+- **ข้อความทั่วไป (ไม่ต้องขึ้นต้นด้วยคำสั่งทีม):** ตอบคำถาม วิเคราะห์ และสร้าง/แก้ไขโค้ดหรือไฟล์ในโปรเจกต์นี้ได้ทันทีตาม HARD RULES (ถ้าเป็นงานใหญ่หรือแก้หลายไฟล์ ให้สรุปแผนสั้นๆ หรือส่ง Spec Card ยืนยันก่อน)
+- **เมื่อขึ้นต้นด้วย \`/st-orchestrator\`, \`$st-orchestrator\`, หรือ \`st-orchestrator\`:** เปิดโหมดทีมผู้เชี่ยวชาญเต็มรูปแบบ (Lead > Research > Verification > Domain Specialist > Build > QA) และอ่านคู่มือใน \`.agents/skills/st-orchestrator/references/\` กับ \`.nongton-core/domains/\` อัตโนมัติ
+- **ส่งต่องานข้ามเครื่องมือ:** หากมีไฟล์ \`.nongton-core/context/ACTIVE_MISSION.md\` (สร้างจาก \`nongton brief\` หรือ \`nongton run\`) ให้อ่านและทำงานต่อจากไฟล์นั้นได้ทันทีไม่ว่าเครื่องมือไหนจะเป็นคนเริ่มงาน
 
 ## 2. VERIFICATION & ALIGNMENT
 - **Claim Ledger (สำหรับข้อมูล/ตัวเลข/การตัดสินใจสำคัญ):** ติดป้ายความมั่นใจ \`[ยืนยันแล้ว]\` / \`[น่าจะถูก]\` / \`[ไม่แน่ใจ]\` / \`[ยังตรวจไม่ได้]\` และห้ามแต่งแหล่งอ้างอิงหรือบอกว่าทดสอบแล้วถ้ายังไม่ได้รันจริง
@@ -118,6 +120,7 @@ function installPortableCoreDirectories(packageRoot, targetDir, allowOverwrite) 
   const coreFiles = [
     path.join(".nongton-core", "routing-matrix.json"),
     path.join(".nongton-core", "agent-registry.json"),
+    path.join(".nongton-core", "tool-adapters.json"),
     path.join(".nongton-core", "skills-lock.json"),
     path.join(".nongton-core", "context", "PERSONAL_ASSISTANT_AGENT_BRIEF.md"),
     path.join(".nongton-core", "context", "LESSONS_LEARNED.md")
@@ -135,6 +138,38 @@ function installPortableCoreDirectories(packageRoot, targetDir, allowOverwrite) 
   console.log("  - .nongton-core/                     : installed (7 domains + 81 agents + 3 workflows + registry)");
 }
 
+function buildCursorRuleStub() {
+  return `---
+description: Nongton Universal Multi-Agent Team (Project-Local Adapter)
+alwaysApply: true
+---
+Read \`AGENTS.md\` and \`.agents/skills/st-orchestrator/SKILL.md\` in this repository before executing tasks.
+If \`.nongton-core/context/ACTIVE_MISSION.md\` exists, follow its routed Supervisor and Tier-2 Specialists.
+Supports \`/st-orchestrator\`, \`$st-orchestrator\`, and \`st-orchestrator\` triggers.
+`;
+}
+
+function buildCopilotInstructionsStub() {
+  return `# Nongton Universal Multi-Agent Team (Project-Local Adapter)
+
+Follow all workspace rules in \`AGENTS.md\` and \`.agents/skills/st-orchestrator/SKILL.md\`.
+When a user invokes \`/st-orchestrator\`, \`$st-orchestrator\`, or \`st-orchestrator\` (or when \`.nongton-core/context/ACTIVE_MISSION.md\` exists), load the matched Supervisor and Tier-2 Specialists from \`.nongton-core/agent-registry.json\` and \`.nongton-core/domains/\`.
+`;
+}
+
+function installCrossToolPointers(targetDir, allowOverwrite) {
+  const cursorRulePath = path.join(targetDir, ".cursor", "rules", "nongton.mdc");
+  if (!fs.existsSync(cursorRulePath) || allowOverwrite) {
+    ensureDirectory(path.dirname(cursorRulePath));
+    fs.writeFileSync(cursorRulePath, buildCursorRuleStub(), "utf8");
+  }
+  const copilotPath = path.join(targetDir, ".github", "copilot-instructions.md");
+  if (!fs.existsSync(copilotPath) || allowOverwrite) {
+    ensureDirectory(path.dirname(copilotPath));
+    fs.writeFileSync(copilotPath, buildCopilotInstructionsStub(), "utf8");
+  }
+}
+
 function runLiteInit(packageRoot, targetDir, allowOverwrite, installOptions) {
   const activeOptions = installOptions || {};
   const agentsPath = path.join(targetDir, "AGENTS.md");
@@ -149,6 +184,8 @@ function runLiteInit(packageRoot, targetDir, allowOverwrite, installOptions) {
   console.log(`  - .agents/                           : installed (${skillLabel} + rules)`);
 
   installPortableCoreDirectories(packageRoot, targetDir, allowOverwrite);
+  installCrossToolPointers(targetDir, allowOverwrite);
+  console.log("  - cross-tool adapters                : ready (Codex, Antigravity, .cursor/rules, .github/copilot-instructions)");
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const memoryPath = path.join(targetDir, ".nongton-core", "context", "PROJECT_MEMORY.md");

@@ -10,6 +10,11 @@ const {
 const { runEvalSuite } = require("../lib/routing-eval");
 const { dispatchPromptToOffice, transitionOfficePhase } = require("../lib/office-bridge");
 const {
+  detectInstalledTools,
+  createMissionBrief,
+  runUniversalCommand
+} = require("../lib/universal-runner");
+const {
   copySelectedAgentsFolder,
   generateLosslessBundles,
   evaluateBundleManifest,
@@ -731,22 +736,74 @@ function runPhaseCommand(targetDir, phaseParts) {
   }
 }
 
+function runToolsCommand(targetDir) {
+  const detected = detectInstalledTools(targetDir);
+  console.log(`\n[nongton v${PACKAGE_META.version}] Universal Cross-Tool Adapters: ${targetDir}\n`);
+  for (const adapter of detected) {
+    const tag = adapter.available ? "READY  " : "OFFLINE";
+    console.log(`  [${tag}] ${adapter.id.padEnd(12)} (${adapter.kind}) — ${adapter.label} | trigger: ${adapter.triggerSyntax}`);
+  }
+  console.log("\nUse \"nongton brief \\\"<task>\\\"\" or \"nongton run \\\"<task>\\\" --tool <id>\" inside any installed project.\n");
+}
+
+function runBriefCommand(targetDir, promptParts, options) {
+  const outcome = createMissionBrief(promptParts.join(" "), targetDir, {
+    toolId: options.toolId || "auto",
+    noLaunch: options.noLaunch
+  });
+  if (!outcome.ok) {
+    console.error(`\n[ERROR] ${outcome.message}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`[nongton brief] intent=${outcome.plan.intent} | supervisor=${outcome.plan.supervisorId}`);
+  console.log(`[nongton brief] saved shared handoff -> ${outcome.briefPath}`);
+  console.log(`\n--- Universal Prompt Packet ---\n${outcome.promptPacket}\n`);
+}
+
+function runUniversalCliCommand(targetDir, promptParts, options) {
+  const outcome = runUniversalCommand(promptParts.join(" "), targetDir, {
+    toolId: options.toolId || "auto",
+    dryRun: options.dryRun,
+    noLaunch: options.noLaunch
+  });
+  if (!outcome.ok && !outcome.executed) {
+    console.error(`\n[ERROR] ${outcome.message}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`[nongton run] adapter=${outcome.adapter.id} | supervisor=${outcome.plan.supervisorId} | brief=${outcome.briefPath}`);
+  if (!outcome.executed) {
+    if (outcome.commandPreview) {
+      console.log(`[nongton run] dry-run command: ${outcome.commandPreview}`);
+    }
+    console.log(`\n--- Universal Prompt Packet ---\n${outcome.promptPacket}\n`);
+    return;
+  }
+  if (outcome.exitCode !== 0) {
+    process.exitCode = outcome.exitCode;
+  }
+}
+
 function printHelpBanner() {
   console.log(`
 nongton v${PACKAGE_META.version} — Personal Assistant AI Agent & Multi-Domain Expert Hub
 
 Quick Install in Any Real Project (Portable All-Skills Core — default):
-  npx-nongton-init                        Install all skills, /st-orchestrator, 81 agents, 7 domains & memory
+  npx-nongton-init                        Install all skills, /st-orchestrator, 81 agents, 9 domains & cross-tool adapters
   (1-time on a new PC: npm i -g github:klakarkhaycturwithy-sketch/nongton)
 
 Commands & Flags:
-  init [--lite]                           Install portable AGENTS.md, all skills & multi-agent core (no projects/evals/.vscode overwrite)
+  init [--lite]                           Install portable AGENTS.md, all skills & cross-tool adapters (project-local only)
   init --full                             Install full workspace including evals/, .vscode/settings.json & projects/
   update                                  Back up existing files to .storage/.backups/ and update
   bundle                                  Compile lossless 100% verbatim group bundles in .nongton-core/bundles/
   status / doctor / eval / hygiene        Check readiness, health, evals, and prune backups (>10) + summarize memory
+  tools                                   List configured cross-tool adapters (Codex, Antigravity, Cursor, Copilot, stdout)
+  brief "<prompt>" [--no-launch]          Route prompt & write shared .nongton-core/context/ACTIVE_MISSION.md handoff
+  run "<prompt>" [--tool <id>] [--dry-run] Route & execute task via Codex or any configured CLI adapter (project-local only)
   dispatch "<prompt>" [--no-launch]       Auto-route prompt to matched teams & sync Nongton Office 3D live
-  phase <reviewing|done|idle> ["<msg>"]   Transition active teams to reviewing (+QA), done (15s celebrate), or idle
+  phase <reviewing|done|idle> ["<msg>"]   Transition active teams to reviewing (+QA), done (15s), or idle
   --version                               Print version
 
 Windows PowerShell Tip:
@@ -767,20 +824,42 @@ const ALLOWED_CLI_FLAGS = new Set([
   "--with-external-skills",
   "--dry-run",
   "--purge-deleted",
-  "--no-launch"
+  "--no-launch",
+  "--tool"
 ]);
 
+function extractCliTokens(cliArgs) {
+  const flagList = [];
+  const positionals = [];
+  let toolId = "auto";
+  for (let idx = 0; idx < cliArgs.length; idx += 1) {
+    const token = cliArgs[idx];
+    if (token.startsWith("--tool=")) {
+      flagList.push("--tool");
+      toolId = token.slice("--tool=".length).trim() || "auto";
+    } else if (token === "--tool") {
+      flagList.push("--tool");
+      toolId = (cliArgs[idx + 1] || "auto").trim();
+      idx += 1;
+    } else if (token.startsWith("-")) {
+      flagList.push(token);
+    } else {
+      positionals.push(token);
+    }
+  }
+  return { flagList, positionals, toolId };
+}
+
 function parseCliInvocation(cliArgs) {
-  const flagList = cliArgs.filter((argValue) => argValue.startsWith("-"));
+  const { flagList, positionals, toolId } = extractCliTokens(cliArgs);
   const invalidFlag = flagList.find((flagName) => !ALLOWED_CLI_FLAGS.has(flagName));
   if (invalidFlag) {
-    return { commandName: invalidFlag, targetArg: "", extraArgs: [], hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false, noLaunch: false };
+    return { commandName: invalidFlag, targetArg: "", extraArgs: [], toolId: "auto", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false, noLaunch: false };
   }
   const flagSet = new Set(flagList);
   if (flagSet.has("--lite") && flagSet.has("--full")) {
-    return { commandName: "--lite+--full", targetArg: "", extraArgs: [], hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false, noLaunch: false };
+    return { commandName: "--lite+--full", targetArg: "", extraArgs: [], toolId: "auto", hasForceFlag: false, liteMode: false, fullMode: false, globalMode: false, withBundle: false, withExternalSkills: false, dryRun: false, purgeDeleted: false, noLaunch: false };
   }
-  const positionals = cliArgs.filter((argValue) => !argValue.startsWith("-"));
   const metaCommands = new Set(["--version", "-v", "version", "--help", "-h", "help"]);
   const firstToken = cliArgs[0] || "";
   const commandName = metaCommands.has(firstToken) ? firstToken : positionals[0] || "auto";
@@ -788,6 +867,7 @@ function parseCliInvocation(cliArgs) {
     commandName,
     targetArg: positionals[1] || "",
     extraArgs: positionals.slice(1),
+    toolId,
     hasForceFlag: flagSet.has("--force"),
     liteMode: flagSet.has("--lite"),
     fullMode: flagSet.has("--full"),
@@ -820,6 +900,22 @@ function main() {
   }
   if (parsedArgs.commandName === "phase") {
     runPhaseCommand(process.cwd(), parsedArgs.extraArgs);
+    return;
+  }
+  if (parsedArgs.commandName === "brief") {
+    runBriefCommand(process.cwd(), parsedArgs.extraArgs, { toolId: parsedArgs.toolId, noLaunch: parsedArgs.noLaunch });
+    return;
+  }
+  if (parsedArgs.commandName === "run") {
+    runUniversalCliCommand(process.cwd(), parsedArgs.extraArgs, {
+      toolId: parsedArgs.toolId,
+      dryRun: parsedArgs.dryRun,
+      noLaunch: parsedArgs.noLaunch
+    });
+    return;
+  }
+  if (parsedArgs.commandName === "tools") {
+    runToolsCommand(parsedArgs.targetArg ? path.resolve(parsedArgs.targetArg) : process.cwd());
     return;
   }
   const targetDir = parsedArgs.targetArg ? path.resolve(parsedArgs.targetArg) : process.cwd();

@@ -84,6 +84,6 @@ Last Updated: 2026-12-07 01:55
 
 <!-- AUTO_HYGIENE_START -->
 ## Auto-Hygiene Snapshot (2026-12-18)
-- Context Metrics: 49 changelog entries, 44 decisions, 30 done / 0 open backlog items, 7 lessons.
-- Storage Backups: 10 active snapshot(s) in `.storage/.backups/` (pruned 2).
+- Context Metrics: 50 changelog entries, 44 decisions, 30 done / 0 open backlog items, 7 lessons.
+- Storage Backups: 10 active snapshot(s) in `.storage/.backups/` (pruned 1).
 <!-- AUTO_HYGIENE_END -->

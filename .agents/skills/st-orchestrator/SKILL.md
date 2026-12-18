@@ -13,9 +13,9 @@ description: >-
 
 ---
 
-## ขั้นตอนการดึงคลังความรู้อัตโนมัติ (Mandatory Vault Loading Protocol)
+## ขั้นตอนการดึงคลังความรู้อัตโนมัติ (Mandatory Vault Loading Protocol — Cross-Tool: Antigravity / Codex / Cursor / Copilot)
 
-ทุกครั้งที่ผู้ใช้เรียก `/st-orchestrator <คำสั่ง>` (หรือ `st-orchestrator <คำสั่ง>`):
+ทุกครั้งที่ผู้ใช้เรียก `/st-orchestrator <คำสั่ง>`, `$st-orchestrator <คำสั่ง>`, `st-orchestrator <คำสั่ง>` หรือสั่งผ่าน CLI `nongton brief` / `nongton run` (เฉพาะในโปรเจกต์ที่ติดตั้งสกิล nongton แบบ Local ไว้แล้วเท่านั้น — หากมีไฟล์ `.nongton-core/context/ACTIVE_MISSION.md` ให้อ่านเพื่อรับช่วงงานต่อข้ามเครื่องมือได้ทันที):
 
 ### ขั้นที่ 1: ด่านตรวจการติดตั้งแบบ Local และเปิดอ่านคลังความรู้จาก `.nongton-core/` และ `references/*.md`
 > **กฎบังคับการติดตั้งระดับโปรเจกต์ (Mandatory Project-Local Installation Gate — ปิดโหมด Global):**

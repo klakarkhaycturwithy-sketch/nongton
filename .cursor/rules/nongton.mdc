@@ -1,0 +1,7 @@
+---
+description: Nongton Universal Multi-Agent Team (Project-Local Adapter)
+alwaysApply: true
+---
+Read `AGENTS.md` and `.agents/skills/st-orchestrator/SKILL.md` in this repository before executing tasks.
+If `.nongton-core/context/ACTIVE_MISSION.md` exists, follow its routed Supervisor and Tier-2 Specialists.
+Supports `/st-orchestrator`, `$st-orchestrator`, and `st-orchestrator` triggers.
