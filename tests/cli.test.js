@@ -218,14 +218,14 @@ test("eval passes 106/106 on a freshly initialized full standalone workspace", (
   assert.match(evalProcess.stdout, /Score: 106\/106 \(100%\)/);
 });
 
-test("default init installs ALL skills + LL-01..LL-07 + 81-agent core automatically", (testContext) => {
+test("default init installs ALL skills locally + LL-01..LL-07 + 81-agent core without writing global skills", (testContext) => {
   const workspaceDir = createScratchWorkspace(testContext);
   const fakeHomeDir = createScratchWorkspace(testContext);
   const initProcess = runCli(
     SHORT_INIT_CLI,
     [],
     workspaceDir,
-    { NONGTON_SKIP_GLOBAL: "0", HOME: fakeHomeDir, USERPROFILE: fakeHomeDir }
+    { HOME: fakeHomeDir, USERPROFILE: fakeHomeDir }
   );
   assert.equal(initProcess.status, 0);
 
@@ -235,10 +235,8 @@ test("default init installs ALL skills + LL-01..LL-07 + 81-agent core automatica
   assert.ok(fs.existsSync(path.join(skillsDir, "web-design-engineer")));
   assert.ok(fs.existsSync(path.join(skillsDir, "supabase")));
 
-  const globalSkillDir = path.join(fakeHomeDir, ".gemini", "config", "skills", "st-orchestrator");
-  assert.ok(fs.existsSync(path.join(globalSkillDir, "SKILL.md")));
-  assert.ok(fs.existsSync(path.join(globalSkillDir, "domains", "web-design-development.md")));
-  assert.ok(fs.existsSync(path.join(fakeHomeDir, ".gemini", "config", "skills", "vercel-react-best-practices")));
+  const globalSkillRoot = path.join(fakeHomeDir, ".gemini", "config", "skills");
+  assert.equal(fs.existsSync(globalSkillRoot), false);
 
   const lessonsText = fs.readFileSync(
     path.join(workspaceDir, ".nongton-core", "context", "LESSONS_LEARNED.md"),
@@ -310,7 +308,7 @@ test("npx-nongton-init wrapper defaults to portable lite init and forwards --ver
   assert.ok(fs.existsSync(path.join(fullDir, ".nongton-core", "evals", "benchmarks.json")));
 });
 
-test("npx-nongton-init refuses drive/home root, accepts explicit target path, and supports --global", (testContext) => {
+test("npx-nongton-init refuses drive/home root, accepts explicit target path, and rejects --global", (testContext) => {
   const driveRoot = path.parse(os.tmpdir()).root;
   const rootGuardRun = runCli(SHORT_INIT_CLI, [], driveRoot);
   assert.equal(rootGuardRun.status, 1);
@@ -328,11 +326,9 @@ test("npx-nongton-init refuses drive/home root, accepts explicit target path, an
     env: { ...process.env, HOME: fakeHomeDir, USERPROFILE: fakeHomeDir },
     encoding: "utf8"
   });
-  assert.equal(globalRun.status, 0, globalRun.stderr || globalRun.stdout);
-  const globalSkillRoot = path.join(fakeHomeDir, ".gemini", "config", "skills", "st-orchestrator");
-  assert.ok(fs.existsSync(path.join(globalSkillRoot, "SKILL.md")));
-  assert.ok(fs.existsSync(path.join(globalSkillRoot, "references", "web-studio.md")));
-  assert.ok(fs.existsSync(path.join(globalSkillRoot, "domains", "web-design-development.md")));
+  assert.equal(globalRun.status, 1);
+  assert.match(globalRun.stderr, /Global installation \(--global\) is disabled/);
+  assert.equal(fs.existsSync(path.join(fakeHomeDir, ".gemini", "config", "skills")), false);
 
   assert.equal(stripSurroundingQuotes(`"D:\\Hunting Action MMORPG"`), "D:\\Hunting Action MMORPG");
   assert.equal(stripSurroundingQuotes(` 'D:\\My Project' `), "D:\\My Project");

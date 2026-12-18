@@ -17,10 +17,11 @@ description: >-
 
 ทุกครั้งที่ผู้ใช้เรียก `/st-orchestrator <คำสั่ง>` (หรือ `st-orchestrator <คำสั่ง>`):
 
-### ขั้นที่ 1: เปิดอ่านความจำจาก `.nongton-core/context/*.md` และคลังความรู้จาก `.nongton-core/` และ `references/*.md`
-> **ตรวจโหมดโปรเจกต์อัตโนมัติ (Full vs Portable Lite / Global):**
-> - **Portable Lite Mode (ติดตั้งด้วย `npx-nongton-init`):** อ่านเฉพาะไฟล์ที่มีอยู่ในโปรเจกต์ ได้แก่ `.nongton-core/context/PROJECT_MEMORY.md`, `.nongton-core/context/LESSONS_LEARNED.md`, `.nongton-core/domains/*.md`, และ `references/*.md` (ไม่ต้องรอหา `agent-registry.json`, `routing-matrix.json`, `agents/`, `workflows/`, หรือ `evals/` ถ้าไม่ได้ติดตั้งแบบ `--full`)
-> - **Global Mode (`~/.gemini/config/skills/st-orchestrator/`):** หากโปรเจกต์ปัจจุบันยังไม่มี `.nongton-core/` ให้ใช้ `references/` และ `domains/` ที่อยู่ในโฟลเดอร์เดียวกับ `SKILL.md` แทนได้ทันที
+### ขั้นที่ 1: ด่านตรวจการติดตั้งแบบ Local และเปิดอ่านคลังความรู้จาก `.nongton-core/` และ `references/*.md`
+> **กฎบังคับการติดตั้งระดับโปรเจกต์ (Mandatory Project-Local Installation Gate — ปิดโหมด Global):**
+> - **ต้องติดตั้งในโปรเจกต์ก่อนใช้งานเสมอ:** คำสั่ง `/st-orchestrator` และชุดสกิลของ `nongton` ใช้งานได้ **เฉพาะโปรเจกต์ที่ติดตั้ง `.agents/skills/st-orchestrator/SKILL.md` และ `.nongton-core/` ไว้ภายในโฟลเดอร์โปรเจกต์นั้นแล้วเท่านั้น** (ทั้งแบบ `Portable Lite` และ `Full` ใช้งานได้ตามปกติ 100%)
+> - **ห้ามใช้งานในโปรเจกต์ที่ยังไม่ได้ติดตั้ง:** หากโปรเจกต์หรือไฟล์ที่เปิดอยู่ยังไม่มี `.agents/skills/st-orchestrator/SKILL.md` หรือ `.nongton-core/` อยู่ใน workspace ปัจจุบัน ให้ **หยุดการทำงานทันที** และแจ้งให้ผู้ใช้รันคำสั่งติดตั้งในโฟลเดอร์โปรเจกต์นั้นก่อน (`nongton init` หรือ `npx-nongton-init`)
+> - **Portable Lite Mode (ติดตั้งด้วย `npx-nongton-init` / `nongton init`):** อ่านเฉพาะไฟล์ที่มีอยู่ในโปรเจกต์ ได้แก่ `.nongton-core/context/PROJECT_MEMORY.md`, `.nongton-core/context/LESSONS_LEARNED.md`, `.nongton-core/domains/*.md`, และ `references/*.md` (ไม่ต้องรอหา `evals/` ถ้าไม่ได้ติดตั้งแบบ `--full`)
 
 ให้ใช้เครื่องมือ `read_file` เปิดอ่านไฟล์ความจำใน `.nongton-core/context/` (ถ้ามี) และไฟล์ที่ตรงกับงานจากคลังพื้นที่ขยายเพิ่มเติมเหล่านี้ทันที:
 

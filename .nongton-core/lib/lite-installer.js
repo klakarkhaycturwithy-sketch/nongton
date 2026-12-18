@@ -166,13 +166,7 @@ function runLiteInit(packageRoot, targetDir, allowOverwrite, installOptions) {
   const gitignoreStatus = installGitignoreWithFallback(packageRoot, targetDir, false);
   console.log(`  - .gitignore                         : ${gitignoreStatus} (existing project rules untouched)`);
   console.log("  - .vscode/settings.json              : untouched (preserved host project IDE config)");
-
-  if (process.env.NONGTON_SKIP_GLOBAL !== "1") {
-    const globalDir = runGlobalSkillInstall(packageRoot, activeOptions.homeOverride, true);
-    if (globalDir) {
-      console.log(`  - global skills                      : synced to ${globalDir}`);
-    }
-  }
+  console.log("  - install scope                      : project-local only (global skill sync disabled)");
 }
 
 function isUnsafeRootDir(targetDir, homeOverride) {
@@ -185,35 +179,6 @@ function isUnsafeRootDir(targetDir, homeOverride) {
   const cleanRoot = normalizeCase(rootDir.replace(/[\\/]+$/, "")) || normalizeCase(rootDir);
   const cleanHome = normalizeCase(homeDir.replace(/[\\/]+$/, ""));
   return cleanTarget === cleanRoot || cleanTarget === cleanHome;
-}
-
-function runGlobalSkillInstall(packageRoot, homeOverride, quietMode) {
-  const baseHome = path.resolve(homeOverride || os.homedir());
-  const globalSkillsRoot = path.join(baseHome, ".gemini", "config", "skills");
-  const globalOrchestratorDir = path.join(globalSkillsRoot, "st-orchestrator");
-  const srcSkillsDir = path.join(packageRoot, ".agents", "skills");
-  const srcDomainsDir = path.join(packageRoot, ".nongton-core", "domains");
-
-  try {
-    const skillFiles = copyDirectoryRecursive(srcSkillsDir, globalSkillsRoot, true);
-    const domainFiles = copyDirectoryRecursive(
-      srcDomainsDir,
-      path.join(globalOrchestratorDir, "domains"),
-      true
-    );
-    if (!quietMode) {
-      console.log(`\n[nongton] Installed global skills & /st-orchestrator to: ${globalSkillsRoot}`);
-      console.log(`  - .agents/skills/        : ${skillFiles} file(s) synced`);
-      console.log(`  - domains/               : ${domainFiles} domain pack(s) synced`);
-      console.log("  - Reload/open any workspace in Antigravity IDE to use /st-orchestrator everywhere.\n");
-    }
-    return globalSkillsRoot;
-  } catch (syncError) {
-    if (!quietMode) {
-      throw syncError;
-    }
-    return "";
-  }
 }
 
 function stripSurroundingQuotes(rawInput) {
@@ -238,6 +203,5 @@ module.exports = {
   isUnsafeRootDir,
   stripSurroundingQuotes,
   promptInteractiveTarget,
-  runGlobalSkillInstall,
   runLiteInit
 };

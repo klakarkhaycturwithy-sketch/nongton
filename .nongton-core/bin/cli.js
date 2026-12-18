@@ -21,7 +21,6 @@ const {
   isUnsafeRootDir,
   stripSurroundingQuotes,
   promptInteractiveTarget,
-  runGlobalSkillInstall,
   runLiteInit
 } = require("../lib/lite-installer");
 
@@ -256,10 +255,10 @@ function runFullInitCommand(targetDir, allowOverwrite, activeOptions) {
 }
 
 function handleInteractiveRootFallback(targetDir, allowOverwrite, activeOptions) {
-  runGlobalSkillInstall(PACKAGE_ROOT, activeOptions.homeOverride, false);
   console.log(`[!] Current terminal folder is a drive/home root (${targetDir}).`);
+  console.log("    Nongton skills require project-local installation inside a specific project folder.");
   const questionLabel =
-    "    Drag & drop or paste your project folder path to also install inside that project (or press Enter to finish): ";
+    "    Drag & drop or paste your project folder path to install inside that project (or press Enter to cancel): ";
   return promptInteractiveTarget(questionLabel).then((rawProjectPath) => {
     if (!rawProjectPath) {
       return;
@@ -279,10 +278,17 @@ function handleInteractiveRootFallback(targetDir, allowOverwrite, activeOptions)
   });
 }
 
+function rejectDisabledGlobalMode() {
+  console.error("\n[ERROR] Global installation (--global) is disabled.");
+  console.error('  - Nongton skills must be installed locally inside each project folder: npx-nongton-init "D:\\path\\to\\project"');
+  console.error("  - Projects without a local installation cannot use nongton skills.\n");
+  process.exitCode = 1;
+}
+
 function runInitCommand(targetDir, allowOverwrite, installOptions) {
   const activeOptions = installOptions || {};
   if (activeOptions.globalMode) {
-    runGlobalSkillInstall(PACKAGE_ROOT, activeOptions.homeOverride);
+    rejectDisabledGlobalMode();
     return;
   }
   if (isUnsafeRootDir(targetDir) && !allowOverwrite) {
@@ -290,8 +296,7 @@ function runInitCommand(targetDir, allowOverwrite, installOptions) {
       return handleInteractiveRootFallback(targetDir, allowOverwrite, activeOptions);
     }
     console.error(`\n[ERROR] Refusing to install into drive or home root: ${targetDir}`);
-    console.error(`  - cd into your project folder first, or pass a project path: npx-nongton-init "D:\\path\\to\\project"`);
-    console.error(`  - Or install /st-orchestrator for all projects: npx-nongton-init --global\n`);
+    console.error(`  - cd into your project folder first, or pass a project path: npx-nongton-init "D:\\path\\to\\project"\n`);
     process.exitCode = 1;
     return;
   }
@@ -673,12 +678,12 @@ function runEvalCommand(targetDir) {
 function runSmartSingleCommand(targetDir, installOptions) {
   const activeOptions = installOptions || {};
   if (activeOptions.globalMode) {
-    runGlobalSkillInstall(PACKAGE_ROOT, activeOptions.homeOverride);
+    rejectDisabledGlobalMode();
     return;
   }
   if (isUnsafeRootDir(targetDir) && !activeOptions.hasForceFlag) {
     console.error(`\n[ERROR] Refusing to update in drive or home root: ${targetDir}`);
-    console.error(`  - cd into your project folder first, or pass "--global" to update global /st-orchestrator.\n`);
+    console.error(`  - cd into your project folder first, or pass a project path: nongton update "D:\\path\\to\\project"\n`);
     process.exitCode = 1;
     return;
   }

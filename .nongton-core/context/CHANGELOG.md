@@ -1,5 +1,15 @@
 # CHANGELOG (บันทึกการเปลี่ยนแปลงทุกเซสชัน)
 
+## [2026-12-18] บังคับติดตั้งสกิล nongton แบบ Local ต่อโปรเจกต์เท่านั้น (ปิด Global Mode 100%)
+- สำรองไฟล์ที่จะแก้ไขไว้ที่ `.storage/.backups/20261218-1247/`
+- **ล้างสกิล Global ในเครื่องอย่างปลอดภัย:** ย้าย 13 โฟลเดอร์สกิลของ nongton จาก `C:\Users\klaka\.gemini\config\skills\` ไปเก็บสำรองใน `.storage/_to_delete/global-skills-20261218-1247/` (ไม่ลบถาวร)
+- **ปิดการซิงก์ Global และแฟลก `--global` ใน CLI (`.nongton-core/lib/lite-installer.js`, `.nongton-core/bin/cli.js`):**
+  - ลบการซิงก์เข้า `~/.gemini/config/skills/` อัตโนมัติออกจาก `runLiteInit` และ `handleInteractiveRootFallback`
+  - ปฏิเสธ `--global` พร้อมข้อความแนะนำให้ติดตั้งแบบ Local ในโฟลเดอร์โปรเจกต์
+- **เพิ่มด่านตรวจการติดตั้งในโปรเจกต์ (`.agents/skills/st-orchestrator/SKILL.md`):**
+  - ตัด `Global Mode` ออกและบังคับว่าโปรเจกต์ต้องมี `.agents/skills/st-orchestrator/SKILL.md` และ `.nongton-core/` ภายในโฟลเดอร์โปรเจกต์จึงจะใช้งานได้ (โปรเจกต์ที่ติดตั้งแล้วใช้งานได้ตามปกติ 100%)
+- **การตรวจรับ:** ปรับและรัน `npm test` ผ่านครบ 32/32 unit tests, 62/62 status checks, 106/106 evals
+
 ## [2026-12-18] เปิดแอปเร็วขึ้น 5–10 เท่า + ทีมมีความคิดและคุยเล่นกันเอง + ซ่อนกล่องข้อความบนหัวเปลี่ยนเป็นคลิกดูที่ตัวละคร (Office v0.17.0)
 - สำรองไฟล์เป้าหมายไว้ที่ `.storage/.backups/20261218-1242/`
 - **เปิดแอปไวขึ้นชัดเจน (`create-desktop-shortcut.ps1` + `office-bridge.js` + `scene3d-engine.mjs`):**
